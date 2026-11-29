@@ -946,11 +946,12 @@ There's no description excerpt or Created column on cards; Rows keeps them.
     | Case | Reason |
     | --- | --- |
     | Not a link of the five services | "This doesn't look like a Spotify, Apple Music, Qobuz, Tidal or YouTube Music album or track link." (TON-131 added YouTube Music) |
-    | A YouTube link that names no album (a video, a channel, the player's `/browse/` page) | "This YouTube link doesn't name an album. In YouTube Music, open the album and copy its link from Share." (TON-131) |
-    | A YouTube playlist that isn't an album | "This YouTube playlist isn't an album. In YouTube Music, open the album and copy its link from Share." (TON-131) |
-    | A service's link that isn't an album or track | "Only Spotify album and track links can be added." (with the service's name) |
+    | A YouTube link that names no album or playlist (a video, a channel, the player's `/browse/` page) | "This YouTube link doesn't name an album or a playlist. In YouTube Music, open the album and copy its link from Share." (TON-131; "or a playlist" since TON-325) |
+    | A YouTube mix, Liked Music or Watch Later | *As built in TON-325:* "This YouTube list can't be an album's link. In YouTube Music, copy an album's or a playlist's link from Share." |
+    | A service's link that isn't an album, track or playlist | *As built in TON-325:* "This Spotify link doesn't name an album, track or playlist." (with the service's name) |
+    | A playlist link, in capture | *As built in TON-325:* "A Spotify playlist isn't an album Tonaris can look up. Add the album by hand, with the playlist as its Spotify link." |
     | An album or track link whose id looks cut off | "This Spotify link looks incomplete. Copy it again from Spotify." |
-    | A short link that leads nowhere | "This Spotify short link doesn't lead to an album or track." |
+    | A short link that leads nowhere | "This Spotify short link doesn't lead to an album, track or playlist." (TON-325) |
     | A short link Spotify didn't answer | "Couldn't reach Spotify to open this short link. Try again." |
 
   - **Reasons for links that go to manual entry** (TS-41), *as built in TON-42*. The form opens with the link kept, and for Apple with iTunes Lookup's title, artist and year:

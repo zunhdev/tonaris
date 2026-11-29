@@ -275,6 +275,110 @@ const groups: Group[] = [
       "https://m.youtube.com/watch?v=lYBUbBu4W08&list=OLAK5uy_nWC5iqagpZUFETQCWd8k-Fi_Ec3cWwClM",
     ],
   },
+  // Playlists, which an album's link can be when its service has the album only in pieces (TON-325).
+  {
+    name: "a Spotify playlist",
+    link: {
+      service: "spotify",
+      kind: "playlist",
+      id: "37i9dQZF1DXcBWIGoYBM5M",
+      url: "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+    },
+    variants: [
+      "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=abc",
+      "https://open.spotify.com/intl-de/playlist/37i9dQZF1DXcBWIGoYBM5M",
+      "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",
+    ],
+  },
+  {
+    name: "an Apple Music playlist",
+    link: {
+      service: "apple-music",
+      kind: "playlist",
+      id: "pl.f4d106fed2bd41149aaacabb233eb5eb",
+      storefront: "us",
+      url: "https://music.apple.com/us/playlist/pl.f4d106fed2bd41149aaacabb233eb5eb",
+    },
+    variants: [
+      "https://music.apple.com/us/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb",
+      "https://music.apple.com/US/playlist/pl.f4d106fed2bd41149aaacabb233eb5eb?ls",
+      {
+        input: "https://music.apple.com/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb",
+        extra: {
+          storefront: undefined,
+          url: "https://music.apple.com/playlist/pl.f4d106fed2bd41149aaacabb233eb5eb",
+        },
+      },
+    ],
+  },
+  {
+    name: "a person's shared Apple Music playlist",
+    link: {
+      service: "apple-music",
+      kind: "playlist",
+      id: "pl.u-mJy81PGFAK4lKl",
+      storefront: "fi",
+      url: "https://music.apple.com/fi/playlist/pl.u-mJy81PGFAK4lKl",
+    },
+    variants: ["https://music.apple.com/fi/playlist/szell-beethoven/pl.u-mJy81PGFAK4lKl"],
+  },
+  {
+    name: "a Qobuz playlist",
+    link: {
+      service: "qobuz",
+      kind: "playlist",
+      id: "1141084",
+      url: "https://open.qobuz.com/playlist/1141084",
+    },
+    variants: [
+      "https://open.qobuz.com/playlist/1141084",
+      "https://play.qobuz.com/playlist/1141084",
+      "https://www.qobuz.com/gb-en/playlists/szell-beethoven/1141084",
+      "https://qobuz.com/playlists/szell-beethoven/1141084",
+    ],
+  },
+  {
+    name: "a Tidal playlist",
+    link: {
+      service: "tidal",
+      kind: "playlist",
+      id: "b90223df-7808-4c72-97e6-96915f350189",
+      url: "https://tidal.com/playlist/b90223df-7808-4c72-97e6-96915f350189",
+    },
+    variants: [
+      "https://tidal.com/playlist/b90223df-7808-4c72-97e6-96915f350189",
+      "https://tidal.com/browse/playlist/B90223DF-7808-4C72-97E6-96915F350189?u",
+      "https://listen.tidal.com/playlist/b90223df-7808-4c72-97e6-96915f350189",
+      "https://www.tidal.com/browse/playlist/b90223df-7808-4c72-97e6-96915f350189/u",
+    ],
+  },
+  {
+    name: "a YouTube Music playlist someone made",
+    link: {
+      service: "youtube-music",
+      kind: "playlist",
+      id: "PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG",
+      url: "https://music.youtube.com/playlist?list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG",
+    },
+    variants: [
+      "https://music.youtube.com/playlist?list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG&si=x",
+      "https://www.youtube.com/playlist?list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG",
+      // A song played inside the playlist keeps the playlist.
+      "https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG",
+    ],
+  },
+  {
+    name: "one of YouTube Music's own playlists",
+    link: {
+      service: "youtube-music",
+      kind: "playlist",
+      id: "RDCLAK5uy_kmPRjHDECIcuVwnKsx2Ng7fyNgFKWNJFs",
+      url: "https://music.youtube.com/playlist?list=RDCLAK5uy_kmPRjHDECIcuVwnKsx2Ng7fyNgFKWNJFs",
+    },
+    variants: [
+      "https://music.youtube.com/playlist?list=RDCLAK5uy_kmPRjHDECIcuVwnKsx2Ng7fyNgFKWNJFs",
+    ],
+  },
 ];
 
 describe("parseLink: real link variants (FR-02.1, TS-40)", () => {
@@ -374,41 +478,38 @@ describe("parseLink: unsupported input (FR-02.3)", () => {
     }
   });
 
-  test("a service's links that aren't albums or tracks", () => {
+  test("a service's links that aren't albums, tracks or playlists", () => {
     for (const [input, service] of [
-      ["https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M", "Spotify"],
       ["https://open.spotify.com/artist/0kbYTNQb4Pb1rPbbaF0pT4", "Spotify"],
       ["https://open.spotify.com/", "Spotify"],
-      ["spotify:playlist:37i9dQZF1DXcBWIGoYBM5M", "Spotify"],
       ["spotify:user:spotify:playlist:37i9dQZF1DXcBWIGoYBM5M", "Spotify"],
-      [
-        "https://music.apple.com/us/playlist/jazz-essentials/pl.2b0e6e332fdf4b7a91164da3162127b5",
-        "Apple Music",
-      ],
       ["https://music.apple.com/us/artist/miles-davis/44984", "Apple Music"],
+      ["https://music.apple.com/us/station/miles-davis/ra.123", "Apple Music"],
       ["https://www.qobuz.com/gb-en/interpreter/miles-davis/41361", "Qobuz"],
-      ["https://open.qobuz.com/playlist/1234", "Qobuz"],
-      ["https://tidal.com/browse/playlist/abc", "Tidal"],
       ["https://tidal.com/browse/artist/1566", "Tidal"],
+      ["https://tidal.com/browse/mix/0012ab", "Tidal"],
     ] as const) {
       expect(failed(input).problem.detail).toBe(
-        `Only ${service} album and track links can be added.`,
+        `This ${service} link doesn't name an album, track or playlist.`,
       );
     }
   });
 
-  test("YouTube links that name no album point to YouTube Music's Share menu", () => {
+  test("YouTube links that name no album or playlist point to YouTube Music's Share menu", () => {
     const noAlbum =
-      "This YouTube link doesn't name an album. In YouTube Music, open the album and copy its link from Share.";
-    const notAnAlbum =
-      "This YouTube playlist isn't an album. In YouTube Music, open the album and copy its link from Share.";
+      "This YouTube link doesn't name an album or a playlist. In YouTube Music, open the album and copy its link from Share.";
+    const notLinkable =
+      "This YouTube list can't be an album's link. In YouTube Music, copy an album's or a playlist's link from Share.";
     for (const [input, detail] of [
       ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", noAlbum],
       ["https://music.youtube.com/browse/MPREb_abc123", noAlbum],
       ["https://music.youtube.com/channel/UC123", noAlbum],
       ["https://www.youtube.com/watch?list=OLAK5uy_nWC5iqagpZUFETQCWd8k-Fi_Ec3cWwClM", noAlbum],
-      ["https://music.youtube.com/playlist?list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG", notAnAlbum],
-      ["https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ", notAnAlbum],
+      // A mix, Liked Music and Watch Later change by themselves or are the person's own.
+      ["https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ", notLinkable],
+      ["https://music.youtube.com/playlist?list=RDAMVMlYBUbBu4W08", notLinkable],
+      ["https://music.youtube.com/playlist?list=LM", notLinkable],
+      ["https://www.youtube.com/playlist?list=WL", notLinkable],
     ] as const) {
       expect(failed(input).problem.detail).toBe(detail);
     }
@@ -428,7 +529,13 @@ describe("parseLink: unsupported input (FR-02.3)", () => {
       ["https://open.qobuz.com/album/abc_def", "Qobuz"],
       ["https://tidal.com/browse/album/", "Tidal"],
       ["https://tidal.com/browse/album/abc", "Tidal"],
+      ["https://tidal.com/browse/playlist/abc", "Tidal"],
+      ["https://open.spotify.com/playlist/37i9dQZF1DX", "Spotify"],
+      ["https://music.apple.com/us/playlist/pl.u-", "Apple Music"],
+      ["https://open.qobuz.com/playlist/abc", "Qobuz"],
+      ["https://www.qobuz.com/gb-en/playlists/szell-beethoven", "Qobuz"],
       ["https://music.youtube.com/playlist?list=OLAK5uy_short", "YouTube Music"],
+      ["https://music.youtube.com/playlist?list=PLshort", "YouTube Music"],
       [
         "https://music.youtube.com/watch?v=short&list=OLAK5uy_nWC5iqagpZUFETQCWd8k-Fi_Ec3cWwClM",
         "YouTube Music",
@@ -532,7 +639,7 @@ describe("short links (TS-40)", () => {
     status: "failed",
     failure: {
       code: "unsupported_link",
-      problem: { detail: "This Spotify short link doesn't lead to an album or track." },
+      problem: { detail: "This Spotify short link doesn't lead to an album, track or playlist." },
     },
   };
 
@@ -555,11 +662,26 @@ describe("short links (TS-40)", () => {
     );
   });
 
-  test("Spotify's home page, a playlist, an answer without a redirect, or a fourth hop lead nowhere", async () => {
+  test("a short link to a playlist leads to it (TON-325)", async () => {
+    const fetcher = scripted([
+      redirect("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=x"),
+    ]);
+    expect(await resolveShortLink("https://spotify.link/abc123XYZ", fetcher)).toEqual({
+      status: "parsed",
+      link: {
+        service: "spotify",
+        kind: "playlist",
+        id: "37i9dQZF1DXcBWIGoYBM5M",
+        url: "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+      },
+    });
+  });
+
+  test("Spotify's home page, an artist, an answer without a redirect, or a fourth hop lead nowhere", async () => {
     const scripts = [
       // Where an unknown code redirected on 24 October 2026.
       [redirect("https://open.spotify.com/")],
-      [redirect("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M")],
+      [redirect("https://open.spotify.com/artist/0kbYTNQb4Pb1rPbbaF0pT4")],
       [new Response("<html></html>", { status: 200 })],
       [new Response(null, { status: 404 })],
       [new Response(null, { status: 307 })],

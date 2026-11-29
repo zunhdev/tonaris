@@ -23,6 +23,22 @@ describe("appLink (TS-43)", () => {
     expect(appLink("https://tidal.com/track/12345678")).toBe("tidal://track/12345678");
   });
 
+  test("a playlist of each service with an app (TON-325)", () => {
+    expect(appLink("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M")).toBe(
+      "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",
+    );
+    expect(appLink("https://music.apple.com/us/playlist/pl.u-mJy81PGFAK4lKl")).toBe(
+      "music://music.apple.com/us/playlist/pl.u-mJy81PGFAK4lKl",
+    );
+    expect(appLink("https://open.qobuz.com/playlist/1141084")).toBe("qobuzapp://playlist/1141084");
+    expect(appLink("https://tidal.com/playlist/b90223df-7808-4c72-97e6-96915f350189")).toBe(
+      "tidal://playlist/b90223df-7808-4c72-97e6-96915f350189",
+    );
+    expect(
+      appLink("https://music.youtube.com/playlist?list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG"),
+    ).toBeUndefined();
+  });
+
   test("an Apple link without a storefront stays without one", () => {
     expect(appLink("https://music.apple.com/album/1440783617")).toBe(
       "music://music.apple.com/album/1440783617",

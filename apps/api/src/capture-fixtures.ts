@@ -12,6 +12,7 @@ import {
 } from "@tonaris/domain";
 import {
   parseLink,
+  playlistRefused,
   ProviderUnavailableError,
   unidentifiedReasons,
   type Identification,
@@ -189,6 +190,8 @@ export function fixtureCapture(): CaptureDeps {
         };
       }
       const { link } = parsed;
+      if (link.kind === "playlist")
+        return { status: "failed", failure: playlistRefused(link.service) };
       const linked = await context.linked(link.service, link.albumId ?? link.id);
       if (linked) return { status: "linked", link, albumId: linked };
       const answer = identifications[keyOf(link)];

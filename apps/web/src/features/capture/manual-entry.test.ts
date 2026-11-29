@@ -89,6 +89,14 @@ describe("manual entry from a capture (DS-47, DS-48)", () => {
       reason: "Couldn't reach MusicBrainz. Try again, or enter the details manually.",
     });
 
+    // A playlist capture refused keeps the playlist in its service's field (TON-325).
+    const playlist = "https://tidal.com/playlist/b90223df-7808-4c72-97e6-96915f350189";
+    expect(
+      captureDraft(
+        capture(playlist, failure("unsupported_link", "A Tidal playlist isn't an album.")),
+      )?.form.links.tidal,
+    ).toBe(playlist);
+
     // Text of no service keeps no link.
     expect(
       captureDraft(capture("not a link", failure("unsupported_link", "No.")))?.form.links,

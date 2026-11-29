@@ -1,6 +1,6 @@
 // A service's desktop app link for a canonical URL (TS-43; the desktop app-scheme spike of 28 October 2026): the URI
-// its app registers, naming the same album or track. The web page stays the primary action on desktop; the app is
-// the person's second, explicit choice of the same service (FR-06.5, FR-06.6).
+// its app registers, naming the same album, track or playlist (TON-325). The web page stays the primary action on
+// desktop; the app is the person's second, explicit choice of the same service (FR-06.5, FR-06.6).
 
 import { parseLink } from "@tonaris/providers/links";
 

@@ -13,7 +13,7 @@ export type ServiceLinks = {
   hosts: readonly string[];
   /** The hosts of its short links, which only the server follows (TS-40). */
   shortLinkHosts: readonly string[];
-  /** What an album's id and a track's id look like. */
+  /** What an album's, a track's and a playlist's ids look like. */
   ids: Readonly<Record<LinkKind, RegExp>>;
   /** The canonical URL of a link to `id` (TS-40). */
   canonical: (kind: LinkKind, id: string, hints?: LinkHints) => string;
@@ -28,6 +28,14 @@ const qobuzId = /^[0-9a-z]+$/i;
 /** An album's auto-generated playlist; every one the spike sampled had 33 characters after the prefix. */
 const youtubeAlbum = /^OLAK5uy_[\w-]{33}$/;
 const youtubeVideo = /^[\w-]{11}$/;
+/**
+ * A playlist someone made (`PL`), or one of YouTube Music's own (`RDCLAK5uy_`). Mixes, Liked Music and Watch Later
+ * are personal or change by themselves, so they can't stand for an album (TON-325).
+ */
+const youtubePlaylist = /^(?:PL[\w-]{16,32}|RDCLAK5uy_[\w-]{33})$/;
+/** Apple's playlists: an editor's `pl.{hex}`, or a person's shared `pl.u-{id}`. */
+const applePlaylist = /^pl\.[0-9A-Za-z-]{8,64}$/;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** An Apple Music storefront, such as `fi`. */
 export const appleStorefront = /^[a-z]{2}$/i;
@@ -94,10 +102,14 @@ const unique = (items: readonly (string | undefined)[]) => [
 
 const spotifyUrl = (kind: LinkKind, id: string) => `https://open.spotify.com/${kind}/${id}`;
 
-/** The storefront stays as pasted, and a link without one stays without, so Apple picks the store. */
+/**
+ * The storefront stays as pasted, and a link without one stays without, so Apple picks the store. A playlist's page
+ * needs no slug: Apple redirects to it (checked 29 November 2026).
+ */
 function appleUrl(kind: LinkKind, id: string, { albumId, storefront }: LinkHints = {}): string {
   const base = `https://music.apple.com${storefront ? `/${storefront}` : ""}`;
   if (kind === "album") return `${base}/album/${id}`;
+  if (kind === "playlist") return `${base}/playlist/${id}`;
   return albumId === undefined ? `${base}/song/${id}` : `${base}/album/${albumId}?i=${id}`;
 }
 
@@ -108,20 +120,20 @@ const tidalUrl = (kind: LinkKind, id: string) => `https://tidal.com/${kind}/${id
 
 /** A track stands for its album, so both keep the album's playlist as the link (TON-131). */
 const youtubeUrl = (kind: LinkKind, id: string, { albumId }: LinkHints = {}) =>
-  `https://music.youtube.com/playlist?list=${kind === "album" ? id : (albumId ?? id)}`;
+  `https://music.youtube.com/playlist?list=${kind === "track" ? (albumId ?? id) : id}`;
 
 export const services: Readonly<Record<StreamingService, ServiceLinks>> = {
   spotify: {
     hosts: ["open.spotify.com"],
     shortLinkHosts: ["spotify.link", "spotify.app.link"],
-    ids: { album: spotifyId, track: spotifyId },
+    ids: { album: spotifyId, track: spotifyId, playlist: spotifyId },
     canonical: spotifyUrl,
     forms: (albumId) => [spotifyUrl("album", albumId)],
   },
   "apple-music": {
     hosts: ["music.apple.com", "geo.music.apple.com"],
     shortLinkHosts: [],
-    ids: { album: digits, track: digits },
+    ids: { album: digits, track: digits, playlist: applePlaylist },
     canonical: appleUrl,
     // The canonical URL under the link's storefront first, then under the common ones.
     forms: (albumId, { storefront }) =>
@@ -132,7 +144,7 @@ export const services: Readonly<Record<StreamingService, ServiceLinks>> = {
   qobuz: {
     hosts: ["www.qobuz.com", "qobuz.com", "open.qobuz.com", "play.qobuz.com"],
     shortLinkHosts: [],
-    ids: { album: qobuzId, track: qobuzId },
+    ids: { album: qobuzId, track: qobuzId, playlist: digits },
     canonical: qobuzUrl,
     forms: (albumId, { locale, slug }) =>
       unique([
@@ -149,7 +161,7 @@ export const services: Readonly<Record<StreamingService, ServiceLinks>> = {
   tidal: {
     hosts: ["tidal.com", "www.tidal.com", "listen.tidal.com"],
     shortLinkHosts: [],
-    ids: { album: digits, track: digits },
+    ids: { album: digits, track: digits, playlist: uuid },
     canonical: tidalUrl,
     // MusicBrainz cleans Tidal URLs to the first form; older entries keep the forms they were added in.
     forms: (albumId) => [
@@ -162,7 +174,7 @@ export const services: Readonly<Record<StreamingService, ServiceLinks>> = {
   "youtube-music": {
     hosts: ["music.youtube.com", "www.youtube.com", "youtube.com", "m.youtube.com"],
     shortLinkHosts: [],
-    ids: { album: youtubeAlbum, track: youtubeVideo },
+    ids: { album: youtubeAlbum, track: youtubeVideo, playlist: youtubePlaylist },
     canonical: youtubeUrl,
     // MusicBrainz mostly stores www.youtube.com's form, sometimes music.youtube.com's.
     forms: (albumId) => [

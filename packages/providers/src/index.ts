@@ -12,6 +12,7 @@ export {
 export {
   createIdentifier,
   identificationOutcome,
+  playlistRefused,
   unidentifiedReasons,
   type Identification,
   type Identifier,

@@ -496,9 +496,9 @@ test("with an album open, a paste puts the link on it, with Undo; with none open
   await expect(spotify).toHaveAttribute("href", links.bleachSpotify);
 
   // A link that can't be the album's says why, and sends nothing.
-  await paste(page, "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M");
+  await paste(page, "https://open.spotify.com/artist/0kbYTNQb4Pb1rPbbaF0pT4");
   await expect(
-    toasts(page).filter({ hasText: "Only Spotify album and track links can be added." }),
+    toasts(page).filter({ hasText: "This Spotify link doesn't name an album, track or playlist." }),
   ).toBeVisible();
   await expect(spotify).toHaveAttribute("href", links.bleachSpotify);
   await saved(page);

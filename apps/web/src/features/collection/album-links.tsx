@@ -269,7 +269,7 @@ function LinkEditor({
           inputMode="url"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Album or track link"
+          placeholder="Album, track or playlist link"
         />
       )}
     </Field>

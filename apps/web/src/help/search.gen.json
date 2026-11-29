@@ -250,7 +250,7 @@
   "anchor": "which-links-work",
   "keywords": "",
   "keys": "",
-  "text": "Album and song links from the five services work, and Spotify's short links too. For a song, Tonaris adds the album the song is on. Playlist, artist and video links don't. Tidal and Qobuz song links don't say which album they're on, so Tonaris asks you for the album's details. Services and links Tonaris reads lists every form."
+  "text": "Album and song links from the five services work, and Spotify's short links too. For a song, Tonaris adds the album the song is on. Playlist, artist and video links don't, though a playlist can be the link of an album you add by hand. Tidal and Qobuz song links don't say which album they're on, so Tonaris asks you for the album's details. Services and links Tonaris reads lists every form."
  },
  {
   "id": "add-albums/paste-links#copy-a-link",
@@ -437,7 +437,7 @@
   "anchor": "what-you-can-add",
   "keywords": "",
   "keys": "G S",
-  "text": "Release type starts at Album. Choose EP, Single, Compilation or Unknown if it's something else. Artwork URL: an https link to a cover image. Or choose Find to pick a cover from the Cover Art Archive for the title and artist you typed. Spotify link, Apple Music link and the other link fields: paste an album or song link. Tonaris checks that it's a link for that service. Custom fields: choose Add field… to give the album a rating, a format, or any field you made. See Track anything with custom fields. The form has a link field for each service you use. To change which services those are, go to Settings, then Preferences, and turn services on or off under Streaming services. Press G then S to go there."
+  "text": "Release type starts at Album. Choose EP, Single, Compilation or Unknown if it's something else. Artwork URL: an https link to a cover image. Or choose Find to pick a cover from the Cover Art Archive for the title and artist you typed. Spotify link, Apple Music link and the other link fields: paste an album or song link. For an album a service has only in pieces, a playlist link works too. Tonaris checks that it's a link for that service. Custom fields: choose Add field… to give the album a rating, a format, or any field you made. See Track anything with custom fields. The form has a link field for each service you use. To change which services those are, go to Settings, then Preferences, and turn services on or off under Streaming services. Press G then S to go there."
  },
  {
   "id": "add-albums/add-by-hand#choose-its-list",
@@ -591,7 +591,7 @@
   "anchor": "add-replace-or-remove-a-link",
   "keywords": "",
   "keys": "Enter G S",
-  "text": "In Editing mode, Links has a row for each service you use, and for any link the album already has. Add Spotify link, or another service's, opens a field. Paste an album or song link and press Enter. Replace opens the same field, holding the current link. Remove takes the link off at once. Choose Undo in the message to put it back. An album has one link per service. Tonaris checks each link: one it can't read, or one for another service, stays in the field with the reason, such as \"This is an Apple Music link. Paste a Spotify link here.\" To choose which services get a row, go to Settings, then Preferences, under Streaming services, or press G then S."
+  "text": "In Editing mode, Links has a row for each service you use, and for any link the album already has. Add Spotify link, or another service's, opens a field. Paste an album, song or playlist link and press Enter. A playlist suits an album the service has only in pieces. Replace opens the same field, holding the current link. Remove takes the link off at once. Choose Undo in the message to put it back. An album has one link per service. Tonaris checks each link: one it can't read, or one for another service, stays in the field with the reason, such as \"This is an Apple Music link. Paste a Spotify link here.\" To choose which services get a row, go to Settings, then Preferences, under Streaming services, or press G then S."
  },
  {
   "id": "add-albums/fix-details#paste-a-link-onto-an-open-album",
@@ -2811,9 +2811,9 @@
   "section": "Reference",
   "heading": "",
   "anchor": "",
-  "keywords": "Tonaris reads album and song links from Spotify, Apple Music, Qobuz, Tidal and YouTube Music. Playlists, artists and other services don't work. supported services Deezer Bandcamp SoundCloud Amazon Music URL share link unsupported link link not working track link which streaming services",
+  "keywords": "Tonaris reads album and song links from Spotify, Apple Music, Qobuz, Tidal and YouTube Music. A playlist can be an album's link, but can't add an album. Artists and other services don't work. supported services Deezer Bandcamp SoundCloud Amazon Music URL share link unsupported link link not working track link playlist link which streaming services",
   "keys": "",
-  "text": "Tonaris reads album and song links from Spotify, Apple Music, Qobuz, Tidal and YouTube Music. Playlists, artists and other services don't work. Copy a link from a service's Share menu, and paste it into Tonaris. A link to an album adds that album. A link to a song adds the album the song is on."
+  "text": "Tonaris reads album and song links from Spotify, Apple Music, Qobuz, Tidal and YouTube Music. A playlist can be an album's link, but can't add an album. Artists and other services don't work. Copy a link from a service's Share menu, and paste it into Tonaris. A link to an album adds that album. A link to a song adds the album the song is on."
  },
  {
   "id": "reference/services-and-links#the-five-services",
@@ -2846,7 +2846,18 @@
   "anchor": "youtube-music",
   "keywords": "",
   "keys": "",
-  "text": "On YouTube Music, an album is a special kind of playlist. To get a link that works: In YouTube Music, open the album. Copy its link from Share. A link to a song you play inside an album works too. A video on its own, or a playlist someone made, doesn't name an album, and Tonaris says so."
+  "text": "On YouTube Music, an album is a special kind of playlist. To get a link that works: In YouTube Music, open the album. Copy its link from Share. A link to a song you play inside an album works too. A video on its own, or a playlist someone made, doesn't name an album, and Tonaris says so. A playlist can still be an album's link, as below."
+ },
+ {
+  "id": "reference/services-and-links#a-playlist-as-an-albums-link",
+  "slug": "reference/services-and-links",
+  "page": "Services and links Tonaris reads",
+  "section": "Reference",
+  "heading": "A playlist as an album's link",
+  "anchor": "a-playlist-as-an-albums-link",
+  "keywords": "",
+  "keys": "",
+  "text": "Some albums are on a service only in pieces. For example, a conductor's symphonies may be there only as separate albums. Put the pieces into a playlist on that service, and use the playlist as the album's link: Add the album by hand. See Add an album by hand. Paste the playlist's link into the service's link field. You can also paste it onto the album while its details are open. Playlist links work from all five services. Pasting one into Add albums doesn't add an album: Tonaris can't look a playlist up, so it says so. A YouTube mix, Liked Music or Watch Later can't be an album's link."
  },
  {
   "id": "reference/services-and-links#what-doesnt-work",
@@ -2857,7 +2868,7 @@
   "anchor": "what-doesnt-work",
   "keywords": "",
   "keys": "",
-  "text": "playlists, artist pages, podcasts and profiles; other services, such as Deezer, Bandcamp or Amazon Music; links with a part missing. Copy them again from the service. When Tonaris can't read a link, it says why. You can still add the album by hand."
+  "text": "playlists, when adding an album. They work only as an album's link; artist pages, podcasts and profiles; other services, such as Deezer, Bandcamp or Amazon Music; links with a part missing. Copy them again from the service. When Tonaris can't read a link, it says why. You can still add the album by hand."
  },
  {
   "id": "reference/services-and-links#how-links-open",

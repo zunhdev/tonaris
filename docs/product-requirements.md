@@ -437,7 +437,7 @@ Automatic sorts support ascending and descending order. How lists and folders mi
 
 **FR-06.1 External playback.** Playback happens in the selected service's app or website. Tonaris manages album information, artwork, organization, and links.
 
-**FR-06.2 One link per service.** Albums may have service links; they are optional for manually created albums. A saved album has at most one current link per supported service.
+**FR-06.2 One link per service.** Albums may have service links; they are optional for manually created albums. A saved album has at most one current link per supported service. A link may be a playlist on that service, for an album the service has only in pieces, but a playlist link can't add an album (decided 29 November 2026, TON-325).
 
 **FR-06.3 Manual link editing.** Users add, replace, or remove links as editable metadata. Each person chooses in Settings which services they use: empty link fields show only for those, while saved links always show and a link from any service can still be pasted (decided 31 October 2026, TON-138). Each person can also put the services in their own order, which every list of an album's services and link fields follows (decided 16 November 2026, TON-282).
 
@@ -1227,6 +1227,7 @@ Provider investigation may require new product decisions. Bring conflicts back h
 - **Decision (21 November 2026), Help** (P-TON-58, TON-307), before the closed beta ends: public Help pages at `/help`, built into the web app, organized by what people want to do, with pictures of an invented collection. Search and keyboard get special attention: every step names its key, and a shortcuts page lists them all. **Added** FR-16.
 - **Decision (21 November 2026), Help search** (TON-314), from the creator's request that it be "real good": it finds a page by the reader's words, not only the app's, reads a typo as the word meant, and opens the answer at its section with the words marked. **Added** FR-16.4.
 - **Decision (21 November 2026), the ways into Help** (TON-315): Help from the landing page, sign-in, shared pages, the account menu, ⌘K and the `?` sheet, and "Learn more" at eight places people hesitate; from the app, in a new tab. **Added** FR-16.5.
+- **Decision (29 November 2026), playlists as albums' links** (TON-325), from the creator's classical albums: Szell's Beethoven symphonies are on Tidal only as separate albums, so a playlist of them stands for the album. An album's link for a service may be a playlist on that service, set by hand, by a paste onto an open album or through MCP. Add albums still refuses a playlist link, which can't be looked up, and Enter manually keeps it (the creator's choice over my recommendation of manual entry). **Updated** FR-06.2.
 - **Clarifications (14 November 2026, TON-224)**, from the full-surface audit (no intended behavior change):
   - a failed capture's form is prefilled only with what the terms permit: Apple's hints, or MusicBrainz's values for an album without a year (FR-02.4, G1);
   - FR-02.9's open question was answered by G2 on 21 October 2026;

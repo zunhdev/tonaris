@@ -338,7 +338,7 @@ function NewAlbumForm({ draft, onDone }: { draft: NewAlbumDraft; onDone: () => v
                   name={service}
                   label={formFieldNames[service]}
                   type="url"
-                  placeholder="Album or track link"
+                  placeholder="Album, track or playlist link"
                   value={form.links[service]}
                   problem={shownProblems[service]}
                   onChange={(url) => set({ links: { ...form.links, [service]: url } })}
