@@ -162,11 +162,10 @@ export const albums = table(
     check("albums_title_check", notBlank(t.title)),
     check("albums_artist_credit_check", notBlank(t.artistCredit)),
     check("albums_release_type_check", oneOf(t.releaseType, releaseTypes)),
-    // The applicable year is required (FR-02.6): the original year, or for a live album its recording year.
-    // `is true`, because a null `is_live` would make the whole expression null, which a CHECK accepts.
+    // A year is required (FR-02.6): the original year or the recording year, live or not (TON-326).
     check(
       "albums_year_check",
-      sql`${t.originalYear} is not null or (${t.isLive} is true and ${t.recordingYearStart} is not null)`,
+      sql`${t.originalYear} is not null or ${t.recordingYearStart} is not null`,
     ),
     check("albums_recording_years_check", sql`${t.recordingYearEnd} >= ${t.recordingYearStart}`),
     check("albums_trash_check", trashStamp(t.trashedAt, t.trashUnitId)),

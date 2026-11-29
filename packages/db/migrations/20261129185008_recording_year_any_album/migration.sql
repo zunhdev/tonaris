@@ -1,0 +1,1 @@
+ALTER TABLE "albums" DROP CONSTRAINT "albums_year_check", ADD CONSTRAINT "albums_year_check" CHECK ("original_year" is not null or "recording_year_start" is not null);

@@ -56,7 +56,7 @@ describe("the year (DS-24)", () => {
     });
     expect(albumEdit(album(), "year", "")).toEqual({
       kind: "refuse",
-      reason: "Give the album its original release year.",
+      reason: "Give the album its recording year or its release year.",
     });
     const format = {
       kind: "refuse",
@@ -65,6 +65,28 @@ describe("the year (DS-24)", () => {
     expect(albumEdit(album(), "year", "nineteen")).toEqual(format);
     expect(albumEdit(album(), "year", "0")).toEqual(format);
     expect(albumEdit(album(), "year", "1978–1982")).toEqual(format);
+  });
+
+  test("of a studio album with a recording year is that year or range (TON-326)", () => {
+    const symphonies = album({
+      originalYear: null,
+      recordingYearStart: 1956,
+      recordingYearEnd: 1960,
+    });
+    expect(cellText(symphonies, "year")).toBe("1956–1960");
+    expect(cellText(symphonies, "recording")).toBe("1956–1960");
+    expect(albumEdit(symphonies, "year", "1957–1960")).toEqual({
+      kind: "save",
+      values: { recordingYearStart: 1957 },
+    });
+    expect(albumEdit(symphonies, "recording", "")).toEqual({
+      kind: "refuse",
+      reason: "Give the album its recording year or its release year.",
+    });
+    expect(albumEdit(album(), "recording", "1986")).toEqual({
+      kind: "save",
+      values: { recordingYearStart: 1986, recordingYearEnd: 1986 },
+    });
   });
 
   test("of a live album with a recording year is that year or range, any dash", () => {
@@ -133,15 +155,15 @@ describe("the inspector's chronology (DS-46)", () => {
     });
     expect(albumEdit(album(), "originalYear", "")).toEqual({
       kind: "refuse",
-      reason: "Give the album its original release year.",
+      reason: "Give the album its recording year or its release year.",
     });
   });
 
-  test("Live off without an original year is refused, and the release type is saved", () => {
+  test("Live off keeps the recording years as the album's year, and the release type is saved (TON-326)", () => {
     const recordedOnly = live({ originalYear: null });
     expect(albumChoice(recordedOnly, { isLive: false })).toEqual({
-      kind: "refuse",
-      reason: "Give the album its original release year.",
+      kind: "save",
+      values: { isLive: false },
     });
     expect(albumChoice(album(), { isLive: true })).toEqual({
       kind: "save",

@@ -17,10 +17,9 @@ type Chronology = Pick<
   "isLive" | "originalYear" | "recordingYearStart" | "recordingYearEnd"
 >;
 
-/** The year an album sorts by (FR-05.5, FR-05.6); null when unknown. */
+/** The year an album sorts by (FR-05.5, FR-05.6): its recording year, live or not (TON-326); null when unknown. */
 export function sortYear(album: Chronology): number | null {
-  if (album.isLive === true && album.recordingYearStart !== null) return album.recordingYearStart;
-  return album.originalYear;
+  return album.recordingYearStart ?? album.originalYear;
 }
 
 export type Sort<Mode> = { mode: Mode; dir: SortDirection };
@@ -191,16 +190,16 @@ export function sections<T extends Pick<Album, "isLive" | "releaseType">>(
 }
 
 /**
- * How an album's year shows (DS-24): the year or a live recording range, "1978–1982", or "—" when unknown.
- * `recorded` marks a recording year, shown with `rec.`; `fallback` a live album sorted by its release year because
- * its recording year is unknown (FR-05.6).
+ * How an album's year shows (DS-24): the year or a recording range, "1978–1982", or "—" when unknown. `recorded`
+ * marks a recording year, shown with `rec.`, live or not (TON-326); `fallback` a live album sorted by its release
+ * year because its recording year is unknown (FR-05.6).
  */
 export function chronology(album: Chronology): {
   year: string;
   recorded: boolean;
   fallback: boolean;
 } {
-  if (album.isLive === true && album.recordingYearStart !== null) {
+  if (album.recordingYearStart !== null) {
     const end = album.recordingYearEnd;
     const year =
       end !== null && end !== album.recordingYearStart

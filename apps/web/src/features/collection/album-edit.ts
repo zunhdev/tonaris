@@ -18,20 +18,14 @@ import {
 
 /**
  * What the domain's album rules (`albumProblem`, FR-02.6) say about the field at `path`, in the app's words: a
- * required field by its name, a missing year as the album's kind needs it, anything else in the domain's own
- * sentence. The form and the inline editors word them through here, so the rule stays the domain's (DRIFT-048).
+ * required field by its name, a missing year as either year, anything else in the domain's own sentence. The form and the inline editors word them through here, so the rule stays the domain's (DRIFT-048).
  */
-export function albumProblemText(
-  problem: Failure,
-  path: string,
-  album: Pick<AlbumFields, "isLive">,
-): string {
+export function albumProblemText(problem: Failure, path: string): string {
   if (problem.code === "required_missing") {
     if (path === "title") return "Give the album a title.";
     if (path === "artistCredit") return "Give the album an artist.";
-    return album.isLive === true
-      ? "Give the album its recording year or its release year."
-      : "Give the album its original release year.";
+    // Either year is an album's year, live or not (TON-326).
+    return "Give the album its recording year or its release year.";
   }
   return problem.problem.detail ?? formatRefusal;
 }
@@ -71,7 +65,7 @@ export type AlbumEdit =
 
 export const formatRefusal = "Enter the year as four digits, such as 1986.";
 
-/** Whether a row's year cell shows, and so edits, a live album's recording year: the domain's `chronology`. */
+/** Whether a row's year cell shows, and so edits, an album's recording year: the domain's `chronology`. */
 const editsRecording = (album: Album) => chronology(album).recorded;
 
 /** Whether `cell` edits the recording years. */
@@ -83,8 +77,8 @@ export function cellText(album: Album, cell: AlbumCell): string {
   if (cell === "title") return album.title;
   if (cell === "artistCredit") return album.artistCredit;
   if (isRecording(album, cell)) {
-    // The inspector's recording field of a live album without one starts empty.
-    return album.recordingYearStart === null ? "" : chronology({ ...album, isLive: true }).year;
+    // The inspector's recording field of an album without one starts empty.
+    return album.recordingYearStart === null ? "" : chronology(album).year;
   }
   return album.originalYear === null ? "" : String(album.originalYear);
 }
@@ -124,8 +118,8 @@ export function albumEdit(album: Album, cell: AlbumCell, text: string): AlbumEdi
 }
 
 /**
- * What choosing a release type or Live saves, or why it can't: switching Live off for an album that has only a
- * recording year would leave it without its applicable year (FR-02.6).
+ * What choosing a release type or Live saves. Live changes nothing about the years: an album that has only a
+ * recording year keeps it as its year either way (FR-02.6, TON-326).
  */
 export function albumChoice(
   album: Album,
@@ -147,7 +141,7 @@ function checked(album: Album, values: Partial<AlbumFields>): AlbumEdit {
   const problem = albumProblem(after);
   if (problem) {
     const [first] = problem.problem.errors ?? [];
-    return { kind: "refuse", reason: albumProblemText(problem, first?.path ?? "", after) };
+    return { kind: "refuse", reason: albumProblemText(problem, first?.path ?? "") };
   }
   return { kind: "save", values: changed };
 }

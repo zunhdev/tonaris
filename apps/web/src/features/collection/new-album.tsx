@@ -282,8 +282,7 @@ function NewAlbumForm({ draft, onDone }: { draft: NewAlbumDraft; onDone: () => v
             </div>
 
             <p className="text-small text-fg-tertiary">
-              Required: original release year — or, for live releases, the recording year or release
-              year.
+              Required: the original release year or the recording year — either one, or both.
             </p>
             <TextField
               name="originalYear"
@@ -294,17 +293,15 @@ function NewAlbumForm({ draft, onDone }: { draft: NewAlbumDraft; onDone: () => v
               onChange={(originalYear) => set({ originalYear })}
               onBlur={() => touch("originalYear")}
             />
-            {form.isLive && (
-              <TextField
-                name="recording"
-                label="Recording year or range"
-                placeholder="1978–1982"
-                value={form.recording}
-                problem={shownProblems.recording}
-                onChange={(recording) => set({ recording })}
-                onBlur={() => touch("recording")}
-              />
-            )}
+            <TextField
+              name="recording"
+              label="Recording year or range"
+              placeholder="1978–1982"
+              value={form.recording}
+              problem={shownProblems.recording}
+              onChange={(recording) => set({ recording })}
+              onBlur={() => touch("recording")}
+            />
 
             {draft.capture?.mode !== "details" && (
               <TextField

@@ -91,9 +91,9 @@ export type SyncedAlbum = z.infer<typeof syncedAlbumSchema>;
 export type StoredAlbum = Album & { ownerId: string; trashed: boolean };
 
 /**
- * Why `album` can't be saved, if it can't (FR-02.6): the title, the artist and the applicable year are
- * required — the original year, or for a live album its recording year — the title and artist fit TS-18's limit, and
- * a recording period runs forwards.
+ * Why `album` can't be saved, if it can't (FR-02.6): the title, the artist and a year are required — the original
+ * year or the recording year, live or not (TON-326) — the title and artist fit TS-18's limit, and a recording period
+ * runs forwards.
  */
 export function albumProblem(
   album: AlbumFields & { artworkUrl?: string | null },
@@ -101,9 +101,7 @@ export function albumProblem(
   const missing = [
     album.title.trim() === "" && "title",
     album.artistCredit.trim() === "" && "artistCredit",
-    album.originalYear === null &&
-      !(album.isLive === true && album.recordingYearStart !== null) &&
-      "originalYear",
+    album.originalYear === null && album.recordingYearStart === null && "originalYear",
   ].filter((field) => field !== false);
   if (missing.length > 0) {
     return failure(

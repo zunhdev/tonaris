@@ -356,13 +356,20 @@ test("Editing mode edits the chronology everywhere, and refuses leaving an album
   await live(page);
   await expect(rowOf(page, "Concerts", "Live at the Rainbow")).toContainText("rec. 1978–1982");
 
-  // Live Evil has only its recording year, so Live can't go off.
+  // Live Evil has only its recording year: Live goes off and keeps it (TON-326), but it can't be cleared.
   await page.goto(`/l/${doom.id}?album=${evil.id}`);
   await live(page);
   const liveSwitch = inspector(page).getByRole("switch", { name: "Live" });
   await liveSwitch.click();
-  await expect(inspector(page)).toContainText("Give the album its original release year.");
-  await expect(liveSwitch).toBeChecked();
+  await expect(liveSwitch).not.toBeChecked();
+  await expect(rowOf(page, "Doom", "Live Evil")).toContainText("rec. 1982");
+  const evilRecording = inspector(page).getByRole("textbox", { name: "Recording year or range" });
+  await evilRecording.fill("");
+  await evilRecording.press("Enter");
+  await expect(inspector(page)).toContainText(
+    "Give the album its recording year or its release year.",
+  );
+  await expect(rowOf(page, "Doom", "Live Evil")).toContainText("rec. 1982");
 
   // A malformed year stays in its field with the reason, and nothing is sent.
   const original = inspector(page).getByRole("textbox", { name: "Original release year" });
@@ -543,7 +550,9 @@ test("the form reports missing required information, saves nothing, and asks bef
     "Check 2 fields: Artist, Original release year.",
   );
   await expect(form.getByText("Give the album an artist.")).toBeVisible();
-  await expect(form.getByText("Give the album its original release year.")).toBeVisible();
+  await expect(
+    form.getByText("Give the album its recording year or its release year."),
+  ).toBeVisible();
   await expect(form.getByRole("textbox", { name: "Artist" })).toBeFocused();
   await expect(form.getByRole("textbox", { name: "Artist" })).toHaveAttribute(
     "aria-invalid",
@@ -565,7 +574,7 @@ test("the form reports missing required information, saves nothing, and asks bef
   await expect(mode(page, "Edit")).toBeChecked();
 });
 
-test("the form saves into the list on view, and live albums need only their recording year", async ({
+test("the form saves into the list on view, and any album needs only its recording year", async ({
   page,
 }) => {
   await signIn(page, accounts.entryIntoList);
@@ -615,6 +624,27 @@ test("the form saves into the list on view, and live albums need only their reco
   await form.getByRole("button", { name: "Add album" }).click();
   await expect(rowOf(page, "Doom", "Live Evil")).toContainText("rec. 1982");
   await saved(page);
+
+  // A studio album recorded long before it came out, with only its recording year (TON-326).
+  await page.getByRole("main").getByRole("button", { name: "Add album" }).click();
+  await page
+    .getByRole("dialog", { name: "Add albums" })
+    .getByRole("button", { name: "Enter manually" })
+    .click();
+  await form.getByRole("textbox", { name: "Title" }).fill("Both Directions at Once");
+  await form.getByRole("textbox", { name: "Artist" }).fill("John Coltrane");
+  await form.getByRole("textbox", { name: "Recording year or range" }).fill("1963");
+  await form.getByRole("button", { name: "Add album" }).click();
+  await expect(rowOf(page, "Doom", "Both Directions at Once")).toContainText("rec. 1963");
+  await saved(page);
+  expect(
+    await page.evaluate(
+      () =>
+        [...(window.tonarisSync?.albums.values() ?? [])].find(
+          (each) => each.title === "Both Directions at Once",
+        )?.isLive,
+    ),
+  ).toBe(false);
 
   // A failed save's Edit opens the form as it was entered; saving it makes the failure go.
   await page.evaluate(

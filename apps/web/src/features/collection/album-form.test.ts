@@ -28,19 +28,19 @@ describe("required information (FR-02.6)", () => {
     const titleOnly = { ...emptyForm(null), title: "Nightfall" };
     expect(formProblems(titleOnly)).toEqual({
       artistCredit: "Give the album an artist.",
-      originalYear: "Give the album its original release year.",
+      originalYear: "Give the album its recording year or its release year.",
     });
     expect(albumOfForm(titleOnly)).toBeUndefined();
   });
 
-  test("a live album needs its recording year or its release year, not both", () => {
-    expect(formProblems(form({ isLive: true, originalYear: "" }))).toEqual({
-      originalYear: "Give the album its recording year or its release year.",
-    });
-    expect(formProblems(form({ isLive: true, originalYear: "", recording: "1978–1982" }))).toEqual(
-      {},
-    );
-    expect(formProblems(form({ isLive: true }))).toEqual({});
+  test("an album needs its recording year or its release year, not both, live or not (TON-326)", () => {
+    for (const isLive of [true, false]) {
+      expect(formProblems(form({ isLive, originalYear: "" }))).toEqual({
+        originalYear: "Give the album its recording year or its release year.",
+      });
+      expect(formProblems(form({ isLive, originalYear: "", recording: "1978–1982" }))).toEqual({});
+      expect(formProblems(form({ isLive }))).toEqual({});
+    }
   });
 
   test("years are digits, a range runs forwards, and a range is for recordings only", () => {
@@ -85,9 +85,8 @@ describe("the release type (TON-161)", () => {
 });
 
 describe("the album it makes", () => {
-  test("is trimmed, keeps what was left empty empty, and ignores recording years unless live", () => {
-    const made = albumOfForm(form({ title: "  Nightfall ", recording: "1980" }));
-    expect(made).toMatchObject({
+  test("is trimmed, keeps what was left empty empty, and reads recording years live or not", () => {
+    expect(albumOfForm(form({ title: "  Nightfall " }))).toMatchObject({
       title: "Nightfall",
       artistCredit: "Candlemass",
       releaseType: "album",
@@ -96,6 +95,11 @@ describe("the album it makes", () => {
       recordingYearStart: null,
       recordingYearEnd: null,
       artworkUrl: null,
+    });
+    expect(albumOfForm(form({ recording: "1986" }))).toMatchObject({
+      isLive: false,
+      recordingYearStart: 1986,
+      recordingYearEnd: 1986,
     });
     expect(
       albumOfForm(

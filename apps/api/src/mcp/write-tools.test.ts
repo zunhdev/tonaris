@@ -332,6 +332,29 @@ describe("albums (FR-10.4, FR-10.5)", () => {
     expect(await titlesIn(mcp, list)).toEqual(["Nightfall"]);
   });
 
+  test("adds a studio album by hand with only its recording years (TON-326)", async () => {
+    const { mcp } = await manager();
+    const added = await write(mcp, "add_albums", {
+      items: [
+        {
+          title: "Symphonies",
+          artistCredit: "Klemperer, Philharmonia",
+          isLive: false,
+          recordingYearStart: 1956,
+          recordingYearEnd: 1960,
+        },
+      ],
+    });
+    expect(statuses(added)).toEqual(["confirmed"]);
+    const albumId = z.string().parse(added.items[0]?.albumId);
+    expect(await read(mcp, "get_album", { albumId })).toMatchObject({
+      isLive: false,
+      originalYear: null,
+      recordingYearStart: 1956,
+      recordingYearEnd: 1960,
+    });
+  });
+
   test("adds an album from a link, and asks for details of a link it can't tell", async () => {
     const { mcp } = await manager();
     const unknown = "https://open.spotify.com/album/0000000000000000000099";

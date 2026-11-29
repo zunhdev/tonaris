@@ -160,7 +160,7 @@ export function AlbumDetails({ album }: { album: Album }) {
             </div>
             {choiceRefusal && <p className="text-small text-status-danger">{choiceRefusal}</p>}
             <FieldEditor album={album} cell="originalYear" labelled />
-            {album.isLive === true && <FieldEditor album={album} cell="recording" labelled />}
+            <FieldEditor album={album} cell="recording" labelled />
           </div>
           <p className="text-small text-fg-tertiary">{sortHint(album)}</p>
         </Section>
@@ -219,7 +219,7 @@ function PropertiesSection({ album, withChronology }: { album: Album; withChrono
             <Property term="Original release year">
               {cellText(album, "originalYear") || "—"}
             </Property>
-            {album.isLive === true && (
+            {(album.isLive === true || album.recordingYearStart !== null) && (
               <Property term="Recording year or range">
                 {cellText(album, "recording") || "—"}
               </Property>
