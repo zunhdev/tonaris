@@ -254,7 +254,9 @@ export function registerReadTools(server: McpServer, { db, principal }: ReadTool
       inputSchema: z.object({ albumId: z.uuid() }),
       outputSchema: albumSummarySchema.extend({
         isLive: agentValue(z.boolean().nullable()),
-        recordingYearStart: agentValue(year.nullable()).describe("For a live album."),
+        recordingYearStart: agentValue(year.nullable()).describe(
+          "When it was recorded, live or not; the year it sorts by when set.",
+        ),
         recordingYearEnd: agentValue(year.nullable()),
         artworkUrl: agentValue(z.string().nullable()),
         inTrash: z.boolean(),

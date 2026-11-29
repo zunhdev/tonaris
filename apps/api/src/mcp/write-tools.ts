@@ -96,7 +96,10 @@ const albumValues = z.object({
   releaseType: z.enum(releaseTypes).nullable().optional().describe("Null for unclassified."),
   isLive: z.boolean().nullable().optional(),
   originalYear: year.nullable().optional(),
-  recordingYearStart: year.nullable().optional().describe("For a live album."),
+  recordingYearStart: year
+    .nullable()
+    .optional()
+    .describe("When it was recorded, live or not; the year it sorts by when set."),
   recordingYearEnd: year.nullable().optional(),
 });
 
@@ -562,7 +565,7 @@ export function registerWriteTools(
               albumValues
                 .required({ title: true, artistCredit: true })
                 .describe(
-                  "An album entered by hand: title, artist and the original year, or for a live album the recording year, are required.",
+                  "An album entered by hand: title, artist, and the original year or the recording year, are required.",
                 ),
             ]),
           )

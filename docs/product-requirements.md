@@ -150,7 +150,7 @@ These are user-facing concepts, not a data model.
 | Trash | An owner-only recovery area for deleted albums, lists, and folder hierarchies. Items stay there for 30 days. |
 | Album | A saved album record (album, EP, live album, compilation). There is one record per album, whichever edition its links point to (FR-02.12). |
 | Edition | A version of an album, for example "2010 remaster" or "2022 deluxe". This version doesn't distinguish editions: a link to any edition belongs to the album (FR-02.12). |
-| Album chronology | The year used for chronological sorting (FR-05.5). It is never a reissue's release year. |
+| Album chronology | The year used for chronological sorting (FR-05.5): the recording year when known, live or not, else the original release year. It is never a reissue's release year. |
 | Release-type group | A presentation group: Album, EP, Single, Live, Compilation, or Unclassified (FR-05.9). |
 | Service link | A link to a particular release on a streaming service. |
 | Custom field | An account-level field definition that albums can optionally use. Values belong to the album. |
@@ -292,10 +292,7 @@ Manual entry supplements link capture; it does not replace it.
 
 **FR-02.5 Lookup failures.** A failed lookup explains the failure and allows a retry without losing the link.
 
-**FR-02.6 Required information everywhere.** Every saved album has a title, an artist credit, and an applicable year:
-
-- non-live releases: original release year;
-- live releases: recording year or range, or the original release year if the recording year is unknown. Both are not needed.
+**FR-02.6 Required information everywhere.** Every saved album has a title, an artist credit, and a year: its original release year, or its recording year or range, live or not. Both are not needed.
 
 This is enforced for manual entry, capture, MCP, and edits.
 
@@ -303,11 +300,11 @@ This is enforced for manual entry, capture, MCP, and edits.
 - Required values are never invented.
 - Edits cannot clear a required value.
 
-**FR-02.8 Chronology and classification.** Release type, live classification, original release year, and live recording year or range are distinct, editable information.
+**FR-02.8 Chronology and classification.** Release type, live classification, original release year, and recording year or range are distinct, editable information. Any album can have a recording year; live classification says only that it was recorded at a concert, and changing it keeps the recording years.
 
 - Initial classification follows the canonical metadata source's main release identity (currently MusicBrainz release-group types; tech spec), mapped to product categories (FR-05.9).
 - Enrichment happens only where the information is reliable; otherwise values stay unknown.
-- Provider release years, including a reissue's, are never presented as live recording years.
+- Provider release years, including a reissue's, are never presented as recording years. Enrichment fills recording years only for live releases (TS-46).
 
 **FR-02.9 Incoming-link matching.** When a supplied link confidently identifies the same album as a saved one, including one in Trash (FR-14.4), Tonaris adds the link to that album and reuses it for the requested membership. FR-01.7 still applies.
 
@@ -413,9 +410,9 @@ Automatic sorts support ascending and descending order. How lists and folders mi
 
 **FR-05.5 Chronological rule.**
 
-- **Non-live releases** (studio albums, non-live EPs and compilations) use the original release year, even when the captured link points to a later remaster or deluxe release.
-- **Compilations** use the compilation's first release year, not its tracks' years.
-- **Live releases**, including live EPs and compilations, use the recording year or range. A range sorts by its start year in both directions and is displayed in full: 1978–1982 sorts as 1978.
+- **Releases with a recording year or range**, live or not, use it: a live album, or a studio album recorded long before it came out. A range sorts by its start year in both directions and is displayed in full: 1978–1982 sorts as 1978.
+- **Other releases** use the original release year, even when the captured link points to a later remaster or deluxe release.
+- **Compilations** without a recording year use the compilation's first release year, not its tracks' years.
 
 **FR-05.6 Missing recording year.** A live release with an unknown recording year sorts by its original release year. The recording year stays unknown, and the interface indicates the fallback.
 
@@ -998,7 +995,7 @@ The first version's results, with the evidence for each check and what waits for
 | AC-11 | Use optional fields | Fields apply per album and are validated by type. Applied-empty stays distinct from unused, zero, and No. Removing a field from an album clears its value; reapplying starts empty. | FR-03.7–FR-03.8, FR-03.10 |
 | AC-12 | Manage definitions and options | Field-name and option-label uniqueness is case-insensitive. Renames keep selections. Removing a used option and deleting a field are confirmed across active and trashed albums. Recovery never recreates them. | FR-03.9, FR-03.11, FR-03.14–FR-03.18 |
 | AC-13 | Change field types | Changes are allowed only with no usage, including applied-empty. Options are kept between choice types and visibly discarded otherwise, with no automatic restoration. Used fields are rejected without touching data. | FR-03.12–FR-03.13 |
-| AC-14 | Apply chronology | Non-live releases use the original release year. Live releases use the recording year or range (sorting by its start year), with a visible fallback to the release year. Reissue and track dates never substitute. | FR-02.8, FR-05.5–FR-05.6 |
+| AC-14 | Apply chronology | Releases with a recording year or range use it (sorting by its start year), live or not; others use the original release year. Live releases without one show a visible fallback to the release year. Reissue and track dates never substitute. | FR-02.8, FR-05.5–FR-05.6 |
 | AC-15 | Combine sorting and grouping | Grouping and sorting switch independently and keep the manual arrangement. Live takes priority, unknown types go to Unclassified, mixed releases follow the main identity, and the group sequence is fixed. | FR-05.7–FR-05.9 |
 | AC-16 | Personal presentation | Owned and shared presentation is personal and synchronizes for signed-in users. Defaults apply to unvisited views and remembered choices win. Guests' choices last one visit. | FR-05.2, FR-11.7–FR-11.9 |
 | AC-17 | Unsorted and root presentation | Unsorted supports list-style sorting and grouping, and the root supports folder-style sorting, both with remembered, synchronized choices. Rearranging never creates memberships, moves containers, or changes access. | FR-05.3–FR-05.4 |
@@ -1228,6 +1225,7 @@ Provider investigation may require new product decisions. Bring conflicts back h
 - **Decision (21 November 2026), Help search** (TON-314), from the creator's request that it be "real good": it finds a page by the reader's words, not only the app's, reads a typo as the word meant, and opens the answer at its section with the words marked. **Added** FR-16.4.
 - **Decision (21 November 2026), the ways into Help** (TON-315): Help from the landing page, sign-in, shared pages, the account menu, ⌘K and the `?` sheet, and "Learn more" at eight places people hesitate; from the app, in a new tab. **Added** FR-16.5.
 - **Decision (29 November 2026), playlists as albums' links** (TON-325), from the creator's classical albums: Szell's Beethoven symphonies are on Tidal only as separate albums, so a playlist of them stands for the album. An album's link for a service may be a playlist on that service, set by hand, by a paste onto an open album or through MCP. Add albums still refuses a playlist link, which can't be looked up, and Enter manually keeps it (the creator's choice over my recommendation of manual entry). **Updated** FR-06.2.
+- **Decision (29 November 2026), recording years for any album** (TON-326), from the creator's classical albums: Klemperer's Beethoven symphonies were recorded 1956–1960 and are on Tidal as a much newer box, so the creator marked them Live to show "rec. 1956–1960". Any album can now have a recording year or range; it is the album's year, sorted and shown with "rec.", live or not, and it alone meets FR-02.6. Live says only that it was recorded at a concert. Enrichment still fills recording years only for live albums (TS-46). This replaces FR-02.6's rule that a recording year doesn't stand in for a studio album's year. **Updated** FR-02.6, FR-02.8, FR-05.5, AC-14 and the glossary.
 - **Clarifications (14 November 2026, TON-224)**, from the full-surface audit (no intended behavior change):
   - a failed capture's form is prefilled only with what the terms permit: Apple's hints, or MusicBrainz's values for an album without a year (FR-02.4, G1);
   - FR-02.9's open question was answered by G2 on 21 October 2026;

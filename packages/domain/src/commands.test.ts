@@ -56,7 +56,15 @@ describe("album.create", () => {
   test("needs a title, an artist and the applicable year (FR-02.6)", async () => {
     const { store, rows } = memoryStore();
     const result = await runCommand(
-      create(kindOfBlue({ title: "  ", artistCredit: "", originalYear: null, isLive: false })),
+      create(
+        kindOfBlue({
+          title: "  ",
+          artistCredit: "",
+          originalYear: null,
+          recordingYearStart: null,
+          recordingYearEnd: null,
+        }),
+      ),
       { principal: anna, store },
     );
     expect(result.status).toBe("failed");
@@ -83,20 +91,20 @@ describe("album.create", () => {
     expect(rows.get(live.id)?.originalYear).toBeNull();
   });
 
-  test("doesn't take a recording year for an album that isn't live, or isn't known to be", async () => {
+  test("takes a recording year as the year of an album that isn't live, or isn't known to be (TON-326)", async () => {
     const { store, rows } = memoryStore();
     for (const isLive of [false, null]) {
+      const album = kindOfBlue({
+        isLive,
+        originalYear: null,
+        recordingYearStart: 1963,
+        recordingYearEnd: 1963,
+      });
       // oxlint-disable-next-line no-await-in-loop
-      const result = await runCommand(
-        create(kindOfBlue({ isLive, originalYear: null, recordingYearStart: 1959 })),
-        { principal: anna, store },
-      );
-      expect(result.status === "failed" && result.code).toBe("required_missing");
-      expect(result.status === "failed" && result.problem.errors).toEqual([
-        { path: "originalYear", message: "Required" },
-      ]);
+      const result = await runCommand(create(album), { principal: anna, store });
+      expect(result.status).toBe("applied");
+      expect(rows.get(album.id)?.originalYear).toBeNull();
     }
-    expect(rows.size).toBe(0);
   });
 
   test("never duplicates an album created again (FR-13.5)", async () => {
@@ -135,8 +143,8 @@ describe("album.create", () => {
   });
 });
 
-function saved() {
-  const album = kindOfBlue();
+function saved(values: Partial<AlbumFields> = {}) {
+  const album = kindOfBlue(values);
   return { album, ...memoryStore([{ ...album, ownerId: owner }]) };
 }
 
@@ -275,7 +283,7 @@ describe("album.update: field-level compare-and-set (TS-21)", () => {
   });
 
   test("rejects an edit that clears the only year", async () => {
-    const { album, store, rows } = saved();
+    const { album, store, rows } = saved({ recordingYearStart: null, recordingYearEnd: null });
     const studio = await runCommand(
       update(album.id, { originalYear: null }, { originalYear: 1959 }),
       {

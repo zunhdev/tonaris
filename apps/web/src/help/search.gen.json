@@ -426,7 +426,7 @@
   "anchor": "what-you-must-fill-in",
   "keywords": "",
   "keys": "",
-  "text": "Title and Artist. Original release year: the year the album first came out, as four digits, such as 1986. For a live album, switch on Live. A Recording year or range field appears: type the year it was recorded, or a range such as 1978–1982. A live album needs its recording year or its release year, so you can fill in either one, or both. Your lists then show the recording year after \"rec.\". If a field is empty or can't be read, it says why, such as \"Give the album an artist.\""
+  "text": "Title and Artist. A year: the Original release year, the year the album first came out, as four digits, such as 1986, or the Recording year or range, such as 1978–1982. Either one is enough, or fill in both. When an album has a recording year, your lists show it after \"rec.\" and sort by it. That's for a live album, or any album recorded long before it came out, such as a classical recording on a newer reissue. For a concert recording, also switch on Live. If a field is empty or can't be read, it says why, such as \"Give the album an artist.\""
  },
  {
   "id": "add-albums/add-by-hand#what-you-can-add",
@@ -468,7 +468,7 @@
   "section": "Add albums",
   "heading": "",
   "anchor": "",
-  "keywords": "Tonaris takes an album's title, artist, year and type from MusicBrainz, and its cover from the Cover Art Archive, and fills in only what's missing. metadata wrong year wrong cover remaster deluxe edition reissue vinyl release date rec. source database info",
+  "keywords": "Tonaris takes an album's title, artist, year and type from MusicBrainz, and its cover from the Cover Art Archive, and fills in only what's missing. metadata wrong year wrong cover remaster deluxe edition reissue vinyl release date rec. recording year recorded classical source database info",
   "keys": "",
   "text": "Tonaris takes an album's title, artist, year and type from MusicBrainz, and its cover from the Cover Art Archive, and fills in only what's missing. A link only tells Tonaris which album you mean. The album's details come from two free, open sources that music fans keep up to date."
  },
@@ -503,7 +503,7 @@
   "anchor": "which-year-an-album-shows",
   "keywords": "",
   "keys": "",
-  "text": "Most albums show the year they first came out, from their earliest release. Live albums show when they were recorded, after \"rec.\": rec. 1998, or rec. 1975–1985 for a recording made over several years. A live album whose recording year isn't known shows its release year, with a small calendar mark. Point to the mark to read \"Recording year unknown — sorted by release year\". Sorting by year uses the year the album shows. Every album has a year: when MusicBrainz doesn't know it, Tonaris asks you for it."
+  "text": "Most albums show the year they first came out, from their earliest release. Live albums show when they were recorded, after \"rec.\": rec. 1998, or rec. 1975–1985 for a recording made over several years. Any album you give a recording year shows it the same way, live or not. That suits a classical recording on a newer reissue, or a jazz session that came out years later: Klemperer's Beethoven symphonies show rec. 1956–1960, wherever the box set comes from. A live album whose recording year isn't known shows its release year, with a small calendar mark. Point to the mark to read \"Recording year unknown — sorted by release year\". MusicBrainz fills in recording years only for live albums. For any other album, type the recording year yourself: see Fix an album's details. Sorting by year uses the year the album shows. Every album has a year: when MusicBrainz doesn't know it, Tonaris asks you for it."
  },
  {
   "id": "add-albums/where-details-come-from#release-types",
@@ -558,7 +558,7 @@
   "anchor": "edit-in-a-row",
   "keywords": "",
   "keys": "E Enter F2 esc escape",
-  "text": "When albums show as rows, you can change the title, artist and year in place. Choose Edit, or press E. Double-click the title, the artist or the year. Or move to it with the arrow keys and press Enter. For the title, F2 works too, and switches to Editing for you. Type the new value and press Enter. Press Esc to cancel. A year has four digits, such as 1986. For a live album that shows \"rec.\", the year is its recording year: type a range such as 1978–1982 for several years. Title, artist and year can't be left empty."
+  "text": "When albums show as rows, you can change the title, artist and year in place. Choose Edit, or press E. Double-click the title, the artist or the year. Or move to it with the arrow keys and press Enter. For the title, F2 works too, and switches to Editing for you. Type the new value and press Enter. Press Esc to cancel. A year has four digits, such as 1986. For an album that shows \"rec.\", the year is its recording year: type a range such as 1978–1982 for several years. Title, artist and year can't be left empty."
  },
  {
   "id": "add-albums/fix-details#edit-in-the-album-panel",
@@ -569,7 +569,7 @@
   "anchor": "edit-in-the-album-panel",
   "keywords": "",
   "keys": "Enter esc escape",
-  "text": "In Editing mode, click the album to open it in the album panel. Change the title and the artist, under the cover. Under Chronology, choose the Release type, switch Live on or off, or change Original release year and, for a live album, Recording year or range. Each field saves when you press Enter or leave it. Esc cancels. In Editing mode, everything in the album panel can be changed."
+  "text": "In Editing mode, click the album to open it in the album panel. Change the title and the artist, under the cover. Under Chronology, choose the Release type, switch Live on or off, or change Original release year and Recording year or range. Any album can have a recording year; switching Live off keeps it. Each field saves when you press Enter or leave it. Esc cancels. In Editing mode, everything in the album panel can be changed."
  },
  {
   "id": "add-albums/fix-details#change-the-cover",
@@ -1020,7 +1020,7 @@
   "anchor": "what-the-year-means",
   "keywords": "",
   "keys": "",
-  "text": "The year is when the album first came out, never a reissue's year. A live album shows when it was recorded instead, after \"rec.\", such as rec. 1998. If the recording year isn't known, it shows the release year with a small calendar mark. Sorting by Year uses the year you see. Where the year comes from."
+  "text": "The year is when the album first came out, never a reissue's year. An album with a recording year, such as a live album, shows when it was recorded instead, after \"rec.\", such as rec. 1998. If a live album's recording year isn't known, it shows the release year with a small calendar mark. Sorting by Year uses the year you see. Where the year comes from."
  },
  {
   "id": "browse/covers-or-rows#group-by-release-type",
@@ -1097,7 +1097,7 @@
   "anchor": "what-it-shows",
   "keywords": "",
   "keys": "",
-  "text": "From the top: The cover, title and artist. The top of the panel takes the cover's color. Links: each streaming service the album has a link for. Choose one to listen there. Custom fields: your own fields and their values, such as a rating or where you bought it. Lists: every list the album is in. Choose one to open it. An album in no list shows Unsorted. Properties: its release type, whether it's live, its year and a live album's recording years, when you added it, how many lists it's in, and its services. A line under them says which year it sorts by."
+  "text": "From the top: The cover, title and artist. The top of the panel takes the cover's color. Links: each streaming service the album has a link for. Choose one to listen there. Custom fields: your own fields and their values, such as a rating or where you bought it. Lists: every list the album is in. Choose one to open it. An album in no list shows Unsorted. Properties: its release type, whether it's live, its year and its recording years, when you added it, how many lists it's in, and its services. A line under them says which year it sorts by."
  },
  {
   "id": "browse/album-panel#make-it-wider-or-narrower",

@@ -337,21 +337,24 @@ describe("constraints", () => {
     expect(row?.blank).toEqual(trimmed);
   });
 
-  test("albums need the applicable year", async () => {
+  test("albums need the original year or the recording year, live or not (TON-326)", async () => {
     const ownerId = await newUser();
     expect(await violation(t.db.insert(albums).values(album(ownerId)))).toBeUndefined();
+    for (const isLive of [true, false, null]) {
+      expect(
+        // oxlint-disable-next-line no-await-in-loop
+        await violation(
+          t.db
+            .insert(albums)
+            .values(album(ownerId, { originalYear: null, isLive, recordingYearStart: 1964 })),
+        ),
+      ).toBeUndefined();
+    }
     expect(
       await violation(
         t.db
           .insert(albums)
-          .values(album(ownerId, { originalYear: null, isLive: true, recordingYearStart: 1964 })),
-      ),
-    ).toBeUndefined();
-    expect(
-      await violation(
-        t.db
-          .insert(albums)
-          .values(album(ownerId, { originalYear: null, recordingYearStart: 1964 })),
+          .values(album(ownerId, { originalYear: null, recordingYearStart: null })),
       ),
     ).toBe("albums_year_check");
     expect(

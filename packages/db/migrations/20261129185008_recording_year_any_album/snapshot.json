@@ -1,0 +1,41 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6ac00c74-8fbb-4abc-8fb9-146424f67a14",
+  "prevIds": [
+    "788f630d-cd81-43a6-b2c7-b3ef5bb25bf4"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "albums"
+      ],
+      "writes": [
+        "s|ck|public.albums.albums_year_check"
+      ],
+      "reads": [
+        "n|tbl|public.albums",
+        "n|sch|public",
+        "n|col|public.albums.original_year",
+        "n|col|public.albums.recording_year_start",
+        "e|col|public.albums.original_year",
+        "e|col|public.albums.is_live",
+        "e|col|public.albums.recording_year_start"
+      ],
+      "sqlHash": "38515fd5c37d05a4"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"albums\",\"albums_year_check\"]",
+      "set": {
+        "value": "\"original_year\" is not null or \"recording_year_start\" is not null"
+      }
+    }
+  ]
+}

@@ -43,6 +43,20 @@ describe("the chronological year (FR-05.5, FR-05.6)", () => {
     expect(sortYear(album("Unknown", { originalYear: null }))).toBeNull();
   });
 
+  test("a studio album with a recording year sorts by it, before its release (TON-326)", () => {
+    const lost = album("Both Directions at Once", {
+      originalYear: 2018,
+      recordingYearStart: 1963,
+      recordingYearEnd: 1963,
+    });
+    expect(sortYear(lost)).toBe(1963);
+    const supreme = album("A Love Supreme", { originalYear: 1965 });
+    expect(titles(sortAlbums([supreme, lost], { mode: "year", dir: "asc" }))).toEqual([
+      "Both Directions at Once",
+      "A Love Supreme",
+    ]);
+  });
+
   test("a recording range sorts by its start, in both directions", () => {
     const rainbow = album("Live at the Rainbow", {
       isLive: true,
@@ -210,6 +224,18 @@ describe("the year shown (DS-24)", () => {
         album("One year", { isLive: true, recordingYearStart: 1988, recordingYearEnd: 1988 }),
       ),
     ).toEqual({ year: "1988", recorded: true, fallback: false });
+  });
+
+  test("a studio album's recording year or range is marked as recorded, with no fallback (TON-326)", () => {
+    expect(
+      chronology(
+        album("Symphonies", {
+          originalYear: null,
+          recordingYearStart: 1956,
+          recordingYearEnd: 1960,
+        }),
+      ),
+    ).toEqual({ year: "1956–1960", recorded: true, fallback: false });
   });
 
   test("a live album without a recording year shows its release year as the fallback", () => {

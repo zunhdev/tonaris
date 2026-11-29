@@ -29,7 +29,7 @@ export type AlbumForm = {
   releaseType: Album["releaseType"];
   isLive: boolean;
   originalYear: string;
-  /** The recording year or range; only used for a live album. */
+  /** The recording year or range, live or not (TON-326). */
   recording: string;
   /** The artwork's https URL as typed; empty for none (FR-03.4). */
   artworkUrl: string;
@@ -133,7 +133,7 @@ const fieldOfPath = new Map<string, FormField>([
 /** The album the form makes, as typed, before any check: years that can't be read are none. */
 function albumFieldsOf(form: AlbumForm): Omit<Album, "id"> {
   const original = parseYears(form.originalYear.trim());
-  const recording = form.isLive ? parseYears(form.recording.trim()) : undefined;
+  const recording = parseYears(form.recording.trim());
   return {
     title: form.title.trim(),
     artistCredit: form.artistCredit.trim(),
@@ -155,7 +155,7 @@ export function formProblems(form: AlbumForm): Partial<Record<FormField, string>
   if (original !== "" && (!originalYears || originalYears.end !== null)) {
     problems.originalYear = formatRefusal;
   }
-  const recording = form.isLive ? form.recording.trim() : "";
+  const recording = form.recording.trim();
   const recordingYears = recording === "" ? undefined : parseYears(recording);
   if (recording !== "" && !recordingYears) problems.recording = formatRefusal;
   const artwork = form.artworkUrl.trim();
@@ -173,7 +173,7 @@ export function formProblems(form: AlbumForm): Partial<Record<FormField, string>
   for (const { path } of refusal?.problem.errors ?? []) {
     const field = fieldOfPath.get(path) ?? "title";
     if (field === "originalYear" && problems.recording) continue;
-    if (refusal) problems[field] ??= albumProblemText(refusal, path, fields);
+    if (refusal) problems[field] ??= albumProblemText(refusal, path);
   }
   return problems;
 }

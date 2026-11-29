@@ -270,12 +270,12 @@ On hover or focus a trailing "Open" button appears; it opens the service chooser
 - **Drag handles show in Editing mode only,** under Manual sort. In Viewing mode, ⌥↑ and ⌥↓ still rearrange.
 - **In Editing mode, the title, artist and year cells edit inline:**
   - **Opening:** Enter on the cell, or a double-click. F2 opens the title from either mode, switching to Editing first.
-  - **The year** edits what the cell shows: the original year; a live album's recording year or range, "1978–1982" with any dash; or, for a live album without one, the release year it falls back to.
+  - **The year** edits what the cell shows: the original year; an album's recording year or range, live or not (TON-326), "1978–1982" with any dash; or, for a live album without one, the release year it falls back to.
   - **Saving:** Enter or leaving the field saves, as one `album.update` from the replaced values (TS-21). Escape discards.
   - **Refusals** stay in the field, under the cell, and nothing is sent:
     - "Give the album a title.";
     - "Give the album an artist.";
-    - "Give the album its original release year.", for a live album "Give the album its recording year or its release year." (the album form's words since TON-219: both word the domain's rule through `albumProblemText`);
+    - "Give the album its recording year or its release year." for any album since TON-326, when either year meets FR-02.6 (the album form's words since TON-219: both word the domain's rule through `albumProblemText`);
     - "Enter the year as four digits, such as 1986.";
     - "The recording period ends before it starts."
   - **Offline,** cells don't open (DS-81).
@@ -351,8 +351,8 @@ On hover or focus a trailing "Open" button appears; it opens the service chooser
 
 | Case | Display |
 | --- | --- |
-| Non-live release | Original release year, e.g. `1994` |
-| Live, recording year known | Year or full range, e.g. `1978–1982`, with a small `rec.` prefix in `fg.tertiary` |
+| No recording year, not live | Original release year, e.g. `1994` |
+| Recording year known, live or not (TON-326) | Year or full range, e.g. `1978–1982`, with a small `rec.` prefix in `fg.tertiary` |
 | Live, recording year unknown | Release year with a fallback marker, e.g. `1979 ·` plus a "release-year fallback" glyph; tooltip and accessible label: "Recording year unknown — sorted by release year" |
 
 A reissue's release date never appears in the year column. Tonaris saves albums, not editions (FR-02.12).
@@ -789,7 +789,7 @@ There's no description excerpt or Created column on cards; Rows keeps them.
 **DS-46 Album inspector.** It opens with Enter or a click on a row, shows the album at `?album=:id`, and Esc closes it. With the inspector open, J/K moves to the next or previous album. Sections, top to bottom: *(FR-03.1–FR-03.4, FR-06.2–FR-06.4, FR-01.6, FR-01.8, FR-14.1)*
 
 1. **Artwork** (240px), title and artist credit.
-2. **Chronology:** release type (Album / EP / Single / Compilation / Unknown), a Live switch, original release year, and recording year or range (shown when Live is on). Hints explain which year sorts.
+2. **Chronology:** release type (Album / EP / Single / Compilation / Unknown), a Live switch, original release year, and recording year or range (for every album since TON-326; until then only when Live was on). Hints explain which year sorts.
 3. **Links:** one row per service, each with Open, Replace, and Remove (editing). A pending alternative link from capture (FR-06.4) shows as a notice: "Another Spotify link was found for this album · Replace · Dismiss".
 4. **Custom fields:** applied fields with editors (DS-26), then "+ Add field".
 5. **Lists:** membership chips with × to remove and "+ Add to list" (`L`). With no memberships, an "Unsorted" chip.
@@ -805,7 +805,7 @@ There's no description excerpt or Created column on cards; Rows keeps them.
 - **Viewing mode** shows the values. **Editing mode** makes them editors:
   - **title, artist, original year and recording year or range:** fields that save on Enter or leaving them and discard on Escape, as one `album.update` (TS-21);
   - **release type** (a segmented control) and **Live** (a switch): saved as chosen.
-  - **Refusals** stay with their reason and send nothing, as in DS-45. Switching Live off for an album with only a recording year reads "Give the album its original release year.", and Live stays on.
+  - **Refusals** stay with their reason and send nothing, as in DS-45. Clearing the recording years of an album with no original year reads "Give the album its recording year or its release year.", and the years stay. Since TON-326, switching Live off keeps the recording years, so it is never refused.
   - **Leaving Editing mode** saves open fields, or stays for a refused one (DS-45). Offline, the editors are read-only, with "You're offline. Changes can wait until the connection is back."
 - **The sort hints:** "Sorts by its original release year.", "Sorts by its recording year." or "Sorts by its release year, as the recording year is unknown."
 - **Links and Custom fields** show a line each until their features arrive: "Links to Spotify, Apple Music, Qobuz and Tidal arrive with link capture." and "Custom fields arrive in a later version." Links arrived in TON-46, and custom fields in TON-50 (below).
@@ -872,7 +872,7 @@ There's no description excerpt or Created column on cards; Rows keeps them.
 - **The top takes the cover's color.** A wash behind the panel's content, from the cover's hue at its top to transparent 28rem down. Its color is `oklch(0.21 c h)`: h is the cover's main hue, c its chroma capped at 0.08 (`washColor` in `packages/ui/src/lib/wash.ts`). 0.21 is the lightest at which every text color, a field's placeholder included, keeps 4.5:1 for every hue; the token test checks all 72 hues in 5° steps.
   - **The main hue** is read in the browser from the image the proxy serves, which lets the web app's origin read its pixels (CORS, with `Vary: Origin`). It is fetched apart from the panel's `<img>`, which keeps showing at once (TON-159), downscaled to 24 × 24, and counted in 512 color buckets weighted toward saturated mid-tones, so a cover's color wins over a plain ground. Nearly transparent pixels don't count.
   - It fades in over 200 ms once read; a cover read before shows its wash at once, as does reduced motion. An album without artwork, or a cover that can't be read, keeps the plain panel.
-- **Properties.** The read-only facts gather in one block at the end, labels in `fg.tertiary` on the left (8rem), values in `fg.primary` on the right: in Viewing mode the release type, live, the original year and the recording years, with which year sorts, which leaves no Chronology section; then, in both modes, Added, In lists ("None, in Unsorted" for none) and Links, the services by name. It replaces Info. Editing mode keeps Chronology's fields above.
+- **Properties.** The read-only facts gather in one block at the end, labels in `fg.tertiary` on the left (8rem), values in `fg.primary` on the right: in Viewing mode the release type, live, the original year and the recording years (shown for a live album or one that has them, TON-326), with which year sorts, which leaves no Chronology section; then, in both modes, Added, In lists ("None, in Unsorted" for none) and Links, the services by name. It replaces Info. Editing mode keeps Chronology's fields above.
 - **Dividers.** A `border.subtle` line above each section, 20 px over its heading; sections are 20 px apart.
 
 *As built in TON-175* (16A): **a list chip takes its list's color** (DS-27): a 16% ground over the panel and a 40% edge in it, its × too; the name stays `fg.primary`.
@@ -884,12 +884,12 @@ There's no description excerpt or Created column on cards; Rows keeps them.
   2. Artist credit*
   3. Release type + Live
   4. Original release year
-  5. Recording year or range (when Live)
+  5. Recording year or range (for every album since TON-326)
   6. Artwork URL (with live preview)
   7. Spotify / Apple Music / Qobuz / Tidal / YouTube Music links
   8. Custom fields (+ Add field)
   9. Destination list
-- **Year rule** in the helper text: "Required: original release year — or, for live releases, the recording year or release year."
+- **Year rule** in the helper text: "Required: original release year — or, for live releases, the recording year or release year." *As built in TON-326:* "Required: the original release year or the recording year — either one, or both."
 - **Validation** runs on blur and on submit. Errors appear inline under each field and are summarized at the top for screen readers.
 - **Destination list** is an optional combobox. It defaults to the current list when opened from one; otherwise it reads "No list (goes to Unsorted)".
 - **Opened from a failed capture:** the form is pre-filled, and a banner explains why: "We couldn't read this link — complete the details below."
@@ -918,7 +918,7 @@ There's no description excerpt or Created column on cards; Rows keeps them.
 - **Checked when left and on submit,** like the other fields, with the inspector's reasons, and named in the summary.
 - **Saving** adds the album, then its links, then its entry in the list. The server stores each link's canonical URL.
 - **Validation:**
-  - **The messages:** "Give the album a title.", "Give the album an artist.", "Give the album its original release year.", for a live album "Give the album its recording year or its release year.", "Enter the year as four digits, such as 1986." and "The recording period ends before it starts."
+  - **The messages:** "Give the album a title.", "Give the album an artist.", "Give the album its recording year or its release year." (for every album since TON-326), "Enter the year as four digits, such as 1986." and "The recording period ends before it starts."
   - **On submit,** an alert at the top reads "Check {n} fields: {names}.", and the first field with a problem takes the focus.
 - **The destination** is a native select of "No list (goes to Unsorted)" and the owner's lists with their folder paths. A combobox can replace it when there are more lists than a select suits.
 - **Saving** adds the album, then its entry in the list, closes the form, and announces "Added {title}".
