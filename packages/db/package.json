@@ -17,10 +17,10 @@
   },
   "dependencies": {
     "@tonaris/domain": "workspace:*",
-    "drizzle-orm": "1.0.0-rc.5"
+    "drizzle-orm": "1.0.0-rc.6"
   },
   "devDependencies": {
-    "drizzle-kit": "1.0.0-rc.5",
-    "fast-check": "4.10.2"
+    "drizzle-kit": "1.0.0-rc.6",
+    "fast-check": "4.11.0"
   }
 }
