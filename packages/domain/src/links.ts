@@ -29,8 +29,11 @@ export function servicesSentence(joiner: "or" | "and"): string {
   return `${names.slice(0, -1).join(", ")} ${joiner} ${names.at(-1) ?? ""}`;
 }
 
-/** What a link names. A track link stands for the album it belongs to (FR-02.3). */
-export const linkKinds = ["album", "track"] as const;
+/**
+ * What a link names. A track link stands for the album it belongs to (FR-02.3). A playlist can be an album's link, for
+ * an album its service has only in pieces, but capture can't look one up (TON-325).
+ */
+export const linkKinds = ["album", "track", "playlist"] as const;
 export type LinkKind = (typeof linkKinds)[number];
 
 /** A link as identity: the service, what it names, and that thing's id there. */
@@ -46,9 +49,10 @@ export function sameLink(a: LinkRef, b: LinkRef): boolean {
 
 /**
  * What `album_service_links.entity_id` holds for a link (TS-11, TS-41 step 1): the album's id when the link names
- * one (album links, Apple Music links to a song in an album, and YouTube Music tracks in an album), else
- * `track:{id}`. Album and track ids never collide that way, and a link is found again whatever form it was pasted in.
+ * one (album links, Apple Music links to a song in an album, and YouTube Music tracks in an album), else `track:{id}`
+ * or `playlist:{id}`. Ids of different kinds never collide that way, and a link is found again whatever form it was
+ * pasted in.
  */
 export function linkEntityId(link: { kind: LinkKind; id: string; albumId?: string }): string {
-  return link.albumId ?? (link.kind === "album" ? link.id : `track:${link.id}`);
+  return link.albumId ?? (link.kind === "album" ? link.id : `${link.kind}:${link.id}`);
 }

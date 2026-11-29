@@ -1,8 +1,8 @@
 // Service links in a real browser (FR-06.2, FR-06.3; DS-46, DS-47): the inspector shows an album's links, each
 // opening its page; in Editing mode it adds, replaces and removes them, refusing another service's link at the field,
-// with Undo for a removal; and manual entry saves an album with its links, refusing a wrong one in its summary. The
-// services turned off in Settings leave the panel's and the form's empty fields, while saved links stay (TON-138).
-// Each test signs in with its own account.
+// with Undo for a removal; and manual entry saves an album with its links, a playlist among them (TON-325), refusing a
+// wrong one in its summary. The services turned off in Settings leave the panel's and the form's empty fields, while
+// saved links stay (TON-138). Each test signs in with its own account.
 
 import { accounts } from "./support/accounts";
 import { signIn } from "./support/sign-in";
@@ -79,7 +79,7 @@ test("the inspector shows an album's links, and Editing mode adds, replaces and 
   await expect(links(page).getByRole("link", { name: "Open in Tidal" })).toBeVisible();
 });
 
-test("manual entry saves an album with its links, and refuses another service's link", async ({
+test("manual entry saves an album with its links, a playlist among them, and refuses another service's link", async ({
   page,
 }) => {
   await signIn(page, accounts.linksEntry);
@@ -113,6 +113,10 @@ test("manual entry saves an album with its links, and refuses another service's 
 
   await appleField.fill("");
   await form.getByRole("textbox", { name: "Spotify link" }).fill(`${bleach}?si=abc`);
+  // A playlist, for an album its service has only in pieces (TON-325).
+  await form
+    .getByRole("textbox", { name: "Tidal link" })
+    .fill("https://tidal.com/browse/playlist/B90223DF-7808-4C72-97E6-96915F350189?u");
   await form.getByRole("button", { name: "Add album" }).click();
   await expect(form).toHaveCount(0);
   await saved(page);
@@ -127,6 +131,10 @@ test("manual entry saves an album with its links, and refuses another service's 
   await expect(links(page).getByRole("link", { name: "Open in Spotify" })).toHaveAttribute(
     "href",
     bleach,
+  );
+  await expect(links(page).getByRole("link", { name: "Open in Tidal" })).toHaveAttribute(
+    "href",
+    "https://tidal.com/playlist/b90223df-7808-4c72-97e6-96915f350189",
   );
 });
 

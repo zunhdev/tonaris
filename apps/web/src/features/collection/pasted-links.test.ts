@@ -68,10 +68,18 @@ describe("pastedLinks (TON-160)", () => {
 
   test("a link that can't be one sends nothing, with capture's reason", () => {
     expect(
-      pastedLinks([tidal, "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"], []),
+      pastedLinks([tidal, "https://open.spotify.com/artist/0kbYTNQb4Pb1rPbbaF0pT4"], []),
     ).toEqual({
       kind: "refuse",
-      reason: "Only Spotify album and track links can be added.",
+      reason: "This Spotify link doesn't name an album, track or playlist.",
+    });
+  });
+
+  test("a playlist is saved as pasted (TON-325)", () => {
+    const playlist = "https://tidal.com/browse/playlist/b90223df-7808-4c72-97e6-96915f350189";
+    expect(pastedLinks([playlist], [])).toEqual({
+      kind: "save",
+      links: [{ service: "tidal", url: playlist, replaces: undefined }],
     });
   });
 

@@ -63,8 +63,11 @@ function unsupported(detail: string): Extract<LinkParse, { status: "failed" }> {
   return { status: "failed", failure: failure("unsupported_link", detail) };
 }
 
-function notAlbumOrTrack(service: StreamingService): LinkParse {
-  return unsupported(`Only ${serviceNames[service]} album and track links can be added.`);
+/** A service's link to an artist, a profile or anything else an album can't stand for. */
+function namesNothing(service: StreamingService): LinkParse {
+  return unsupported(
+    `This ${serviceNames[service]} link doesn't name an album, track or playlist.`,
+  );
 }
 
 function incomplete(service: StreamingService): LinkParse {
@@ -78,14 +81,14 @@ function parsed(link: ParsedLink): LinkParse {
 
 function linkKind(segment: string | undefined): LinkKind | undefined {
   const kind = segment?.toLowerCase();
-  return kind === "album" || kind === "track" ? kind : undefined;
+  return kind === "album" || kind === "track" || kind === "playlist" ? kind : undefined;
 }
 
 /** The fields an album link adds: the album is what it names. */
 const albumOf = (kind: LinkKind, id: string) => (kind === "album" ? { albumId: id } : {});
 
 function spotify(kind: LinkKind | undefined, id: string | undefined, rest: string[]): LinkParse {
-  if (!kind) return notAlbumOrTrack("spotify");
+  if (!kind) return namesNothing("spotify");
   if (!id || rest.length > 0 || !services.spotify.ids[kind].test(id)) return incomplete("spotify");
   return parsed({
     service: "spotify",
@@ -96,13 +99,13 @@ function spotify(kind: LinkKind | undefined, id: string | undefined, rest: strin
   });
 }
 
-/** `spotify:album:{id}` and `spotify:track:{id}`. */
+/** `spotify:album:{id}`, `spotify:track:{id}` and `spotify:playlist:{id}`. */
 function spotifyUri(text: string): LinkParse {
   const [, kind, id, ...rest] = text.split(":");
   return spotify(linkKind(kind), id, rest);
 }
 
-/** `(/intl-{xx})?/(album|track)/{id}`; every query parameter, `si` included, is dropped. */
+/** `(/intl-{xx})?/(album|track|playlist)/{id}`; every query parameter, `si` included, is dropped. */
 function spotifyUrl(segments: string[]): LinkParse {
   const [kind, id, ...rest] = segments[0]?.toLowerCase().startsWith("intl-")
     ? segments.slice(1)
@@ -111,8 +114,9 @@ function spotifyUrl(segments: string[]): LinkParse {
 }
 
 /**
- * `(/{sf})?/album(/{slug})?/{id}`, a song with `?i=`, and `(/{sf})?/song(/{slug})?/{id}`. The storefront stays
- * as pasted, and a link without one stays without, so Apple picks the store.
+ * `(/{sf})?/album(/{slug})?/{id}`, a song with `?i=`, `(/{sf})?/song(/{slug})?/{id}` and
+ * `(/{sf})?/playlist(/{slug})?/pl.{id}`. The storefront stays as pasted, and a link without one stays without, so
+ * Apple picks the store.
  */
 function appleMusic(segments: string[], query: URLSearchParams): LinkParse {
   const { ids, canonical } = services["apple-music"];
@@ -120,12 +124,22 @@ function appleMusic(segments: string[], query: URLSearchParams): LinkParse {
     segments[0] && appleStorefront.test(segments[0]) ? segments[0].toLowerCase() : undefined;
   const [section, ...tail] = sf ? segments.slice(1) : segments;
   const kind = section?.toLowerCase();
-  if (kind !== "album" && kind !== "song") return notAlbumOrTrack("apple-music");
-  const id = tail.at(-1);
-  if (!id || tail.length > 2 || !ids[kind === "album" ? "album" : "track"].test(id)) {
-    return incomplete("apple-music");
+  if (kind !== "album" && kind !== "song" && kind !== "playlist") {
+    return namesNothing("apple-music");
   }
+  const id = tail.at(-1);
+  const idKind = kind === "song" ? "track" : kind;
+  if (!id || tail.length > 2 || !ids[idKind].test(id)) return incomplete("apple-music");
   const where = sf ? { storefront: sf } : {};
+  if (kind === "playlist") {
+    return parsed({
+      service: "apple-music",
+      kind,
+      id,
+      ...where,
+      url: canonical(kind, id, where),
+    });
+  }
   if (kind === "song") {
     return parsed({
       service: "apple-music",
@@ -158,15 +172,16 @@ function appleMusic(segments: string[], query: URLSearchParams): LinkParse {
 }
 
 /**
- * Store links, `(/{locale})?/album/{slug}/{id}`; `open.` and `play.` links, `/(album|track)/{id}`. All open
- * through `open.qobuz.com`, which hands over to the app (FR-06.6). Ids are base 36, so case carries nothing.
+ * Store links, `(/{locale})?/album/{slug}/{id}` and `(/{locale})?/playlists/{slug}/{id}`; `open.` and `play.` links,
+ * `/(album|track|playlist)/{id}`. All open through `open.qobuz.com`, which hands over to the app (FR-06.6). Ids are
+ * base 36, so case carries nothing.
  */
 function qobuz(host: string, segments: string[]): LinkParse {
   const { ids, canonical } = services.qobuz;
   if (host === "open.qobuz.com" || host === "play.qobuz.com") {
     const [section, id, ...rest] = segments;
     const kind = linkKind(section);
-    if (!kind) return notAlbumOrTrack("qobuz");
+    if (!kind) return namesNothing("qobuz");
     if (!id || rest.length > 0 || !ids[kind].test(id)) return incomplete("qobuz");
     const key = id.toLowerCase();
     return parsed({
@@ -180,7 +195,11 @@ function qobuz(host: string, segments: string[]): LinkParse {
   const locale =
     segments[0] && qobuzLocale.test(segments[0]) ? segments[0].toLowerCase() : undefined;
   const [section, slug, id, ...rest] = locale ? segments.slice(1) : segments;
-  if (section?.toLowerCase() !== "album") return notAlbumOrTrack("qobuz");
+  if (section?.toLowerCase() === "playlists") {
+    if (!slug || !id || rest.length > 0 || !ids.playlist.test(id)) return incomplete("qobuz");
+    return parsed({ service: "qobuz", kind: "playlist", id, url: canonical("playlist", id) });
+  }
+  if (section?.toLowerCase() !== "album") return namesNothing("qobuz");
   if (!slug || !id || rest.length > 0 || !ids.album.test(id)) return incomplete("qobuz");
   const key = id.toLowerCase();
   return parsed({
@@ -194,26 +213,32 @@ function qobuz(host: string, segments: string[]): LinkParse {
   });
 }
 
-/** `(/browse)?/(album|track)/{id}`, with a share link's `/u` and `?u` dropped. */
+/**
+ * `(/browse)?/(album|track|playlist)/{id}`, with a share link's `/u` and `?u` dropped. A playlist's id is a UUID,
+ * kept lowercase.
+ */
 function tidal(segments: string[]): LinkParse {
   const path = segments[0]?.toLowerCase() === "browse" ? segments.slice(1) : segments;
   const [section, id, ...rest] = path.at(-1)?.toLowerCase() === "u" ? path.slice(0, -1) : path;
   const kind = linkKind(section);
-  if (!kind) return notAlbumOrTrack("tidal");
+  if (!kind) return namesNothing("tidal");
   if (!id || rest.length > 0 || !services.tidal.ids[kind].test(id)) return incomplete("tidal");
+  const key = id.toLowerCase();
   return parsed({
     service: "tidal",
     kind,
-    id,
-    ...albumOf(kind, id),
-    url: services.tidal.canonical(kind, id),
+    id: key,
+    ...albumOf(kind, key),
+    url: services.tidal.canonical(kind, key),
   });
 }
 
 /**
  * `/playlist?list={album}` and `/watch?v={video}&list={album}`, where an album is an auto-generated `OLAK5uy_…`
- * playlist. A track stands for its album, so both keep the album's playlist as the link (TON-131). Any other YouTube
- * address, such as a video alone or the web player's `/browse/MPREb_…`, names no album a public API can find.
+ * playlist. A track stands for its album, so both keep the album's playlist as the link (TON-131). With a playlist
+ * someone made (`PL…`) or one of YouTube Music's own (`RDCLAK5uy_…`) as the list, either is that playlist (TON-325).
+ * Any other YouTube address, such as a video alone, a mix or the web player's `/browse/MPREb_…`, names nothing an
+ * album's link can be.
  */
 function youtubeMusic(segments: string[], query: URLSearchParams): LinkParse {
   const { ids, canonical } = services["youtube-music"];
@@ -223,12 +248,21 @@ function youtubeMusic(segments: string[], query: URLSearchParams): LinkParse {
   const known = rest.length === 0 && (section === "playlist" || section === "watch");
   if (!known || list === null || (section === "watch" && video === null)) {
     return unsupported(
-      "This YouTube link doesn't name an album. In YouTube Music, open the album and copy its link from Share.",
+      "This YouTube link doesn't name an album or a playlist. In YouTube Music, open the album and copy its link from Share.",
     );
+  }
+  if (list.startsWith("PL") || list.startsWith("RDCLAK5uy_")) {
+    if (!ids.playlist.test(list)) return incomplete("youtube-music");
+    return parsed({
+      service: "youtube-music",
+      kind: "playlist",
+      id: list,
+      url: canonical("playlist", list),
+    });
   }
   if (!list.startsWith("OLAK5uy_")) {
     return unsupported(
-      "This YouTube playlist isn't an album. In YouTube Music, open the album and copy its link from Share.",
+      "This YouTube list can't be an album's link. In YouTube Music, copy an album's or a playlist's link from Share.",
     );
   }
   if (!ids.album.test(list)) return incomplete("youtube-music");
@@ -262,8 +296,8 @@ const parsers: Record<StreamingService, (url: URL, segments: string[]) => LinkPa
 
 /**
  * Parses one pasted link (TS-40). It fetches nothing: a short link comes back as `short`, with its service, for
- * `resolveShortLink()`. Input that isn't an album or track link of the five services fails with `unsupported_link`
- * and a reason (FR-02.3).
+ * `resolveShortLink()`. Input that isn't an album, track or playlist link of the five services fails with
+ * `unsupported_link` and a reason (FR-02.3). Capture refuses a playlist later, once a short link is read (TON-325).
  */
 export function parseLink(input: string): LinkParse {
   const text = input.trim();
@@ -320,7 +354,8 @@ export async function resolveShortLink(
   if (!service) return unsupported(notALink);
   // Functions rather than constants, so no caller can change another's failure.
   const name = serviceNames[service];
-  const deadEnd = () => unsupported(`This ${name} short link doesn't lead to an album or track.`);
+  const deadEnd = () =>
+    unsupported(`This ${name} short link doesn't lead to an album, track or playlist.`);
   const unreachable = (): Extract<LinkParse, { status: "failed" }> => ({
     status: "failed",
     failure: failure(

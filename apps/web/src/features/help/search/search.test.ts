@@ -112,6 +112,7 @@ const searches: [string, string, 1 | 3][] = [
   ["how many albums can I have", "reference/limits", 3],
   ["limits", "reference/limits", 1],
   ["youtube music link", "reference/services-and-links", 3],
+  ["playlist as an album's link", "reference/services-and-links", 3],
   ["glossary", "reference/words", 1],
   ["dark mode", "help/questions", 3],
   ["import my library", "help/questions", 3],

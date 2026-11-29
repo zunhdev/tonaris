@@ -126,14 +126,27 @@ describe("link edits through the API (FR-06.2, FR-06.3)", () => {
       problem: { detail: "This is a Spotify link. Paste a Tidal link here." },
     });
     expect(
-      (await send(set(albumId, "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M", null)))
+      (await send(set(albumId, "https://open.spotify.com/artist/0kbYTNQb4Pb1rPbbaF0pT4", null)))
         .outcome,
     ).toMatchObject({
       status: "failed",
       code: "unsupported_link",
-      problem: { detail: "Only Spotify album and track links can be added." },
+      problem: { detail: "This Spotify link doesn't name an album, track or playlist." },
     });
     expect((await bootstrap()).links).toEqual([]);
+  });
+
+  test("a playlist can be the album's link, kept canonical (TON-325)", async () => {
+    const albumId = await newAlbum();
+    const pasted = "https://tidal.com/browse/playlist/B90223DF-7808-4C72-97E6-96915F350189?u";
+    expect((await send(set(albumId, pasted, null, "tidal"))).outcome.status).toBe("confirmed");
+    expect((await bootstrap()).links).toEqual([
+      {
+        albumId,
+        service: "tidal",
+        url: "https://tidal.com/playlist/b90223df-7808-4c72-97e6-96915f350189",
+      },
+    ]);
   });
 
   test("a link removed elsewhere makes a replacement a conflict, replayed on a resend", async () => {

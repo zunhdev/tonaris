@@ -25,7 +25,7 @@ A saved album SHALL have at most one current link for each of Spotify, Apple Mus
 - **THEN** the album's YouTube Music link is `https://music.youtube.com/playlist?list=OLAK5uy_nWC5iqagpZUFETQCWd8k-Fi_Ec3cWwClM`
 
 ### Requirement: Owners add, replace and remove links by hand
-An owner SHALL add, replace and remove an album's links as editable metadata (FR-06.3), in the inspector in Editing mode and in manual entry. A link SHALL be refused, with its reason and nothing changed, when it isn't a supported album or track link, or is another service's link than the one being set (X-05). Only the owner SHALL edit an album's links.
+An owner SHALL add, replace and remove an album's links as editable metadata (FR-06.3), in the inspector in Editing mode and in manual entry. A link SHALL be refused, with its reason and nothing changed, when it isn't a supported album, track or playlist link, or is another service's link than the one being set (X-05). Only the owner SHALL edit an album's links.
 
 #### Scenario: Adding a link
 - **WHEN** an owner adds an Apple Music album link to an album without one
@@ -40,7 +40,7 @@ An owner SHALL add, replace and remove an album's links as editable metadata (FR
 - **THEN** it is refused with a reason naming the services, and the album's links are unchanged
 
 #### Scenario: Unsupported input is refused
-- **WHEN** an owner sets an album's Qobuz link to text that isn't a Qobuz album or track link
+- **WHEN** an owner sets an album's Qobuz link to text that isn't a Qobuz album, track or playlist link
 - **THEN** it is refused with the reason link capture gives for that input, and nothing changes
 
 #### Scenario: Manual entry saves links with the album
@@ -158,7 +158,11 @@ On desktop, with an album open in the inspector and no text field focused, an ow
 - **THEN** the album has the pasted link, then its own again
 
 #### Scenario: Pasting a playlist
-- **WHEN** an owner pastes a Spotify playlist link onto an open album
+- **WHEN** an owner pastes a Tidal playlist link onto an open album
+- **THEN** the album's Tidal link is that playlist, and no album is captured
+
+#### Scenario: Pasting an artist
+- **WHEN** an owner pastes a Spotify artist link onto an open album
 - **THEN** it is refused with the reason link capture gives, and the album's links are unchanged
 
 ### Requirement: A card's links that don't fit open from "+N"
@@ -182,3 +186,18 @@ Each person SHALL be able to put the streaming services in their own order in Se
 #### Scenario: On every device
 - **WHEN** the person reloads Tonaris after reordering
 - **THEN** the services, and the links on the album's row and card, keep that order
+
+### Requirement: An album's link can be a playlist
+An album's link for a service SHALL be allowed to be a playlist on that service, for an album the service has only in pieces (FR-06.2, TON-325). It SHALL be set, kept canonical and opened as an album link is: by hand, by a paste onto an open album and through MCP, in the web page or the app.
+
+#### Scenario: A Tidal playlist in New album
+- **WHEN** an owner adds an album by hand with `https://tidal.com/playlist/b90223df-7808-4c72-97e6-96915f350189` as its Tidal link
+- **THEN** the album is saved with that Tidal link
+
+#### Scenario: Opened in the app
+- **WHEN** an owner whose links open in apps opens that album's Tidal link
+- **THEN** `tidal://playlist/b90223df-7808-4c72-97e6-96915f350189` opens
+
+#### Scenario: Set by an agent
+- **WHEN** an agent sets an album's Spotify link to a Spotify playlist link with `set_link`
+- **THEN** the album's Spotify link is the playlist's canonical URL

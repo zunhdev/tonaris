@@ -686,7 +686,7 @@ export function registerWriteTools(
     {
       title: "Set an album's streaming link",
       description:
-        "Adds or replaces an album's link for one streaming service, from a link you found. It must be that service's link to an album.",
+        "Adds or replaces an album's link for one streaming service, from a link you found. It must be that service's link to the album, or to a playlist that stands for it when the service has the album only in pieces.",
       inputSchema: z.object({
         albumId: uuid,
         service: z.enum(streamingServices),

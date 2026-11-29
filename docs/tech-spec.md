@@ -867,6 +867,16 @@ Every query and command takes a principal (`packages/domain/src/principals.ts`: 
 | Tidal | `tidal.com/(browse/)?(album\|track)/{id}`, `listen.tidal.com/…`, `www.tidal.com/…`; a share link's trailing `/u` and `?u` are dropped | `https://tidal.com/(album\|track)/{id}`, the form MusicBrainz stores ([Tidal spike](spikes/2026-10-20-g1-tidal.md)) |
 | YouTube Music (decided 31 October 2026, built in TON-131) | On `music.youtube.com`, `www.youtube.com`, `youtube.com` and `m.youtube.com`: `/playlist?list=OLAK5uy_…`, an album's auto-generated playlist; `/watch?v={id}&list=OLAK5uy_…`, a track in that album; `si` and other parameters dropped. Other playlists, a video alone and `/browse/MPREb_…` are unsupported | `https://music.youtube.com/playlist?list={id}`: the album's id is the query ([YouTube Music spike](spikes/2026-10-31-g1-youtube-music.md)) |
 
+*As built in TON-325* (29 November 2026): **playlists.** `kind` may also be `playlist`, which an album's link can be (FR-06.2), and `linkEntityId()` gives `playlist:{id}`. Capture refuses one in `identify()` once a short link is read (TS-41 step 0), before step 1, with `unsupported_link`.
+
+| Service | Playlist forms | Canonical URL |
+| --- | --- | --- |
+| Spotify | `open.spotify.com/(intl-xx/)?playlist/{id}`, `spotify:playlist:{id}` | `https://open.spotify.com/playlist/{id}` |
+| Apple Music | `/({sf}/)?playlist/({slug}/)?pl.{id}`, an editor's `pl.{hex}` or a person's `pl.u-{id}` | `https://music.apple.com/{sf}/playlist/pl.{id}`, which Apple redirects to its slugged page (checked 29 November 2026) |
+| Qobuz | `open.` and `play.qobuz.com/playlist/{id}`; `www.qobuz.com/({locale}/)?playlists/{slug}/{id}` | `https://open.qobuz.com/playlist/{id}` |
+| Tidal | `(/browse)?/playlist/{uuid}` on its three hosts, `/u` and `?u` dropped | `https://tidal.com/playlist/{uuid}`, lowercased |
+| YouTube Music | `/playlist?list=` or `/watch?v=…&list=` with a list someone made (`PL…`) or YouTube Music's own (`RDCLAK5uy_…`). Mixes, Liked Music and Watch Later stay unsupported | `https://music.youtube.com/playlist?list={id}` |
+
 **Hostile input (Q-05):**
 
 - input is trimmed, and at most 2,048 characters;
@@ -1112,6 +1122,7 @@ The legal review is done: the [G1 terms review](spikes/2026-10-19-g1-terms-revie
   - **Desktop:** "Open in Spotify" opens the canonical page in a new tab; "App" beside it opens `appLink()`. No browser tells a page whether an app opened. So if the page keeps the focus 2 s after "App", the chooser says the app may not be installed and offers the same service's web page.
   - **Mobile** (the narrow-screen query): the canonical `https` URL, with no App choice.
   - **Not verified:** launching each app from Chrome, Safari and Firefox. That is a manual check for end-product testing (the spike's last section).
+  - *As built in TON-325:* a playlist's app link follows the same rules: `spotify:playlist:{id}`, `music://…/playlist/pl.{id}`, `qobuzapp://playlist/{id}` and `tidal://playlist/{uuid}`. Tidal's navigation opens tidal.com's playlist path; Qobuz's playlist route is unverified, as its album route was.
 - *As built in TON-104* (30 October 2026): **a setting decides,** as the creator chose in end-product testing. It replaces "app first, then web" (FR-06.6).
   - **The setting** is `linkTarget`, `web` or `app`. It is a column of `account_settings` (default `web`), and travels with the account defaults: in the bootstrap's `defaults` and on the stream's `defaults` change. It is set by a new mutation, `defaults.setLinkTarget`, with the prior value as its base (TS-21). `defaults.set`'s request is unchanged (TS-09).
   - **Every signed-in link follows it** (`ServiceAnchor`, `apps/web/src/features/open/service-anchor.tsx`): the chooser's choices, the phone sheet, the inspector's Links and Shared with me. `web` opens the canonical page in a new tab with no referrer, and `app` opens `appLink()`. A URL `appLink()` can't read opens its page.

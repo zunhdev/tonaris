@@ -405,6 +405,30 @@ describe("albums (FR-10.4, FR-10.5)", () => {
     });
   });
 
+  test("a playlist can't add an album, but can be an album's link (TON-325)", async () => {
+    const { mcp } = await manager();
+    const playlist = "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=x";
+    const refused = await write(mcp, "add_albums", { items: [{ link: playlist }] });
+    expect(refused.items[0]?.outcome).toMatchObject({
+      status: "failed",
+      code: "unsupported_link",
+      message:
+        "A Spotify playlist isn't an album Tonaris can look up. Add the album by hand, with the playlist as its Spotify link.",
+    });
+
+    const added = await write(mcp, "add_albums", {
+      items: [{ title: "Symphonies", artistCredit: "Szell", originalYear: 1966 }],
+    });
+    const albumId = z.string().parse(added.items[0]?.albumId);
+    const linked = await write(mcp, "set_link", { albumId, service: "spotify", url: playlist });
+    expect(statuses(linked)).toEqual(["confirmed"]);
+    expect(await read(mcp, "get_album", { albumId })).toMatchObject({
+      links: [
+        { service: "spotify", url: "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M" },
+      ],
+    });
+  });
+
   test("details MusicBrainz can't be asked about fail the capture, saving nothing", async () => {
     const { mcp } = await manager();
     const answered = await write(mcp, "add_albums", {

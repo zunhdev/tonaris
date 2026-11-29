@@ -9,7 +9,12 @@ import { outcomeSchema } from "@tonaris/domain";
 import { cases, detailsCases } from "../fixtures/identify/cases";
 import { detailsHarness, harness, type IdentifyCase } from "../fixtures/identify/harness";
 import recorded from "../fixtures/identify/recorded.json";
-import { identificationOutcome, unidentifiedReasons, type Identification } from "./identify";
+import {
+  identificationOutcome,
+  playlistRefused,
+  unidentifiedReasons,
+  type Identification,
+} from "./identify";
 
 async function run(testCase: IdentifyCase) {
   const replay = harness(testCase, { recorded });
@@ -193,11 +198,73 @@ describe("choices and manual entry (FR-02.3–FR-02.5, FR-02.9)", () => {
 
   test("unsupported input fails as such", async () => {
     const { answer } = await run({
-      name: "a playlist",
-      input: "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+      name: "an artist",
+      input: "https://open.spotify.com/artist/0kbYTNQb4Pb1rPbbaF0pT4",
       spotify: true,
     });
     expect(answer).toMatchObject({ status: "failed", failure: { code: "unsupported_link" } });
+  });
+});
+
+describe("playlists (TON-325)", () => {
+  test("a playlist link is refused before any request, even one an album already has", async () => {
+    const playlists = [
+      [
+        "spotify",
+        "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+        "37i9dQZF1DXcBWIGoYBM5M",
+      ],
+      [
+        "apple-music",
+        "https://music.apple.com/us/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb",
+        "pl.f4d106fed2bd41149aaacabb233eb5eb",
+      ],
+      ["qobuz", "https://open.qobuz.com/playlist/1141084", "1141084"],
+      [
+        "tidal",
+        "https://tidal.com/playlist/b90223df-7808-4c72-97e6-96915f350189",
+        "b90223df-7808-4c72-97e6-96915f350189",
+      ],
+      [
+        "youtube-music",
+        "https://music.youtube.com/playlist?list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG",
+        "PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG",
+      ],
+    ] as const;
+    await Promise.all(
+      playlists.map(async ([service, input, entityId]) => {
+        const { answer, requests } = await run({
+          name: `a ${service} playlist`,
+          input,
+          spotify: true,
+          linked: { [`${service}:playlist:${entityId}`]: "an album with this playlist" },
+        });
+        expect(answer).toEqual({ status: "failed", failure: playlistRefused(service) });
+        expect(requests).toEqual([]);
+      }),
+    );
+  });
+
+  test("a short link that leads to a playlist is refused once followed", async () => {
+    const { answer, requests } = await run({
+      name: "a Spotify short link to a playlist",
+      input: "https://spotify.link/abc123XYZ",
+      spotify: true,
+      stubs: {
+        "https://spotify.link/abc123XYZ": {
+          status: 302,
+          headers: { location: "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M" },
+        },
+      },
+    });
+    expect(answer).toEqual({ status: "failed", failure: playlistRefused("spotify") });
+    expect(requests).toEqual(["GET https://spotify.link/abc123XYZ"]);
+  });
+
+  test("the reason says to add the album by hand, with the playlist as its link", () => {
+    expect(playlistRefused("apple-music").problem.detail).toBe(
+      "An Apple Music playlist isn't an album Tonaris can look up. Add the album by hand, with the playlist as its Apple Music link.",
+    );
   });
 });
 

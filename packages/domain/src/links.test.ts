@@ -17,7 +17,7 @@ describe("sameLink (FR-06.4)", () => {
 });
 
 describe("linkEntityId (TS-41 step 1)", () => {
-  test("the album's id when the link names one, else the track's, marked", () => {
+  test("the album's id when the link names one, else the track's or the playlist's, marked", () => {
     expect(linkEntityId({ kind: "album", id: "268443092", albumId: "268443092" })).toBe(
       "268443092",
     );
@@ -25,5 +25,6 @@ describe("linkEntityId (TS-41 step 1)", () => {
       "268443092",
     );
     expect(linkEntityId({ kind: "track", id: "279764934" })).toBe("track:279764934");
+    expect(linkEntityId({ kind: "playlist", id: "1141084" })).toBe("playlist:1141084");
   });
 });

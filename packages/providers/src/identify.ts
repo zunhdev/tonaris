@@ -1,6 +1,6 @@
 // TS-41's resolver chain, as decided on 21 October 2026: what album a pasted link names. In order, stopping at the
 // first confident answer:
-//   0. parse the link, following a short link;
+//   0. parse the link, following a short link; a playlist is refused here (TON-325);
 //   1. an album of the owner's with the same link, Trash included;
 //   2. MusicBrainz's URL lookup, every form of the album's link in one request;
 //   3. the barcode bridge: a Spotify UPC, or a 13-digit Qobuz id;
@@ -14,6 +14,7 @@
 import { z } from "zod";
 
 import {
+  failure,
   linkEntityId,
   type CaptureDetailsCandidate,
   type CaptureMatchCandidate,
@@ -95,6 +96,19 @@ export const unidentifiedReasons = {
   gone: (service: StreamingService) =>
     `${serviceNames[service]} doesn't have this anymore. Check the link, or enter the album's details.`,
 };
+
+/**
+ * Capture's answer to a playlist link (TON-325, decided 29 November 2026): a playlist names no album to look up, but
+ * it can be the link of an album added by hand.
+ */
+export function playlistRefused(service: StreamingService): Failure {
+  const name = serviceNames[service];
+  const a = service === "apple-music" ? "An" : "A";
+  return failure(
+    "unsupported_link",
+    `${a} ${name} playlist isn't an album Tonaris can look up. Add the album by hand, with the playlist as its ${name} link.`,
+  );
+}
 
 const releaseGroupSchema = z.object({
   "release-group": z.object({ id: z.string(), title: z.string() }).optional(),
@@ -299,6 +313,9 @@ export function createIdentifier(deps: IdentifierDeps) {
       const parsed = await readLink(input, deps.fetch ?? safeFetch);
       if (parsed.status === "failed") return { status: "failed", failure: parsed.failure };
       const { link } = parsed;
+      // After a short link is read, so one that leads to a playlist is refused too.
+      if (link.kind === "playlist")
+        return { status: "failed", failure: playlistRefused(link.service) };
       const albumId = await context.linked(link.service, linkEntityId(link));
       if (albumId) return { status: "linked", link, albumId };
       return await chains[link.service](link, context);
