@@ -195,11 +195,14 @@ packages/db/               Drizzle schema, migrations, repositories
 packages/ui/               design system: src/styles/tokens.css (DS-10 token layers), shadcn components on Base UI
 packages/providers/        link parsing, MusicBrainz/CAA clients, provider adapters (policy-gated)
 tooling/                   seed + workload generator, export validator, MCP verification, M1 spikes
+  bin/openspec             the OpenSpec CLI on Bun
 openspec/                  OpenSpec specs and changes (TS-132)
 .agents/skills/            OpenSpec's skills (TS-132)
 .claude/                   Claude Code: the repository's skills, links to OpenSpec's, SessionStart hook (TS-132)
 docs/                      PRD, design spec, tech spec, audits, runbooks
 ```
+
+*Bun is the only runtime (the creator's decision, 4 December 2026, TON-328).* The apps, tests and tools all run on it, and no machine needs Node. A tool's launcher asks for Node (`#!/usr/bin/env node`), so scripts start it as `bun --bun <tool>`, and so do `bunx` commands (`bunx --bun`). `bun run check:workspace` rejects a script that wouldn't. `bunfig.toml`'s `[run] bun` isn't used: it didn't reach scripts run from a package folder, or `bunx`.
 
 **TS-06 Local development (Decided).** Postgres 18 and Mailpit run natively on the developer's machine; Docker is used only for deployment builds (TS-110). Postgres listens on `localhost:5432` with `pg_trgm` available (the creator uses DBngin). Mailpit, installed with Homebrew, captures email, with SMTP on 1025 and its inbox on 8025. One `bun dev` script starts two processes: `apps/api` (`bun --watch`, port 3001) and `apps/web` (Vite with Start HMR, run as `bun --bun vite`, port 3000). The web app calls the API cross-origin under the same CORS and cookie rules as production, with `http://localhost:3000` on the allowlist (TS-102). There is deliberately no Vite proxy, so cross-origin bugs surface locally rather than in production. Seeds come from `tooling/` and include the 5,000-album workload (TS-120).
 
@@ -208,7 +211,7 @@ docs/                      PRD, design spec, tech spec, audits, runbooks
 - Every version is pinned exactly in the manifests and `bun.lock`. No `latest` or ranges. `bun run check:workspace` enforces this, and keeps Bun's release in `.bun-version`, `packageManager`, `@types/bun` and the Docker images in step.
 - **Updates** are Chore PRs made with two Claude Code skills in `.claude/skills/`:
   - `update-packages`: npm packages and the GitHub Actions pins, found with taze (`bun run deps:check`, configured in `taze.config.ts`);
-  - `update-tooling`: Bun, Node (`mise.toml`), and the Postgres and Mailpit images.
+  - `update-tooling`: Bun, and the Postgres and Mailpit images.
 - **Cooldown.** A release waits 7 days before it is used, unless it fixes a security advisory.
 - **Advisories** come from two sources:
   - `bun audit` reads GitHub's reviewed advisory database, transitive dependencies included;
@@ -2087,7 +2090,7 @@ The "30 days" was the backup retention the creator first set (TON-97). Render's 
 | Integration | `bun test` against real Postgres 18 (the native install locally, a service container in CI, TS-124), each test in its own schema | Commands with SQL, the idempotency race, uniqueness under concurrency |
 | API contract | `bun test` against a running `apps/api` | Every `/v1` endpoint against the committed OpenAPI document; the sync-protocol conformance suite (TS-28); CORS, cookie, and bearer rules (TS-102) |
 | MCP contract | MCP SDK client against a local server | Every tool: modes, X-03 rejections, the approval round trip, partial batches |
-| End-to-end | Playwright: Chromium, Firefox, WebKit, plus iPhone and Pixel emulation; axe-core on key screens | The AC scenarios as specs, named `AC-xx` |
+| End-to-end | Playwright on Bun (TS-05): Chromium, Firefox, WebKit, plus iPhone and Pixel emulation; axe-core on key screens | The AC scenarios as specs, named `AC-xx` |
 | Performance | Workload generator plus Playwright with Chrome's network and CPU throttling: `bun run --cwd apps/web test:perf` (`apps/web/perf/`, TON-21) | TS-120 |
 | Security | TS-106 fixtures; dependency audit | Q-05 |
 
@@ -2235,8 +2238,8 @@ The "Protect main" ruleset requires **Static checks**, and requires **Tests** ag
 - **Tooling:**
   - The CLI is a root devDependency pinned exactly (`@fission-ai/openspec`, TS-07). `bun run check:specs` runs `openspec validate --all --strict`.
   - `openspec init --tools claude --profile core` generated the `/opsx:*` commands and `openspec-*` skills in `.claude/`. OpenSpec 2.0 dropped the commands and moved the skills to `.agents/skills/`, linked from `.claude/skills/` (TON-304). OpenSpec 2.2 added an `openspec` router skill (TON-327).
-  - Those files call a bare `openspec`, so a SessionStart hook in `.claude/settings.json` puts `node_modules/.bin` on PATH for Claude Code sessions.
-  - After an upgrade, `bunx openspec update` regenerates the files and the result is committed.
+  - Those files call a bare `openspec`, so a SessionStart hook in `.claude/settings.json` puts `tooling/bin` on PATH for Claude Code sessions. Its `openspec` runs the CLI on Bun (TS-05).
+  - After an upgrade, `bunx --bun openspec update` regenerates the files and the result is committed.
 - Capability names are kebab-case and describe lasting behavior:
 
 | Capability | Source rules |

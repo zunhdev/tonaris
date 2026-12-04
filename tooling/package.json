@@ -5,7 +5,7 @@
   "description": "Repository tooling: workspace checks, seeds and workload generator, export validator, MCP client verification, and the M1 spikes.",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun --bun tsc --noEmit"
   },
   "dependencies": {
     "@tonaris/db": "workspace:*",

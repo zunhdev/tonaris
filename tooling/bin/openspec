@@ -1,0 +1,5 @@
+#!/bin/sh
+# The OpenSpec CLI on Bun (TS-05). Its generated skills call a bare `openspec`, whose own launcher asks for Node,
+# so the SessionStart hook in .claude/settings.json puts this directory on PATH.
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+exec bun --bun "$root/node_modules/.bin/openspec" "$@"

@@ -14,7 +14,7 @@ Find one command that fails on this bug, the exact symptom the creator or the te
 Ways to get one, roughly in this order:
 
 1. **A failing test at the closest seam:** a `bun test` file in the package, an integration test on a fresh schema of `tonaris_test` (`@tonaris/db/testing`), or a browser test.
-2. **One browser test alone, looped:** from `apps/web`, run `bunx playwright test <file>:<line> --project=chromium` in a shell loop until it fails, then count how often. A full browser-suite run takes about 1.3 minutes. Only one suite runs at a time, because they share ports 3100 and 3101. Never use `--repeat-each` on tests that sign in as one shared account.
+2. **One browser test alone, looped:** from `apps/web`, run `bunx --bun playwright test <file>:<line> --project=chromium` in a shell loop until it fails, then count how often. A full browser-suite run takes about 1.3 minutes. Only one suite runs at a time, because they share ports 3100 and 3101. Never use `--repeat-each` on tests that sign in as one shared account.
 3. **The full suite in a loop**, when the failure only shows under load. Several tests failing on the same wait point to a shared cause, such as the job worker or a lock.
 4. **A probe that dumps state on failure**, added for the hunt and removed afterwards: job rows, Web Locks (`navigator.locks.query()`), the IndexedDB outbox, a scroller's `scrollTop`, the SSE stream's last event ID. A probe that throws crashes the e2e API, and then every test fails, so check the first run's setup output.
 5. **A comparison with `main`:** `git worktree add --detach <scratchpad>/main-base main`, run `bun install --frozen-lockfile` there, and run the same test on both trees. Then `git bisect run` with the loop, if the bug arrived between two commits.
