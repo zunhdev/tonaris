@@ -193,7 +193,7 @@ export function useEmailedCode<Step extends { kind: string } = never>({
     window.addEventListener("hashchange", openLink);
     return () => window.removeEventListener("hashchange", openLink);
     // `submit` and `clearLink` read the page as it first rendered; the listener is set up once.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, []);
 
   return {

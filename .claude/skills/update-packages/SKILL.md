@@ -27,7 +27,7 @@ taze drops a package without a word when a metadata request fails. Compare its l
 - **Transitive advisories** from `bun audit`: try `bun audit fix --dry-run`. If a fix needs a parent upgrade, upgrade the parent. If the parent's newest release still rules the fix out, pin the fixed version in the root `overrides`, smoke-test the parent, and record it in TS-07. Drop an override once the parent allows the fix. With no fix released, list it with its dependency path; one reached only through a dev tool, such as shadcn's CLI, weighs less.
 - **Patch and minor releases:** apply together.
 - **Majors and pre-release steps:** one at a time, after reading the release notes or migration guide; link them in the Linear issue. 0.x minors count as majors (oxfmt).
-- **Pinned pre-releases** (Elysia, Drizzle, TanStack DB): TS-04 bumps Elysia at most every two weeks unless for security, after reading its changelog. A pre-release can carry security fixes with no advisory, so also read its commits since our version: `gh api "repos/<owner>/<repo>/commits?sha=<branch>&since=<date of our version>" --jq '.[].commit.message'`, looking for security, hardening, CVE or GHSA. The pre-releases aren't built from `main`: Elysia 2 is on `kiana` (with `CHANGELOG.md`), Drizzle 1.0 on `beta`, TanStack DB on `main`. If a branch shows no commits since a newer release, look for the right one.
+- **Pinned pre-releases** (Elysia, Drizzle, TanStack DB): TS-04 bumps Elysia at most every two weeks unless for security or when the creator asks, after reading its changelog. A pre-release can carry security fixes with no advisory, so also read its commits since our version: `gh api "repos/<owner>/<repo>/commits?sha=<branch>&since=<date of our version>" --jq '.[].commit.message'`, looking for security, hardening, CVE or GHSA. The pre-releases aren't built from `main`: Elysia 2 is on `kiana` (with `CHANGELOG.md`), Drizzle 1.0 on `beta`, TanStack DB on `main`. If a branch shows no commits since a newer release, look for the right one.
 
 Keep each family on one version: `better-auth` and `@better-auth/*`; `elysia` and `@elysia/*` (Eden in both apps); `drizzle-orm` and `drizzle-kit` (db and tooling); `@tanstack/db` and `@tanstack/react-db`; `tailwindcss` and `@tailwindcss/vite`; `@sentry/bun` and `@sentry/browser`; the MCP server and client; `lucide-react` in web and ui; `zod` everywhere; `oxlint` and `oxlint-tsgolint`.
 
@@ -42,7 +42,7 @@ Work on the branch of a Linear Chore (team TON, labels Chore and infra, "Depende
    - `@playwright/test`: `bunx playwright install chromium`.
    - `elysia`, `@elysia/*` or `zod`: `bun run openapi:generate`, then read the diff of `apps/api/openapi/v1.json`. Only additions are allowed (TS-09).
    - `drizzle-*`: `bun run db:check`. Merged migrations are never edited.
-   - `@fission-ai/openspec`: `bunx openspec update`, and commit the regenerated `.agents/skills/openspec-*` files and their links in `.claude/skills/`.
+   - `@fission-ai/openspec`: `bunx openspec update`, and commit the regenerated `.agents/skills/openspec*` files and their links in `.claude/skills/`.
 3. `bun run format` twice (oxfmt doesn't always finish in one pass), then `bun run check`. When an upgrade breaks something, read its notes and fix forward. If the fix isn't small, put that package back on its old pin and list it as held back, with the reason.
 4. `bun run build`, the native production bundles.
 5. Run `bun run deps:advisories` and `bun audit` again. The hits you fixed must be gone. Explain each one left: no fix released yet, dev tool only, and so on.
