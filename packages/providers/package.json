@@ -9,7 +9,7 @@
     "./links": "./src/links.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun --bun tsc --noEmit"
   },
   "dependencies": {
     "@tonaris/domain": "workspace:*",

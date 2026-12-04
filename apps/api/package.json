@@ -14,7 +14,7 @@
     "openapi:generate": "bun src/generate-openapi.ts",
     "seed:creator": "bun src/auth/seed-creator.ts",
     "start": "bun dist/bin/server.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun --bun tsc --noEmit"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.28",

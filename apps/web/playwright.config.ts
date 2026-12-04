@@ -1,7 +1,7 @@
 // Browser tests (TS-121): Chromium against a fresh production build served by `vite preview`, calling the e2e API
 // (apps/api/src/e2e-server.ts) on a fresh test schema, with email read from Mailpit. So `bun run test:e2e` needs
-// the local Postgres and Mailpit (TS-06). Files are `*.e2e.ts`, so `bun test` leaves them alone; Playwright
-// needs Node.
+// the local Postgres and Mailpit (TS-06). Files are `*.e2e.ts`, so `bun test` leaves them alone. Playwright's
+// runner is on Bun too (TS-05).
 
 import { defineConfig, devices } from "@playwright/test";
 

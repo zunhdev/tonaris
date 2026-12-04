@@ -1,6 +1,7 @@
 // Checks the Bun workspace against the repository rules in the tech spec:
 // - TS-02/TS-05 layering: a workspace package may depend only on the internal packages listed below.
 // - TS-07 pinning: every external dependency uses an exact version, and Bun itself is pinned.
+// - TS-05 runtime: every script runs on Bun, never on Node.
 // Run with `bun run check:workspace`; the test suite runs it as well.
 
 import path from "node:path";
@@ -70,7 +71,7 @@ function checkExternalVersions(owner: string, manifest: PackageJson): string[] {
 }
 
 export function checkRoot(manifest: PackageJson, bunVersion: string): string[] {
-  const problems = checkExternalVersions("root", manifest);
+  const problems = [...checkExternalVersions("root", manifest), ...checkScripts("root", manifest)];
   const expected = `bun@${bunVersion.trim()}`;
   if (manifest.packageManager !== expected) {
     problems.push(
@@ -116,10 +117,31 @@ export function checkBunPins(
   return problems;
 }
 
+/**
+ * Bun is the only runtime (TS-05). A tool's launcher starts with `#!/usr/bin/env node`, which Bun obeys unless
+ * the script says `bun --bun`, so each command of a script is `bun run`, `bun test`, `bun --bun <tool>` or Bun
+ * on a file of ours.
+ */
+const bunCommand =
+  /^(?:\w+=\S+\s+)*bun\s+(?:(?:run|test|--bun|--watch)\s|test$|\S+\.[jt]s(?:\s|$))/;
+
+export function checkScripts(owner: string, manifest: PackageJson): string[] {
+  return Object.entries(manifest.scripts ?? {}).flatMap(([name, script]) =>
+    script
+      .split(/&&|\|\||;/)
+      .map((command) => command.trim())
+      .filter((command) => !bunCommand.test(command))
+      .map(
+        (command) =>
+          `${owner}: script "${name}" must run on Bun, as in \`bun --bun <tool>\`, found "${command}" (TS-05)`,
+      ),
+  );
+}
+
 export function checkPackage({ dir, manifest }: WorkspacePackage): string[] {
   const name = manifest.name ?? `(unnamed package in ${dir})`;
   const allowed = allowedInternalDependencies[name];
-  const problems = checkExternalVersions(name, manifest);
+  const problems = [...checkExternalVersions(name, manifest), ...checkScripts(name, manifest)];
 
   if (!allowed)
     problems.push(`${name}: unknown workspace package; add it to allowedInternalDependencies`);

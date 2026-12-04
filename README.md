@@ -46,7 +46,7 @@ Installs are *isolated*, so a package can import only what it declares; an undec
 
 ## Development
 
-Requires the Bun release in `.bun-version`; with [mise](https://mise.jdx.dev), `mise install` sets up Bun and Node (`mise.toml`).
+Requires the Bun release in `.bun-version`; with [mise](https://mise.jdx.dev), `mise install` sets up Bun (`mise.toml`). Bun is the only runtime: no Node is needed (TS-05).
 
 ```sh
 bun install --frozen-lockfile   # install exactly what bun.lock records
@@ -60,7 +60,7 @@ bun run check:specs             # openspec validate --all --strict
 bun run db:check                # migrations match the schema (drizzle-kit check, no-diff generate)
 bun run openapi:check           # the committed OpenAPI document matches the API routes
 bun test                        # all tests but the finished spikes' (bunfig.toml); the integration tests need the local Postgres
-bun run test:e2e                # Playwright browser tests of the web app (needs Node and Chromium)
+bun run test:e2e                # Playwright browser tests of the web app (needs Chromium)
 bun run --cwd apps/web test:perf  # TS-120 performance run on the reference workload; not part of check
 bun run pictures                # the Help pages' pictures, from the demo collection of invented albums; not part of check
 bun run build                   # production bundles: apps/api/dist (bin/*.js) and apps/web/dist
@@ -80,7 +80,7 @@ bun run deps:advisories         # advisories each dependency's own GitHub reposi
 bun audit                       # advisories in GitHub's reviewed database, transitive dependencies included
 ```
 
-The browser tests run Playwright's test runner, which needs Node 20.19 or later and Chromium: `bunx playwright install chromium` once. They build the web app and serve it with `vite preview` on port 3100, next to an API on port 3101 (`apps/api/src/e2e-server.ts`) that runs on a fresh schema of `tonaris_test`. They sign in with codes from Mailpit, so **Postgres and Mailpit must be running** (see [Running locally](#running-locally)).
+The browser tests run Playwright's test runner on Bun and need Chromium: `bunx --bun playwright install chromium` once. They build the web app and serve it with `vite preview` on port 3100, next to an API on port 3101 (`apps/api/src/e2e-server.ts`) that runs on a fresh schema of `tonaris_test`. They sign in with codes from Mailpit, so **Postgres and Mailpit must be running** (see [Running locally](#running-locally)).
 
 The web app's sync client tests (`apps/web/src/client/sync`) run in `bun test` against the real API, which they start in a child process (`apps/api/src/test-server.ts`) on its own fresh schema of `tonaris_test`.
 
@@ -169,10 +169,10 @@ In Claude Code:
 Notes:
 
 - `openspec/config.yaml` gives every change the project context and per-artifact rules (TS-133).
-- The CLI is pinned as a devDependency. Outside Claude Code, run it as `bunx openspec …`.
+- The CLI is pinned as a devDependency. Outside Claude Code, run it as `bunx --bun openspec …`.
 - In Claude Code, a SessionStart hook in `.claude/settings.json` puts `node_modules/.bin` on PATH, so OpenSpec's skills can call `openspec` directly. That needs Node 20.19 or later on PATH; `bun run check:specs` works without Node.
 - OpenSpec's skills live in `.agents/skills/`, and `.claude/skills/openspec-*` links to them (OpenSpec 2.0, TON-304).
-- After upgrading `@fission-ai/openspec`, run `bunx openspec update` and commit the regenerated `.agents/skills/openspec-*` files and links.
+- After upgrading `@fission-ai/openspec`, run `bunx --bun openspec update` and commit the regenerated `.agents/skills/openspec*` files and links.
 
 ### Claude Code skills
 
@@ -181,7 +181,7 @@ Besides OpenSpec's, `.claude/skills/` holds the repository's own skills (TON-202
 | Skill | What it does |
 | --- | --- |
 | `update-packages` | Upgrades npm packages and the GitHub Actions pins in one Chore PR: taze, a 7-day cooldown, and both advisory sources (TS-07) |
-| `update-tooling` | Upgrades Bun, Node (`mise.toml`), and the Postgres and Mailpit images, with every pin in step |
+| `update-tooling` | Upgrades Bun, and the Postgres and Mailpit images, with every pin in step |
 | `publish-pr` | Runs the pre-push checks and opens the PR. Its description must pass `bun run pr:budget`: at most 80 words for a Bug, Chore or Spike, 120 for a Feature or Design |
 | `review-pr` | Reviews a PR on three axes (spec, repository rules, correctness beyond the diff), using fresh reviewers whose findings need evidence |
 | `audit-drift` | On request, finds drift between the specs, architecture and code, and repeated mistakes. Records it in [docs/audits/drift-ledger.md](docs/audits/drift-ledger.md) and files the confirmed findings in Linear |

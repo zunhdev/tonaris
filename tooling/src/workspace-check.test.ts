@@ -5,6 +5,7 @@ import {
   checkBunPins,
   checkPackage,
   checkRoot,
+  checkScripts,
   checkWorkspace,
   internalDependencies,
   loadWorkspace,
@@ -96,6 +97,29 @@ describe("checkPackage", () => {
       '@tonaris/extra: must be "private": true',
       '@tonaris/extra: must be "type": "module"',
     ]);
+  });
+});
+
+describe("checkScripts", () => {
+  test("accepts commands that run on Bun", () => {
+    const scripts = {
+      build: "bun run --filter './apps/*' build",
+      check: "bun run lint && bun test && bun run test:e2e",
+      dev: "bun --watch src/index.ts",
+      start: "bun dist/bin/server.js",
+      webkit: "E2E_INSECURE_COOKIES=1 bun --bun playwright test --project=webkit",
+    };
+    expect(checkScripts("@tonaris/web", { scripts })).toEqual([]);
+  });
+
+  test("rejects a command that could start Node", () => {
+    const scripts = {
+      lint: "oxlint",
+      check: "bun run lint && tsc --noEmit",
+      specs: "bun openspec validate",
+      other: "node script.js",
+    };
+    expect(checkScripts("root", { scripts })).toHaveLength(4);
   });
 });
 

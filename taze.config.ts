@@ -14,7 +14,7 @@ export default defineConfig({
   packageMode: { "@tanstack/db": "latest", "@tanstack/react-db": "latest" },
   // Workflow actions stay pinned to commit SHAs (TS-124).
   githubActions: { style: "sha" },
-  // Node is pinned in mise.toml, which taze doesn't read (the update-tooling skill).
+  // The project uses no Node (TS-05), so there is no Node version to move.
   nodeVersion: false,
   ignorePaths: ["**/node_modules/**", "**/dist/**", ".claude/worktrees/**"],
   // A slow metadata answer otherwise drops a package from the list without a word.

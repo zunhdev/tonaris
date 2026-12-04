@@ -11,8 +11,8 @@
     "./lib/*": "./src/lib/*.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "ui:add": "shadcn add -c ../../apps/web"
+    "typecheck": "bun --bun tsc --noEmit",
+    "ui:add": "bun --bun shadcn add -c ../../apps/web"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

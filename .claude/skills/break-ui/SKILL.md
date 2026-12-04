@@ -28,7 +28,7 @@ Also cover what one dataset can't: an empty list, Unsorted and Trash; exactly on
 
 ## 3. Break it
 
-Run the throwaway test alone: `bunx playwright test worst-case.tmp --project=chromium`, from `apps/web`. It screenshots each state with `page.screenshot()` at 1440 px, 412 px (a Pixel 7) and 320 px, set with `page.setViewportSize()`, and asks `textProblems(page)` (`e2e/support/text-fit.ts`) at each one: it names text that runs out of its box, is cut off without an ellipsis, or overlaps other text, and a page that scrolls sideways. It also takes one at 200 % zoom, through `page.evaluate(() => { document.documentElement.style.zoom = "2"; })`; the CSP allows styles set through the DOM. Look for:
+Run the throwaway test alone: `bunx --bun playwright test worst-case.tmp --project=chromium`, from `apps/web`. It screenshots each state with `page.screenshot()` at 1440 px, 412 px (a Pixel 7) and 320 px, set with `page.setViewportSize()`, and asks `textProblems(page)` (`e2e/support/text-fit.ts`) at each one: it names text that runs out of its box, is cut off without an ellipsis, or overlaps other text, and a page that scrolls sideways. It also takes one at 200 % zoom, through `page.evaluate(() => { document.documentElement.style.zoom = "2"; })`; the CSP allows styles set through the DOM. Look for:
 
 | What you see | Usual cause | Fix |
 | --- | --- | --- |

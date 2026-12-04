@@ -9,7 +9,7 @@
     "./fixtures/*": "./fixtures/*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun --bun tsc --noEmit"
   },
   "dependencies": {
     "fractional-indexing": "4.0.0",
