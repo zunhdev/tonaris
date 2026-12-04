@@ -17,7 +17,7 @@ Move the runtimes and images to their latest stable releases in one Chore PR, wi
 | Mailpit | Homebrew on the creator's Mac | `axllent/mailpit:<v>` in `images.yml` and the commented Tests job | this skill |
 | Playwright browsers | the `@playwright/test` version | `bunx playwright install chromium` after it changes | this skill |
 
-Node runs Playwright's test runner and the OpenSpec CLI, so it needs 20.19 or later. Use the current Active LTS line. The creator's global mise config says `latest` for everything; the repository's `mise.toml` overrides it here, and mise asks to trust that file once after it changes (`mise trust`).
+Node runs Playwright's test runner and the OpenSpec CLI, so it needs 22.20 or later. Use the current Active LTS line. The creator's global mise config says `latest` for everything; the repository's `mise.toml` overrides it here, and mise asks to trust that file once after it changes (`mise trust`).
 
 A new Postgres major is the creator's call, because it means upgrading the hosted database. Only propose it. Patch tags of the current major are routine.
 

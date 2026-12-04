@@ -149,6 +149,7 @@ function ListView({ client, view: { listId, sort } }: { client: SyncClient; view
   });
   const rows: Row[] = data ?? [];
   const scroller = useRef<HTMLDivElement>(null);
+  // oxlint-disable-next-line react/incompatible-library
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scroller.current,

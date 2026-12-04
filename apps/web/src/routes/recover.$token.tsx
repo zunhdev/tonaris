@@ -38,7 +38,7 @@ function ConfirmRecovery() {
     entry.setCode(codeDigits(linkCode));
     void navigate({ to: "/recover/$token", params: { token }, replace: true });
     // Read once, on arrival.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, []);
 
   async function submit(value: string) {

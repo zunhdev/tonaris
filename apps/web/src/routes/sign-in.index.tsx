@@ -18,7 +18,7 @@ import { signInTitleId } from "@/features/account/sign-in-card";
 import { authorizeContinuation } from "@/features/connections/oauth";
 import { browserSupportsWebAuthn, browserSupportsWebAuthnAutofill } from "@simplewebauthn/browser";
 import { createFileRoute, Link, redirect, useNavigate, useRouter } from "@tanstack/react-router";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { emailKey } from "@tonaris/domain";
 import { Button } from "@tonaris/ui/components/button";
@@ -26,6 +26,9 @@ import { Input } from "@tonaris/ui/components/input";
 import { Label } from "@tonaris/ui/components/label";
 
 type Search = { redirect?: string };
+
+/** Passkey support never changes while the page is open, so there is nothing to listen for. */
+const unchanging = () => () => {};
 
 export const Route = createFileRoute("/sign-in/")({
   validateSearch: (search: Record<string, unknown>): Search =>
@@ -44,7 +47,7 @@ function EmailStep() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
   // Known only in the browser; the server renders the page without the button.
-  const [passkeys, setPasskeys] = useState(false);
+  const passkeys = useSyncExternalStore(unchanging, browserSupportsWebAuthn, () => false);
   // The latest passkey ceremony, so an autofill one that the button replaced says nothing when it ends.
   const ceremony = useRef(0);
 
@@ -75,12 +78,11 @@ function EmailStep() {
       open = false;
     };
     // Once, on arrival.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, []);
 
   // The email field offers saved passkeys while the page is open, where the browser can (TON-143).
   useEffect(() => {
-    setPasskeys(browserSupportsWebAuthn());
     let open = true;
     async function offerSaved() {
       if (!(await browserSupportsWebAuthnAutofill()) || !open) return;
@@ -93,7 +95,7 @@ function EmailStep() {
       cancelPasskeyPrompt();
     };
     // Once, on arrival; `requested` is read when a passkey is chosen.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, []);
 
   async function passkeySignIn() {
