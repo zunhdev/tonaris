@@ -288,6 +288,63 @@ test("a shown tab takes the stream from a leader gone silent, and never reads as
   await expect.poll(() => page.evaluate(() => window.tonarisSync?.engine.leading)).toBe(false);
 });
 
+/** The `seq` of the browser's copy of the collection (TON-288), read from IndexedDB as the page has it. */
+function copySeq(page: Page, accountId: string): Promise<number | undefined> {
+  return page.evaluate(async (name) => {
+    const request = (of: IDBRequest) =>
+      new Promise<unknown>((resolve, reject) => {
+        of.addEventListener("success", () => resolve(of.result));
+        of.addEventListener("error", () => reject(of.error));
+      });
+    const database = (await request(indexedDB.open(name))) as IDBDatabase;
+    try {
+      if (!database.objectStoreNames.contains("copyMeta")) return undefined;
+      const meta = await request(
+        database.transaction("copyMeta").objectStore("copyMeta").get("copy"),
+      );
+      return (meta as { seq: number } | undefined)?.seq;
+    } finally {
+      database.close();
+    }
+  }, `tonaris-sync:${accountId}`);
+}
+
+test("opened again, the workspace shows the browser's copy without a bootstrap, then what changed meanwhile (TON-288)", async ({
+  page,
+  context,
+}) => {
+  await signIn(page, accounts.syncStored);
+  await live(page);
+  const me = await page.request.get(`${apiUrl}/v1/me`);
+  const { id: accountId } = accountSchema.parse(await me.json());
+  const kept = album("Kind of Blue");
+  await page.evaluate(async (value) => {
+    await window.tonarisSync?.albums.insert(value).when("settled");
+  }, kept);
+  await expect.poll(() => copySeq(page, accountId)).toBe(1);
+  await page.close();
+
+  const meanwhile = album("Milestones");
+  const response = await context.request.post(`${apiUrl}/v1/mutations`, {
+    headers: { origin: webOrigin },
+    data: { mutationId: uuidv7(), name: "album.create", args: meanwhile },
+  });
+  expect(response.status()).toBe(200);
+  let bootstraps = 0;
+  context.on("request", (request) => {
+    if (request.url().endsWith("/v1/sync/bootstrap")) bootstraps += 1;
+  });
+  const again = await context.newPage();
+  await again.goto("/c");
+  await live(again);
+  await expect
+    .poll(() => again.evaluate((id) => window.tonarisSync?.albums.has(id), meanwhile.id))
+    .toBe(true);
+  expect(await again.evaluate((id) => window.tonarisSync?.albums.has(id), kept.id)).toBe(true);
+  expect(bootstraps).toBe(0);
+  await expect.poll(() => copySeq(again, accountId)).toBe(2);
+});
+
 test("signing out with unsent changes asks first, and then clears the browser's data", async ({
   page,
 }) => {

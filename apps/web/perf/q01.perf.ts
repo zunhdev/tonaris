@@ -1,6 +1,7 @@
 // Measures the sync prototype against the provisional Q-01 targets (TS-120, TON-21), once per reference device,
-// with Chrome DevTools' throttling: cold start, opening and sorting lists, an edit's feedback and confirmation,
-// propagation to the account's other session, and a viewer's refetch. Results go to perf/results/ and the console.
+// with Chrome DevTools' throttling: cold start, opening again from the browser's copy of the collection (TON-288),
+// opening and sorting lists, an edit's feedback and confirmation, propagation to the account's other session, and a
+// viewer's refetch. Results go to perf/results/ and the console.
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -113,6 +114,23 @@ for (const profile of profiles) {
       // oxlint-disable-next-line no-await-in-loop
       coldStart.push(...(await samples(web, "cold-start")));
     }
+
+    // Opening again from the browser's copy (TON-288): one open writes it, then each reload reads it.
+    const warmStart: number[] = [];
+    results.warmStart = warmStart;
+    await web.goto(`/?api=http://localhost:${perfApiPort}&stored`);
+    await waitFor(web, "cold-start", 1);
+    await web.evaluate(() => window.perf.copied());
+    for (let index = 0; index < 3; index += 1) {
+      // oxlint-disable-next-line no-await-in-loop
+      await web.reload();
+      // oxlint-disable-next-line no-await-in-loop
+      await waitFor(web, "cold-start", 1);
+      // oxlint-disable-next-line no-await-in-loop
+      warmStart.push(...(await samples(web, "cold-start")));
+    }
+    await web.goto(`/?api=http://localhost:${perfApiPort}`);
+    await waitFor(web, "cold-start", 1);
 
     // Opening 20 of the 250 lists, and All albums (5,000) after every fifth; then six sorts of each.
     const lists = await web.$$eval("nav [data-list]", (buttons) =>

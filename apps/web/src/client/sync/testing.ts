@@ -63,6 +63,7 @@ export function sessionFetch(server: TestServer, cookie: string) {
   const sent: string[] = [];
   const writes: string[] = [];
   let streamsOpened = 0;
+  let bootstraps = 0;
 
   const fetcher: Fetch = async (url, init = {}) => {
     const headers = new Headers(init.headers);
@@ -80,6 +81,7 @@ export function sessionFetch(server: TestServer, cookie: string) {
       writes.push(url.slice(url.lastIndexOf("/") + 1));
     }
     if (isStream) streamsOpened += 1;
+    if (url.endsWith("/v1/sync/bootstrap")) bootstraps += 1;
     if (!isStream) {
       const response = await fetch(url, { ...init, headers });
       if (isWrite && faults.dropAnswers > 0) {
@@ -110,6 +112,10 @@ export function sessionFetch(server: TestServer, cookie: string) {
     /** Stream connections opened, reconnects included. */
     get streamsOpened(): number {
       return streamsOpened;
+    },
+    /** Bootstrap requests sent. */
+    get bootstraps(): number {
+      return bootstraps;
     },
     /** Cuts every open stream of this session. */
     cutStreams(): void {

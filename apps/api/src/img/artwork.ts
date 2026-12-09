@@ -51,14 +51,17 @@ export function presentChange(signer: ArtworkSigner, change: Change): Change {
   };
 }
 
+/** An album of the person's own as clients get it: with its artwork signed. */
+export function presentAlbum(
+  signer: ArtworkSigner,
+  album: Bootstrap["albums"][number],
+): Bootstrap["albums"][number] {
+  return album.artworkUrl ? { ...album, artworkSignature: signer.sign(album.artworkUrl) } : album;
+}
+
 /** The bootstrap as clients get it: its albums with their artwork signed. */
 export function presentBootstrap(signer: ArtworkSigner, snapshot: Bootstrap): Bootstrap {
-  return {
-    ...snapshot,
-    albums: snapshot.albums.map((album) =>
-      album.artworkUrl ? { ...album, artworkSignature: signer.sign(album.artworkUrl) } : album,
-    ),
-  };
+  return { ...snapshot, albums: snapshot.albums.map((album) => presentAlbum(signer, album)) };
 }
 
 /** A shared folder or list as its guests and viewers get it: its albums with their artwork signed. */

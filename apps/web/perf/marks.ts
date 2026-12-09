@@ -30,6 +30,8 @@ declare global {
     perf: typeof perf & {
       /** Times `count` fresh bootstraps, as a viewer's refetch of a shared collection would do. */
       refetch(count: number): Promise<number[]>;
+      /** Resolves once the browser's copy of the collection holds what the page has received (TON-288). */
+      copied(): Promise<void>;
     };
   }
 }

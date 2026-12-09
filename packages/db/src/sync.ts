@@ -584,84 +584,197 @@ export async function readChanges(
   return rows.map((row) => changeSchema.parse(row));
 }
 
+/** The parts of a bootstrap that are lists of rows. */
+export type BootstrapListPart = Exclude<keyof Bootstrap, "seq" | "defaults">;
+
+/**
+ * What `readBootstrap` hands on, in the snapshot's order: the `seq` first, then each list part as one or more pages,
+ * the first possibly empty, then the defaults, then the rest of the list parts.
+ */
+export type BootstrapPage =
+  | { part: "seq"; value: number }
+  | { [P in BootstrapListPart]: { part: P; value: Bootstrap[P] } }[BootstrapListPart]
+  | { part: "defaults"; value: AccountDefaults };
+
+/** Rows per page of the parts that grow with the collection (TON-288). */
+const bootstrapPageSize = 5_000;
+
 /**
  * The account's collection, its view choices, manual order and defaults, and the `seq` they are current at (TS-24),
  * from one snapshot: a write commits its records and its `seq` together, so the snapshot sees both or neither.
  * Albums, folders and lists come active only, with the entries joining an active list and an active album: clients
  * hold active content, and Trash comes as units (TS-13). Links and field values of albums in Trash still come.
+ *
+ * The parts that grow with the collection (albums, entries, links and manual order) are read a page at a time, and
+ * each page goes to `take` before the next is read, so a large collection is never held whole (TON-288).
  */
-export function bootstrapSnapshot(db: Database, accountId: string): Promise<Bootstrap> {
+export function readBootstrap(
+  db: Database,
+  accountId: string,
+  take: (page: BootstrapPage) => Promise<void> | void,
+  pageSize: number = bootstrapPageSize,
+): Promise<void> {
   return readSnapshot(db, async (tx) => {
     const [sync] = await tx
       .select({ seq: accountSync.seq })
       .from(accountSync)
       .where(eq(accountSync.accountId, accountId));
-    const owned: Album[] = await tx
-      .select(albumColumns)
-      .from(albums)
-      .where(and(eq(albums.ownerId, accountId), isNull(albums.trashedAt)))
-      .orderBy(asc(albums.id));
+    await take({ part: "seq", value: sync?.seq ?? 0 });
+
+    // Keyset pages: each starts after the last row of the one before, in the part's order.
+    let lastAlbum: string | undefined;
+    for (;;) {
+      // oxlint-disable-next-line no-await-in-loop
+      const page: Album[] = await tx
+        .select(albumColumns)
+        .from(albums)
+        .where(
+          and(
+            eq(albums.ownerId, accountId),
+            isNull(albums.trashedAt),
+            lastAlbum === undefined ? undefined : gt(albums.id, lastAlbum),
+          ),
+        )
+        .orderBy(asc(albums.id))
+        .limit(pageSize);
+      // oxlint-disable-next-line no-await-in-loop
+      if (page.length > 0 || lastAlbum === undefined) await take({ part: "albums", value: page });
+      if (page.length < pageSize) break;
+      lastAlbum = page.at(-1)?.id;
+    }
+
     const folders: Container[] = await tx
       .select(containerColumns)
       .from(containers)
       .where(and(eq(containers.ownerId, accountId), isNull(containers.trashedAt)))
       .orderBy(asc(containers.id));
+    await take({ part: "containers", value: folders });
+
     // Only an entry of an active list and an active album is effective (TS-13).
-    const entries = await tx
-      .select(membershipColumns)
-      .from(memberships)
-      .innerJoin(containers, eq(containers.id, memberships.listId))
-      .innerJoin(albums, eq(albums.id, memberships.albumId))
-      .where(
-        and(
-          eq(memberships.ownerId, accountId),
-          isNull(containers.trashedAt),
-          isNull(albums.trashedAt),
-        ),
-      )
-      .orderBy(asc(memberships.listId), asc(memberships.albumId));
-    const trash = await unitsOfAccount(tx, accountId);
-    const fields = await fieldsOfAccount(tx, accountId);
-    const fieldValues = await valuesOfAccount(tx, accountId);
-    const links: ServiceLink[] = await tx
-      .select({ albumId: albumServiceLinks.albumId, ...serviceLinkColumns })
-      .from(albumServiceLinks)
-      .where(eq(albumServiceLinks.ownerId, accountId))
-      .orderBy(asc(albumServiceLinks.albumId), asc(albumServiceLinks.service));
+    let lastEntry: { listId: string; albumId: string } | undefined;
+    for (;;) {
+      const after = lastEntry;
+      // oxlint-disable-next-line no-await-in-loop
+      const page = await tx
+        .select(membershipColumns)
+        .from(memberships)
+        .innerJoin(containers, eq(containers.id, memberships.listId))
+        .innerJoin(albums, eq(albums.id, memberships.albumId))
+        .where(
+          and(
+            eq(memberships.ownerId, accountId),
+            isNull(containers.trashedAt),
+            isNull(albums.trashedAt),
+            after === undefined
+              ? undefined
+              : sql`(${memberships.listId}, ${memberships.albumId}) > (${after.listId}, ${after.albumId})`,
+          ),
+        )
+        .orderBy(asc(memberships.listId), asc(memberships.albumId))
+        .limit(pageSize);
+      if (page.length > 0 || after === undefined) {
+        // oxlint-disable-next-line no-await-in-loop
+        await take({ part: "memberships", value: page.map(membershipOf) });
+      }
+      if (page.length < pageSize) break;
+      lastEntry = page.at(-1);
+    }
+
+    await take({ part: "fields", value: await fieldsOfAccount(tx, accountId) });
+    await take({ part: "fieldValues", value: await valuesOfAccount(tx, accountId) });
+
+    let lastLink: { albumId: string; service: string } | undefined;
+    for (;;) {
+      const after = lastLink;
+      // oxlint-disable-next-line no-await-in-loop
+      const page: ServiceLink[] = await tx
+        .select({ albumId: albumServiceLinks.albumId, ...serviceLinkColumns })
+        .from(albumServiceLinks)
+        .where(
+          and(
+            eq(albumServiceLinks.ownerId, accountId),
+            after === undefined
+              ? undefined
+              : sql`(${albumServiceLinks.albumId}, ${albumServiceLinks.service}) > (${after.albumId}, ${after.service})`,
+          ),
+        )
+        .orderBy(asc(albumServiceLinks.albumId), asc(albumServiceLinks.service))
+        .limit(pageSize);
+      // oxlint-disable-next-line no-await-in-loop
+      if (page.length > 0 || after === undefined) await take({ part: "links", value: page });
+      if (page.length < pageSize) break;
+      lastLink = page.at(-1);
+    }
+
     const views: ViewPrefs[] = await tx
       .select(viewPrefsColumns)
       .from(viewPrefs)
       .where(eq(viewPrefs.personId, accountId))
       .orderBy(asc(viewPrefs.viewKey));
-    const arranged: Position[] = await tx
-      .select(positionColumns)
-      .from(positions)
-      .where(eq(positions.personId, accountId))
-      .orderBy(asc(positions.viewKey), asc(positions.itemId));
+    await take({ part: "views", value: views });
+
+    let lastPosition: { viewKey: string; itemId: string } | undefined;
+    for (;;) {
+      const after = lastPosition;
+      // oxlint-disable-next-line no-await-in-loop
+      const page: Position[] = await tx
+        .select(positionColumns)
+        .from(positions)
+        .where(
+          and(
+            eq(positions.personId, accountId),
+            after === undefined
+              ? undefined
+              : sql`(${positions.viewKey}, ${positions.itemId}) > (${after.viewKey}, ${after.itemId})`,
+          ),
+        )
+        .orderBy(asc(positions.viewKey), asc(positions.itemId))
+        .limit(pageSize);
+      // oxlint-disable-next-line no-await-in-loop
+      if (page.length > 0 || after === undefined) await take({ part: "positions", value: page });
+      if (page.length < pageSize) break;
+      lastPosition = page.at(-1);
+    }
+
     const [defaults]: AccountDefaults[] = await tx
       .select(accountDefaultsColumns)
       .from(accountSettings)
       .where(eq(accountSettings.accountId, accountId));
+    await take({ part: "defaults", value: defaults ?? appAccountDefaults });
+    await take({ part: "trashUnits", value: await unitsOfAccount(tx, accountId) });
     const references = await tx
       .select({ containerId: savedReferences.containerId })
       .from(savedReferences)
       .where(eq(savedReferences.viewerId, accountId))
       .orderBy(desc(savedReferences.createdAt), asc(savedReferences.containerId));
-    return {
-      seq: sync?.seq ?? 0,
-      albums: owned,
-      containers: folders,
-      memberships: entries.map(membershipOf),
-      links,
-      fields,
-      fieldValues,
-      views,
-      positions: arranged,
-      defaults: defaults ?? appAccountDefaults,
-      trashUnits: trash,
-      references,
-    };
+    await take({ part: "references", value: references });
   });
+}
+
+/** The whole bootstrap at once (TS-24), from `readBootstrap`: for tests and small reads. */
+export async function bootstrapSnapshot(db: Database, accountId: string): Promise<Bootstrap> {
+  const snapshot: Bootstrap = {
+    seq: 0,
+    albums: [],
+    containers: [],
+    memberships: [],
+    links: [],
+    fields: [],
+    fieldValues: [],
+    views: [],
+    positions: [],
+    defaults: appAccountDefaults,
+    trashUnits: [],
+    references: [],
+  };
+  await readBootstrap(db, accountId, (page) => {
+    if (page.part === "seq" || page.part === "defaults") {
+      Object.assign(snapshot, { [page.part]: page.value });
+      return;
+    }
+    (snapshot[page.part] as unknown[]).push(...page.value);
+  });
+  return snapshot;
 }
 
 /**

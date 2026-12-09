@@ -25,6 +25,7 @@ import type { SyncClient, SyncClientOptions } from "./client";
 import { memoryPersistence, type SyncPersistence } from "./persistence";
 import { resubmit, resubmitAll } from "./resubmit";
 import type { SaveState } from "./save-states";
+import { memoryStoredCopy } from "./stored-copy";
 import { memoryBrowser } from "./tabs";
 import { sessionFetch, startApiServer, testClient, until, type TestServer } from "./testing";
 import { MutationRejected } from "./writer";
@@ -33,7 +34,7 @@ let server: TestServer;
 const open: SyncClient[] = [];
 
 beforeAll(async () => {
-  server = await startApiServer(47);
+  server = await startApiServer(51);
 }, 30_000);
 
 afterAll(async () => {
@@ -308,6 +309,77 @@ describe("the stream (TS-23)", () => {
     expect(restored.albums.toArray.map((each) => each.id).toSorted()).toEqual(
       [first.id, second.id].toSorted(),
     );
+  });
+});
+
+describe("the browser's copy (TS-24, TON-288)", () => {
+  test("a client opened again shows its copy without a bootstrap, and streams what changed meanwhile", async () => {
+    const stored = memoryStoredCopy();
+    const first = await openClient(47, 0, { stored });
+    const kept = await saved(first);
+    expect(stored.seq).toBe(1);
+    await first.stop();
+    const meanwhile = album({ title: "Milestones" });
+    await postAs(47, { mutationId: uuidv7(), name: "album.create", args: meanwhile });
+
+    const again = await openClient(47, 0, { stored });
+    expect(again.albums.has(kept.id)).toBe(true);
+    await until(() => again.albums.has(meanwhile.id), 3_000, "the change made meanwhile");
+    expect(first.network.bootstraps).toBe(1);
+    expect(again.network.bootstraps).toBe(0);
+    expect(stored.seq).toBe(2);
+  });
+
+  test("a copy the server can't continue is replaced by a bootstrap, even at a lower seq", async () => {
+    const stored = memoryStoredCopy();
+    const first = await openClient(48, 0, { stored });
+    const kept = await saved(first);
+    await first.stop();
+    // A copy ahead of the server, as after the server's data was restored from a backup.
+    const copy = await stored.load();
+    if (!copy) throw new Error("No copy");
+    stored.replace({ ...copy, seq: 99 });
+
+    const again = await openClient(48, 0, { stored });
+    await until(() => again.engine.seq === 1, 3_000, "the bootstrap after the reset");
+    expect(again.network.bootstraps).toBe(1);
+    expect(stored.seq).toBe(1);
+    expect(again.albums.toArray.map((each) => each.id)).toEqual([kept.id]);
+
+    const third = await openClient(48, 0, { stored });
+    expect(third.network.bootstraps).toBe(0);
+    expect(third.engine.seq).toBe(1);
+  });
+
+  test("a follower tab opens from the copy too, and follows what the leader relays", async () => {
+    const browser = memoryBrowser();
+    const persistence = memoryPersistence();
+    const stored = memoryStoredCopy();
+    const first = await openTab(49, browser, persistence, { stored });
+    await until(() => first.engine.leading, 3_000, "the first tab to lead");
+    const second = await openTab(49, browser, persistence, { stored });
+    expect(second.engine.leading).toBe(false);
+    expect(second.network.bootstraps).toBe(0);
+
+    const args = album();
+    await postAs(49, { mutationId: uuidv7(), name: "album.create", args });
+    await until(() => second.albums.has(args.id), 3_000, "the relayed change");
+    expect(stored.seq).toBe(1);
+  });
+
+  test("being signed out deletes the copy", async () => {
+    const stored = memoryStoredCopy();
+    const first = await openClient(50, 0, { stored });
+    await saved(first);
+    await first.stop();
+    expect(stored.seq).toBe(1);
+
+    // The session has ended since: the copy opens, and the stream answers 401.
+    const ended = testClient(server, "better-auth.session_token=ended", { stored });
+    open.push(ended);
+    await until(() => ended.engine.status === "signed_out", 3_000, "the 401");
+    expect(stored.seq).toBeUndefined();
+    expect(await stored.load()).toBeUndefined();
   });
 });
 

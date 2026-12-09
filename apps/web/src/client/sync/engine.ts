@@ -5,10 +5,13 @@
 // With a tab coordinator, the account's tabs share one stream (TS-23). Every tab bootstraps itself; the leader
 // streams and relays each change, its status and `reset` to the others, which apply relayed changes in `seq` order
 // and bootstrap again after a gap. When the leader goes, another tab leads and streams from its own cursor.
+// With the browser's copy of the collection (stored-copy.ts, TON-288), a tab's first load is the copy, if there is one,
+// and the stream continues from its `seq`; every bootstrap and change after that is written to the copy.
 
 import { bootstrapSchema, changeSchema, type Bootstrap, type Change } from "@tonaris/domain";
 
 import { readEventStream } from "./event-stream";
+import type { StoredCopy } from "./stored-copy";
 import type { TabCoordinator, TabMessage } from "./tabs";
 
 /** A store fed by the engine: the TanStack DB collections (snapshot.ts). */
@@ -28,8 +31,13 @@ export type SyncEngineOptions = {
   apiUrl: string;
   /** The browser's fetch with credentials; tests pass one that adds a session and injects faults. */
   fetch: Fetch;
-  /** A cursor to resume from without bootstrapping, as tests do; the web app always bootstraps. */
+  /** A cursor to resume from without bootstrapping, as tests do. */
   cursor?: number;
+  /**
+   * The browser's copy of the collection: loaded instead of the first bootstrap when it has one, then kept current
+   * with every bootstrap and change. Being signed out deletes it.
+   */
+  stored?: StoredCopy;
   /** Reconnect delays: full jitter between 0 and an exponential cap, so a deploy's reconnects spread out. */
   backoff?: { minMs: number; maxMs: number };
   /** Reconnect when nothing, not even a keepalive, arrives for this long. The server sends one every 20 s. */
@@ -54,6 +62,7 @@ export function createSyncEngine({
   apiUrl,
   fetch,
   cursor: initialCursor,
+  stored,
   backoff = { minMs: 500, maxMs: 30_000 },
   silenceMs = 45_000,
   tabs,
@@ -90,6 +99,8 @@ export function createSyncEngine({
   let running: AbortController | undefined;
   /** Failed connections since the last good one, for the backoff. */
   let attempt = 0;
+  /** Whether the copy is still to be tried: once, for the first load; later loads must reach the server. */
+  let fromCopy = stored !== undefined;
 
   const setStatus = (next: ConnectionStatus) => {
     if (next === status) return;
@@ -109,6 +120,13 @@ export function createSyncEngine({
   const apply = (change: Change) => {
     for (const consumer of consumers) consumer.apply(change);
     advance(change.seq);
+    stored?.apply(change);
+  };
+
+  /** The session has ended: nothing of it stays in the browser's copy. */
+  const signedOut = () => {
+    setStatus("signed_out");
+    void stored?.forget();
   };
 
   /** A follower bootstraps again: its cursor no longer continues what the leader relays. */
@@ -148,6 +166,25 @@ export function createSyncEngine({
     const snapshot = bootstrapSchema.parse(await response.json());
     for (const consumer of consumers) consumer.reset(snapshot);
     advance(snapshot.seq);
+    stored?.replace(snapshot);
+  }
+
+  /**
+   * Fills the stores: from the browser's copy on the first load, when there is one, so the stream sends only what
+   * changed since; otherwise with a bootstrap. A copy the stream can't continue ends in `reset`, and a bootstrap.
+   */
+  async function load(signal: AbortSignal): Promise<void> {
+    if (fromCopy) {
+      fromCopy = false;
+      const copy = await stored?.load();
+      if (signal.aborted) return;
+      if (copy) {
+        for (const consumer of consumers) consumer.reset(copy);
+        advance(copy.seq);
+        return;
+      }
+    }
+    await bootstrap(signal);
   }
 
   /** Streams from the cursor until the connection ends; `reset` clears the cursor so the loop bootstraps. */
@@ -174,6 +211,7 @@ export function createSyncEngine({
       for await (const event of readEventStream(response.body, heard)) {
         if (event.event === "reset") {
           cursor = undefined;
+          stored?.clear();
           tabs?.post({ type: "reset" });
           return;
         }
@@ -240,7 +278,7 @@ export function createSyncEngine({
         relayed = [];
         try {
           // oxlint-disable-next-line no-await-in-loop
-          await bootstrap(signal);
+          await load(signal);
           attempt = 0;
           const buffered = relayed;
           relayed = undefined;
@@ -252,7 +290,7 @@ export function createSyncEngine({
           relayed = undefined;
           if (signal.aborted) break;
           if (error instanceof SignedOut) {
-            setStatus("signed_out");
+            signedOut();
             return undefined;
           }
           // oxlint-disable-next-line no-await-in-loop
@@ -304,7 +342,7 @@ export function createSyncEngine({
     while (!signal.aborted) {
       try {
         // oxlint-disable-next-line no-await-in-loop
-        if (cursor === undefined) await bootstrap(signal);
+        if (cursor === undefined) await load(signal);
         // oxlint-disable-next-line no-await-in-loop
         await stream(signal);
         // A reset bootstraps again at once. Any other end, such as a deploy's, waits a short random pause below, so
@@ -313,7 +351,7 @@ export function createSyncEngine({
       } catch (error) {
         if (signal.aborted) break;
         if (error instanceof SignedOut) {
-          setStatus("signed_out");
+          signedOut();
           return;
         }
       }

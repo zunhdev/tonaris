@@ -29,10 +29,12 @@ import { containerPage } from "./mcp-reads";
 import {
   accountSync,
   albums,
+  albumServiceLinks,
   changeLog,
   containers,
   memberships,
   mutations,
+  positions,
   trashUnits,
   users,
 } from "./schema";
@@ -44,7 +46,9 @@ import {
   findMutationResult,
   headSeq,
   pruneSyncHistory,
+  readBootstrap,
   readChanges,
+  type BootstrapPage,
 } from "./sync";
 import { createTestDatabase, type TestDatabase } from "./testing";
 
@@ -365,6 +369,71 @@ describe("bootstrapSnapshot (TS-24)", () => {
     const final = await bootstrapSnapshot(t.db, anna.userId);
     expect(final.seq).toBe(30);
     expect(final.albums).toHaveLength(30);
+  });
+
+  test("read a page at a time, comes out the same as at once, every part at least once (TON-288)", async () => {
+    const [anna, ben] = await Promise.all([newPrincipal(), newPrincipal()]);
+    const saved = Array.from({ length: 5 }, () => album());
+    for (const args of saved) {
+      // oxlint-disable-next-line no-await-in-loop -- one album after another
+      await executeMutation(t.db, anna, create(args));
+    }
+    const [listId, otherId] = [uuidv7(), uuidv7()];
+    await t.db
+      .insert(containers)
+      .values([
+        container(listId, anna.userId, "list", null, "All five"),
+        container(otherId, anna.userId, "list", null, "One"),
+      ]);
+    const entry = (list: string, albumId: string) => ({
+      listId: list,
+      albumId,
+      ownerId: anna.userId,
+      addedAt: new Date("2026-12-09T08:00:00.000Z"),
+    });
+    await t.db
+      .insert(memberships)
+      .values([...saved.map((args) => entry(listId, args.id)), entry(otherId, saved[0]!.id)]);
+    const link = (albumId: string, service: "spotify" | "qobuz") => ({
+      albumId,
+      ownerId: anna.userId,
+      service,
+      url: `https://example.com/${service}/${albumId}`,
+      entityId: albumId,
+    });
+    await t.db
+      .insert(albumServiceLinks)
+      .values([...saved.map((args) => link(args.id, "spotify")), link(saved[0]!.id, "qobuz")]);
+    await t.db.insert(positions).values(
+      saved.map((args, index) => ({
+        personId: anna.userId,
+        viewKey: listId,
+        itemId: args.id,
+        key: `a${index}`,
+      })),
+    );
+
+    const pages: BootstrapPage[] = [];
+    await readBootstrap(t.db, anna.userId, (page) => void pages.push(page), 2);
+    const whole = await bootstrapSnapshot(t.db, anna.userId);
+    const sizes = (part: BootstrapPage["part"]) =>
+      pages.flatMap((page) => (page.part === part ? [(page.value as unknown[]).length] : []));
+    const rows = (part: BootstrapPage["part"]) =>
+      pages.flatMap((page) => (page.part === part ? (page.value as unknown[]) : []));
+    // A part whose rows fill the last page ends there: no empty page after it.
+    expect(sizes("albums")).toEqual([2, 2, 1]);
+    expect(sizes("memberships")).toEqual([2, 2, 2]);
+    expect(sizes("links")).toEqual([2, 2, 2]);
+    expect(sizes("positions")).toEqual([2, 2, 1]);
+    expect(whole.albums).toHaveLength(5);
+    expect(whole.memberships).toHaveLength(6);
+    for (const part of ["albums", "memberships", "links", "positions"] as const) {
+      expect(rows(part)).toEqual(whole[part]);
+    }
+
+    const empty: BootstrapPage["part"][] = [];
+    await readBootstrap(t.db, ben.userId, (page) => void empty.push(page.part), 2);
+    expect(empty.toSorted()).toEqual((Object.keys(whole) as BootstrapPage["part"][]).toSorted());
   });
 
   test("holds the account_sync row the lock creates", async () => {

@@ -11,7 +11,7 @@
 import { Elysia } from "elysia";
 import { z } from "zod";
 
-import { bootstrapSnapshot, executeBatch, type Database } from "@tonaris/db";
+import { executeBatch, type Database } from "@tonaris/db";
 import {
   batchResultSchema,
   batchSchema,
@@ -22,11 +22,12 @@ import {
 } from "@tonaris/domain";
 
 import type { SessionGuard } from "../auth/plugin";
-import { presentBootstrap, presentChange, type ArtworkSigner } from "../img/artwork";
+import { presentChange, type ArtworkSigner } from "../img/artwork";
 import { streamResponses } from "../openapi";
 import { ProblemError } from "../problem";
 import type { RequestLimiter } from "../request-limits";
 import { eventStream, type StreamSource } from "../sse";
+import { bootstrapResponse } from "./bootstrap";
 import type { SyncEvent, SyncHub } from "./hub";
 import { MutationInProgressError, mutationStatus, type Mutations } from "./runner";
 
@@ -210,7 +211,8 @@ export function syncRoutes(
           operationId: "getBootstrap",
         },
       },
-      async ({ account }) => presentBootstrap(artwork, await bootstrapSnapshot(db, account.id)),
+      // Built a page at a time and sent whole (bootstrap.ts); the schema above is what it holds.
+      ({ account, request }) => bootstrapResponse(db, artwork, account.id, request),
     )
     .get(
       "/sync/stream",

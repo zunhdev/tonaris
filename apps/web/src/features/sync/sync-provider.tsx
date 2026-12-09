@@ -13,6 +13,7 @@ import {
   type ConnectionWatch,
 } from "@/client/sync/connection";
 import { indexedDbPersistence } from "@/client/sync/persistence";
+import { indexedDbStoredCopy } from "@/client/sync/stored-copy";
 import { browserTabs } from "@/client/sync/tabs";
 import { apiUrl, testHooks } from "@/config";
 import { forgetAccount } from "@/features/account/session";
@@ -55,6 +56,8 @@ export function SyncProvider({ account, children }: { account: Account; children
       apiUrl,
       fetch: browserFetch,
       persistence: indexedDbPersistence(account.id),
+      // The collection opens from the browser's copy, then catches up (TON-288).
+      stored: indexedDbStoredCopy(account.id),
       tabs: browserTabs(account.id),
     });
     const connection = watchConnection({
