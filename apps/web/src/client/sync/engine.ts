@@ -7,6 +7,9 @@
 // and bootstrap again after a gap. When the leader goes, another tab leads and streams from its own cursor.
 // With the browser's copy of the collection (stored-copy.ts, TON-288), a tab's first load is the copy, if there is one,
 // and the stream continues from its `seq`; every bootstrap and change after that is written to the copy.
+// The status is `live` once the stream has replayed what was saved before it connected, which it says with a `live`
+// event: a client that started from its copy is current from then on. A follower is live once the leader is and it
+// has reached the leader's `seq`; one behind it missed changes relayed before it listened, and bootstraps again.
 
 import { bootstrapSchema, changeSchema, type Bootstrap, type Change } from "@tonaris/domain";
 
@@ -105,7 +108,7 @@ export function createSyncEngine({
   const setStatus = (next: ConnectionStatus) => {
     if (next === status) return;
     status = next;
-    if (leading) tabs?.post({ type: "status", status: next });
+    if (leading) tabs?.post({ type: "status", status: next, seq: cursor });
     for (const listener of statusListeners) listener(next);
   };
 
@@ -149,14 +152,27 @@ export function createSyncEngine({
   function onMessage(message: TabMessage): void {
     if (leading) {
       // A tab that just opened asks for the status it missed.
-      if (message.type === "hello") tabs?.post({ type: "status", status });
+      if (message.type === "hello") tabs?.post({ type: "status", status, seq: cursor });
       return;
     }
     if (message.type !== "hello") heardAt = performance.now();
     if (message.type === "change") applyRelayed(message.change);
     else if (message.type === "reset") rebootstrap();
     // A leader that stops says so; this tab will lead next, so it keeps its own status.
-    else if (message.type === "status" && message.status !== "stopped") setStatus(message.status);
+    else if (message.type === "status" && message.status !== "stopped") followStatus(message);
+  }
+
+  /** Takes the leader's status; `live` only once this tab has what the leader has (TON-288). */
+  function followStatus({ status: leaders, seq }: Extract<TabMessage, { type: "status" }>): void {
+    if (leaders === "live") {
+      // Still loading: the hello after the load asks again.
+      if (cursor === undefined) return;
+      if (seq !== undefined && cursor < seq) {
+        rebootstrap();
+        return;
+      }
+    }
+    setStatus(leaders);
   }
 
   async function bootstrap(signal: AbortSignal): Promise<void> {
@@ -208,7 +224,6 @@ export function createSyncEngine({
       });
       if (response.status === 401) throw new SignedOut();
       if (!response.ok || !response.body) throw new Error(`stream answered ${response.status}`);
-      setStatus("live");
       attempt = 0;
       for await (const event of readEventStream(response.body, heard)) {
         if (event.event === "reset") {
@@ -217,6 +232,8 @@ export function createSyncEngine({
           tabs?.post({ type: "reset" });
           return;
         }
+        // The replay is done: the stores hold every change saved before this connection (TON-288).
+        if (event.event === "live") setStatus("live");
         if (event.event !== "change") continue;
         const change = changeSchema.parse(JSON.parse(event.data));
         const at = cursor ?? 0;
@@ -324,9 +341,12 @@ export function createSyncEngine({
         const lost = await follow(signal, coordinator);
         if (!lost || signal.aborted) return;
         leading = true;
-        coordinator.post({ type: "status", status });
+        coordinator.post({ type: "status", status, seq: cursor });
         for (const listener of leadListeners) listener();
-        const beat = setInterval(() => coordinator.post({ type: "status", status }), heartbeatMs);
+        const beat = setInterval(
+          () => coordinator.post({ type: "status", status, seq: cursor }),
+          heartbeatMs,
+        );
         try {
           // oxlint-disable-next-line no-await-in-loop
           await run(AbortSignal.any([signal, lost]));

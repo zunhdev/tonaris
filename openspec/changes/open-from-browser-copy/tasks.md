@@ -15,6 +15,12 @@
 - [x] 3.1 The perf suite opens again from the copy at 50,000 albums on both references.
 - [x] 3.2 The API's memory over ten 50,000-album bootstraps, old and new code.
 
-## 4. Words
+## 4. Current before missing
 
-- [x] 4.1 TS-22 and TS-24 as built, and the performance report.
+- [x] 4.1 The stream sends `live` with its `seq` once its replay is done, in the OpenAPI document, with hub and route tests (design decision 6).
+- [x] 4.2 The engine reports `live` on that event; a follower behind the leader's `seq` bootstraps again. Engine tests of both.
+- [x] 4.3 `current` in the collection data, for "Not available" and the TON-34 layout move. The browser test opens a link to a list made meanwhile with the stream held back.
+
+## 5. Words
+
+- [x] 5.1 TS-22, TS-23 and TS-24 as built, and the performance report.

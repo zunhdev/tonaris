@@ -223,16 +223,17 @@ export function syncRoutes(
         detail: {
           summary: "Stream the account's changes",
           description:
-            "Server-sent events (TS-23): `change` events with `id` set to their `seq`, after `Last-Event-ID` (or `after` on a first connection), then live. `reset` means the cursor can't be continued: bootstrap again. Comment lines keep the connection alive.",
+            "Server-sent events (TS-23): `change` events with `id` set to their `seq`, after `Last-Event-ID` (or `after` on a first connection), then one `live` event once that replay is done, then each change as it is saved. `reset` means the cursor can't be continued: bootstrap again. Comment lines keep the connection alive.",
           tags: ["sync"],
           operationId: "streamChanges",
           responses: streamResponses(
             {
-              description: "`change` and `reset` events",
+              description: "`change`, `live` and `reset` events",
               schema: {
                 oneOf: [
                   { $ref: "#/components/schemas/Change" },
                   { $ref: "#/components/schemas/StreamReset" },
+                  { $ref: "#/components/schemas/StreamLive" },
                 ],
               },
             },

@@ -34,12 +34,21 @@ A tab's first load reads the copy. Every later load, after a `reset`, a gap or a
 
 `readBootstrap` reads the snapshot in one repeatable-read transaction, as before. Albums, list entries, links and manual order are read in keyset pages of 5,000 rows; the other parts are small and read whole. Each page goes to a callback before the next is read. `bootstrapSnapshot`, which tests use, collects the pages.
 
-The route writes each page as JSON text and passes it through `CompressionStream("gzip")` when the client takes gzip. The gzipped bytes are collected and sent whole once the transaction has ended, so a slow client never holds a database connection. The response carries its own `content-encoding`, so the compression plugin passes it on. The OpenAPI document is unchanged.
+The route writes each page as JSON text and passes it through `CompressionStream("gzip")` when the client takes gzip. The gzipped bytes are collected and sent whole once the transaction has ended, so a slow client never holds a database connection. The response carries its own `content-encoding`, so the compression plugin passes it on. The bootstrap's OpenAPI entry is unchanged.
+
+### 6. Live once the replay is done
+
+A workspace opened from its copy shows it before the changes saved since arrive. The stream used to give no sign of when they had, and the engine reported `live` as soon as the response opened. So a view could call a list made elsewhere missing, and the browser tests that act right after `live` raced the replay; the full check failed on it now and then.
+
+- **The stream** sends `event: live` with `{seq}` once, after replaying what the log held after the cursor when it connected (`hub.ts`). The OpenAPI document lists it with `change` and `reset`.
+- **The engine** reports `live` on that event, not when the response opens. A leader's status messages carry its `seq`. A follower takes `live` only once it has reached that `seq`; one behind it missed changes relayed before it listened, and bootstraps again.
+- **The views** gain `current`: the collection has loaded and its engine has been live. "Not available" for a folder, list or album, and the move of TON-34's device layouts, wait for it. Content shows on `ready`, as soon as the copy loads.
 
 ## Risks / Trade-offs
 
 - **[The copy takes disk space]** → The bootstrap's text, 40 MB at 50,000 albums, and the changes since. Browsers allow far more per site.
-- **[A copy can lag]** → Opened from its copy, a workspace is ready before the changes saved elsewhere since arrive, usually within a second. A link to a list made elsewhere since then shows "Not available" until its change arrives, then the list. The move of TON-34's device layouts to the account still sees current data: a device that kept them hasn't opened Tonaris since, so it has no copy.
+- **[A copy shows before it is current]** → A link to a list made elsewhere since the last visit shows its loading header until the stream is live, usually within a second, then the list (decision 6).
+- **[Offline after loading]** → A workspace whose stream never connects is never `current`, so a missing folder, list or album keeps its loading header instead of "Not available".
 - **[Mobile stays slow]** → Opening again on the mobile reference takes 7.8 s at 50,000 albums, half the cold start. What remains is parsing and filling the stores at 4× CPU, which TON-289 is about.
 - **[A slower bootstrap]** → About 0.1 s more at 50,000 albums (0.51 s instead of 0.40 s locally), from about 50 queries instead of about 14. The work comes in pages, so other requests run between them instead of waiting behind one gzip call.
 - **[Uncollected garbage]** → Each bootstrap still makes about 150 MB of short-lived objects and strings. The API's memory peaks at about 140 MB over its resting size. Forcing a GC per page would cut that further, at the cost of stopping the event loop.

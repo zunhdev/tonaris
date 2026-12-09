@@ -15,6 +15,17 @@ The browser SHALL keep a copy of the owner's collection, current to the last cha
 - **WHEN** a workspace's session has ended elsewhere and the server refuses it as unauthenticated
 - **THEN** the browser's copy of the collection is deleted
 
+### Requirement: A workspace is current once its stream is live
+After replaying the changes saved since the client's cursor, the owner's stream SHALL say once that it is live, with the `seq` it reached (TS-23). Until its stream has been live, a workspace SHALL not call a folder, list or album missing.
+
+#### Scenario: A link to a list made meanwhile
+- **WHEN** an owner opens a link to a list another session made since their workspace's copy was last written
+- **THEN** the page shows the list's loading header, not "Not available", until the stream is live, then the list
+
+#### Scenario: A tab behind the leading tab
+- **WHEN** a second tab opens from a copy older than what the leading tab has received
+- **THEN** it loads the owner's data again before it reports being live
+
 ### Requirement: The owner's data is sent a page at a time
 The server SHALL read and compress the owner's data a page at a time, never holding the whole collection at once, so loading a 50,000-album collection keeps the API well under its memory (TS-24, TS-120). The response SHALL be the same data as read at once, and SHALL be sent only once it is complete.
 

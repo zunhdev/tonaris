@@ -14,6 +14,7 @@ import {
 import { accounts, apiUrl } from "./support/accounts";
 import { signIn } from "./support/sign-in";
 import { expect, type BrowserContext, type Page, test } from "./support/test";
+import { list as newList } from "./support/workspace";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -331,24 +332,43 @@ test("opened again, the workspace shows the browser's copy without a bootstrap, 
   await page.close();
 
   const meanwhile = album("Milestones");
-  const response = await context.request.post(`${apiUrl}/v1/mutations`, {
-    headers: { origin: webOrigin },
-    data: { mutationId: uuidv7(), name: "album.create", args: meanwhile },
-  });
-  expect(response.status()).toBe(200);
+  const elsewhere = newList("Made elsewhere");
+  for (const [name, args] of [
+    ["album.create", meanwhile],
+    ["container.create", elsewhere],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop
+    const response = await context.request.post(`${apiUrl}/v1/mutations`, {
+      headers: { origin: webOrigin },
+      data: { mutationId: uuidv7(), name, args },
+    });
+    expect(response.status()).toBe(200);
+  }
   let bootstraps = 0;
   context.on("request", (request) => {
     if (request.url().endsWith("/v1/sync/bootstrap")) bootstraps += 1;
   });
+
+  // A link to the list made meanwhile, with the stream held back: the copy shows, and the list isn't called missing.
   const again = await context.newPage();
-  await again.goto("/c");
-  await live(again);
+  const { promise: held, resolve: release } = Promise.withResolvers<void>();
+  await again.route(`${apiUrl}/v1/sync/stream*`, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await again.goto(`/l/${elsewhere.id}`);
   await expect
-    .poll(() => again.evaluate((id) => window.tonarisSync?.albums.has(id), meanwhile.id))
+    .poll(() => again.evaluate((id) => window.tonarisSync?.albums.has(id), kept.id))
     .toBe(true);
-  expect(await again.evaluate((id) => window.tonarisSync?.albums.has(id), kept.id)).toBe(true);
+  await expect(again.getByRole("heading", { name: "List", level: 1 })).toBeVisible();
+  await expect(again.getByText("Not available")).toHaveCount(0);
+
+  release();
+  await live(again);
+  await expect(again.getByRole("heading", { name: "Made elsewhere", level: 1 })).toBeVisible();
+  expect(await again.evaluate((id) => window.tonarisSync?.albums.has(id), meanwhile.id)).toBe(true);
   expect(bootstraps).toBe(0);
-  await expect.poll(() => copySeq(again, accountId)).toBe(2);
+  await expect.poll(() => copySeq(again, accountId)).toBe(3);
 });
 
 test("signing out with unsent changes asks first, and then clears the browser's data", async ({

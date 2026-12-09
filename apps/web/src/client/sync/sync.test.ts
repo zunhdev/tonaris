@@ -34,7 +34,7 @@ let server: TestServer;
 const open: SyncClient[] = [];
 
 beforeAll(async () => {
-  server = await startApiServer(51);
+  server = await startApiServer(53);
 }, 30_000);
 
 afterAll(async () => {
@@ -330,6 +330,27 @@ describe("the browser's copy (TS-24, TON-288)", () => {
     expect(stored.seq).toBe(2);
   });
 
+  test("opened from its copy, a client is live only once what changed meanwhile is in its stores", async () => {
+    const stored = memoryStoredCopy();
+    const first = await openClient(51, 0, { stored });
+    await saved(first);
+    await first.stop();
+    const meanwhile = [album({ title: "Kind of Blue" }), album({ title: "Sketches of Spain" })];
+    for (const args of meanwhile) {
+      // oxlint-disable-next-line no-await-in-loop
+      await postAs(51, { mutationId: uuidv7(), name: "album.create", args });
+    }
+
+    const again = await openClient(51, 0, { stored });
+    const whenLive = new Promise<boolean>((resolve) => {
+      const check = () => resolve(meanwhile.every((args) => again.albums.has(args.id)));
+      if (again.engine.status === "live") check();
+      else again.engine.onStatus((status) => (status === "live" ? check() : undefined));
+    });
+    expect(await whenLive).toBe(true);
+    expect(again.network.bootstraps).toBe(0);
+  });
+
   test("a copy the server can't continue is replaced by a bootstrap, even at a lower seq", async () => {
     const stored = memoryStoredCopy();
     const first = await openClient(48, 0, { stored });
@@ -365,6 +386,30 @@ describe("the browser's copy (TS-24, TON-288)", () => {
     await postAs(49, { mutationId: uuidv7(), name: "album.create", args });
     await until(() => second.albums.has(args.id), 3_000, "the relayed change");
     expect(stored.seq).toBe(1);
+  });
+
+  test("a follower whose copy is behind the leader bootstraps again before it is live", async () => {
+    // A copy at seq 1, then two albums saved elsewhere.
+    const older = memoryStoredCopy();
+    const first = await openClient(52, 0, { stored: older });
+    await saved(first);
+    await first.stop();
+    const meanwhile = [album(), album()];
+    for (const args of meanwhile) {
+      // oxlint-disable-next-line no-await-in-loop
+      await postAs(52, { mutationId: uuidv7(), name: "album.create", args });
+    }
+    const browser = memoryBrowser();
+    const persistence = memoryPersistence();
+    const leader = await openTab(52, browser, persistence);
+    await until(() => leader.engine.status === "live", 3_000, "the leader live");
+
+    // The leader relayed those changes before this tab listened.
+    const follower = await openTab(52, browser, persistence, { stored: older });
+    await until(() => follower.engine.status === "live", 3_000, "the follower live");
+    expect(follower.engine.leading).toBe(false);
+    expect(follower.network.bootstraps).toBe(1);
+    expect(meanwhile.every((args) => follower.albums.has(args.id))).toBe(true);
   });
 
   test("being signed out deletes the copy", async () => {
