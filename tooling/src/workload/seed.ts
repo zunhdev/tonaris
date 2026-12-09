@@ -2,6 +2,7 @@
 // The workload lives in accounts of its own, workload@tonaris.test and three sharers. Every run replaces their
 // data in one transaction, so it is safe to repeat and never touches anyone else's. WORKLOAD_ALBUMS gives the owner
 // that many albums instead of 5,000, in more lists of at most 500, to measure at the album limit (TON-287).
+// WORKLOAD_CONTAINERS gives the owner that many folders and lists, mostly small lists (TON-329).
 
 import { inArray, or } from "drizzle-orm";
 import type { PgInsertValue, PgTable } from "drizzle-orm/pg-core";
@@ -35,7 +36,13 @@ import {
   viewPrefs,
 } from "@tonaris/db";
 
-import { type Account, generateWorkload, scaledWorkload, type Workload } from "./generate";
+import {
+  type Account,
+  generateWorkload,
+  referenceWorkload,
+  scaledWorkload,
+  type Workload,
+} from "./generate";
 
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -126,6 +133,17 @@ export async function removeAccounts(
 
 const count = (n: number) => n.toLocaleString("en-US");
 
+/** A size the environment asks for, such as `WORKLOAD_ALBUMS`; undefined when unset. */
+function wholeNumber(name: string, what: string): number | undefined {
+  const requested = process.env[name];
+  if (!requested) return undefined;
+  const size = Number(requested);
+  if (!(Number.isInteger(size) && size > 0)) {
+    throw new Error(`${name} must be a whole number of ${what}, not "${requested}".`);
+  }
+  return size;
+}
+
 /** What was seeded, and how to use it. */
 export function describeWorkload(workload: Workload): string {
   const { owner, shares, rows } = workload;
@@ -166,16 +184,15 @@ if (import.meta.main) {
   const db = createDatabase(url, { max: 1 });
   try {
     const started = performance.now();
-    const requested = process.env.WORKLOAD_ALBUMS;
-    const size = Number(requested);
-    if (requested && !(Number.isInteger(size) && size > 0)) {
-      throw new Error(`WORKLOAD_ALBUMS must be a whole number of albums, not "${requested}".`);
-    }
-    const workload = generateWorkload(requested ? scaledWorkload(size) : undefined);
+    const albumCount = wholeNumber("WORKLOAD_ALBUMS", "albums");
+    const containerCount = wholeNumber("WORKLOAD_CONTAINERS", "folders and lists");
+    const scaled = albumCount !== undefined || containerCount !== undefined;
+    const size = albumCount ?? referenceWorkload.owned.albums;
+    const workload = generateWorkload(scaled ? scaledWorkload(size, containerCount) : undefined);
     await seedWorkload(db, workload);
     const seconds = ((performance.now() - started) / 1000).toFixed(1);
-    const what = requested
-      ? `the workload at ${count(size)} albums`
+    const what = scaled
+      ? `the workload at ${count(size)} albums${containerCount === undefined ? "" : ` and ${count(containerCount)} folders and lists`}`
       : "the TS-120 reference workload";
     console.log(`Seeded ${what} into ${redact(url)} in ${seconds} s.\n`);
     console.log(describeWorkload(workload));

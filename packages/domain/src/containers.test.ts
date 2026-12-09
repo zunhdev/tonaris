@@ -287,7 +287,7 @@ describe("container.create (FR-01.1, FR-01.2)", () => {
     expect(results.map(codeOf)).toEqual(Array.from({ length: 3 }, () => "invalid_destination"));
   });
 
-  test("creating past 2,000 folders and lists, Trash included, is refused", async () => {
+  test("creating past 10,000 folders and lists, Trash included, is refused", async () => {
     const existing = Array.from({ length: maxContainers }, (_, index) =>
       list(`List ${index}`, null, { trashed: index % 10 === 0 }),
     );

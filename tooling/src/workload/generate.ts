@@ -152,21 +152,24 @@ export const referenceWorkload: WorkloadShape = {
 /**
  * The reference workload with `albums` owned albums, to measure at the album limit (TON-287):
  * `WORKLOAD_ALBUMS=50000 bun run seed:workload`. Real lists hold a few hundred albums at most (the creator, 17
- * November 2026), so lists grow in number, not size: up to 6 times as many, and twice the folders, which keeps 50,000
- * albums within the 2,000 folders and lists (TS-18). Q-01's targets are set on the reference workload itself.
+ * November 2026), so lists grow in number, not size: up to 6 times as many, and twice the folders. Q-01's targets are
+ * set on the reference workload itself.
+ *
+ * `containers` sets the owner's folders and lists instead, as the creator's account splits them: 84% lists and 16%
+ * folders, so the lists stay small (TON-329). `WORKLOAD_CONTAINERS=10000` seeds the folders-and-lists limit.
  */
-export function scaledWorkload(albums: number): WorkloadShape {
+export function scaledWorkload(albums: number, containers?: number): WorkloadShape {
   const { owned } = referenceWorkload;
   const scale = Math.max(1, albums / owned.albums);
+  const lists =
+    containers === undefined
+      ? Math.round(owned.lists * Math.min(scale, 6))
+      : Math.round(containers * 0.84);
+  const folders =
+    containers === undefined ? Math.round(owned.folders * Math.min(scale, 2)) : containers - lists;
   return {
     ...referenceWorkload,
-    owned: {
-      ...owned,
-      albums,
-      lists: Math.round(owned.lists * Math.min(scale, 6)),
-      folders: Math.round(owned.folders * Math.min(scale, 2)),
-      maxListAlbums: 500,
-    },
+    owned: { ...owned, albums, lists, folders, maxListAlbums: 500 },
   };
 }
 

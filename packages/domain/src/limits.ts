@@ -21,8 +21,11 @@ export const maxExportsPerHour = 5;
  */
 export const maxAlbumTextLength = 1_000;
 
-/** Folders and lists per account, counting those in Trash until they are purged (decided 21 October 2026). */
-export const maxContainers = 2_000;
+/**
+ * Folders and lists per account, counting those in Trash until they are purged (decided 21 October 2026). Raised from
+ * 2,000 by the creator on 9 December 2026 (TON-329): their lists hold about 4 albums each.
+ */
+export const maxContainers = 10_000;
 
 /** Levels of folders and lists: a container at the root is at level 1 (FR-01.1). */
 export const maxContainerDepth = 32;
