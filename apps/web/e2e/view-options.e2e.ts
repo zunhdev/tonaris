@@ -329,14 +329,27 @@ test("a Grid kept on the device becomes the view's saved layout", async ({ page 
   // Rows: the album's row and the hidden header row.
   await expect(grid(page, "Doom")).toHaveAttribute("aria-rowcount", "2");
 
-  // As TON-34 kept it on this device.
-  const key = await page.evaluate((listId) => {
+  // As TON-34 kept it on this device. A device that kept it hasn't opened Tonaris since, so it has no copy of the
+  // collection either (TON-288): this one loads the collection from the server again.
+  const key = await page.evaluate(async (listId) => {
     const lastView = Object.keys(localStorage).find((each) =>
       each.startsWith("tonaris:last-view:"),
     );
     const accountId = lastView?.slice("tonaris:last-view:".length) ?? "";
     const layouts = `tonaris:layouts:${accountId}`;
     localStorage.setItem(layouts, JSON.stringify({ [listId]: "grid" }));
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const opening = indexedDB.open(`tonaris-sync:${accountId}`);
+      opening.addEventListener("success", () => resolve(opening.result));
+      opening.addEventListener("error", () => reject(opening.error));
+    });
+    await new Promise<void>((resolve, reject) => {
+      const clearing = database.transaction("copyMeta", "readwrite");
+      clearing.objectStore("copyMeta").clear();
+      clearing.addEventListener("complete", () => resolve());
+      clearing.addEventListener("error", () => reject(clearing.error));
+    });
+    database.close();
     return layouts;
   }, doom.id);
   await page.reload();
