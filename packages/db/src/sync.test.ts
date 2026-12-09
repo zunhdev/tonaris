@@ -538,9 +538,17 @@ describe("folders and lists (FR-01.1–FR-01.5, TS-31)", () => {
   test("the count includes Trash", async () => {
     const anna = await newPrincipal();
     const ids = Array.from({ length: maxContainers }, () => uuidv7());
-    await t.db
-      .insert(containers)
-      .values(ids.map((id, index) => container(id, anna.userId, "list", null, `List ${index}`)));
+    // Postgres takes at most 65,535 parameters a statement, so 10,000 rows go in chunks.
+    for (let start = 0; start < ids.length; start += 2_000) {
+      // oxlint-disable-next-line no-await-in-loop -- one chunk after another
+      await t.db
+        .insert(containers)
+        .values(
+          ids
+            .slice(start, start + 2_000)
+            .map((id, index) => container(id, anna.userId, "list", null, `List ${start + index}`)),
+        );
+    }
     await trash(anna.userId, ids[0]!);
 
     const over = await executeMutation(t.db, anna, createContainer(node("list", "One more")));

@@ -69,6 +69,19 @@ describe("generateWorkload", () => {
     expect(entries.length).toBeLessThanOrEqual(maxMemberships);
   });
 
+  test("at both limits, has mostly small lists, within the other limits (TON-329)", () => {
+    const full = generateWorkload(scaledWorkload(maxAlbums, maxContainers));
+    const entries = full.rows.memberships.filter((m) => m.ownerId === full.owner.id);
+    const containers = full.rows.containers.filter((c) => c.ownerId === full.owner.id);
+    const lists = containers.filter((c) => c.kind === "list");
+    expect(containers).toHaveLength(maxContainers);
+    expect(lists).toHaveLength(8_400);
+    expect(entries.length / lists.length).toBeLessThan(15);
+    expect(entries.length).toBeLessThanOrEqual(maxMemberships);
+    const names = new Set(containers.map((c) => `${c.parentId}/${c.nameKey}`));
+    expect(names.size).toBe(containers.length);
+  });
+
   test("puts albums in about 1.8 lists each, leaving some in Unsorted", () => {
     expect(owned.memberships.length / owned.albums.length).toBeCloseTo(1.8, 1);
     const inLists = new Set(owned.memberships.map((m) => m.albumId));

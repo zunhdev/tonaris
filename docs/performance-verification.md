@@ -72,3 +72,25 @@
 - **The 5,000 columns** are today's runs of the same suites, since the code has changed since 29 October. Edit confirmation is faster than TON-92's 188 ms.
 - **MCP search** is `searchCollection` timed 40 times with 20 words, as above.
 - **Raw results** at 50,000 aren't committed; `apps/web/perf/results/` keeps the reference workload's.
+
+## At 10,000 folders and lists (9 December 2026)
+
+[TON-329](https://linear.app/zunhdev/issue/TON-329) raised the folders-and-lists limit from 2,000 to 10,000 (TS-18). Both suites ran once at 50,000 albums: with the 1,620 folders and lists the album-limit workload has, and with 10,000, shaped like the creator's account.
+
+**The folders and lists add almost nothing.** Only the mobile cold start grows, by about a second, and it was already far over the target (TON-288).
+
+| Metric (p95) | 1,620 desktop | 10,000 desktop | 1,620 mobile | 10,000 mobile |
+| --- | --- | --- | --- | --- |
+| Workspace cold start, slowest of 3 | 4.0 s | 4.1 s | 15.8 s | 16.8 s |
+| Opening a list | 83 ms | 95 ms | 274 ms | 291 ms |
+| Sorting a list | 65 ms | 68 ms | 246 ms | 263 ms |
+| Opening a view of every album | 1,121 ms | 997 ms | 3,669 ms | 4,165 ms |
+| Feedback after an edit | 17 ms | 12 ms | 68 ms | 62 ms |
+| Edit confirmation | 51 ms | 47 ms | 245 ms | 245 ms |
+| Propagation to another session | 46 ms | 37 ms | 134 ms | 132 ms |
+| Quick search, per keystroke | 29 ms (17 November) | 33 ms | 101 ms (17 November) | 116 ms |
+
+- **The workload:** `WORKLOAD_ALBUMS=50000 WORKLOAD_CONTAINERS=10000` gives the owner 8,400 lists and 1,600 folders, 84% lists as in the creator's account (1,484 lists and 278 folders for 6,439 albums). The lists average about 11 entries.
+- **`test:verify` ran on the real app** at 10,000: the guest page's LCP was 0.74 s (p75) and the export 1.2 s at most. Quick search's 17 November figures are from the album-limit workload, which the same suite measured then.
+- **The perf page draws no sidebar.** The real app's tree draws the rows of open folders only, so its size follows what is open, not the total.
+- **Raw results** aren't committed; `apps/web/perf/results/` keeps the reference workload's.

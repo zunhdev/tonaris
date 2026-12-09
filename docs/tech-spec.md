@@ -431,7 +431,7 @@ Keys are stored rather than computed in SQL so that app, MCP, and export behave 
 | Resource | Limit |
 | --- | --- |
 | Albums, including Trash (raised from 5,000 on 17 November 2026, TON-287) | 50,000 |
-| Folders and lists, Trash included (decided 21 October 2026) | 2,000 |
+| Folders and lists, Trash included (decided 21 October 2026; raised from 2,000 on 9 December 2026, TON-329) | 10,000 |
 | Nesting depth | 32 |
 | List memberships, Trash included (decided 22 October 2026; raised from 50,000 on 17 November 2026, TON-287) | 100,000 |
 | Custom fields | 50 |
@@ -775,7 +775,7 @@ Every query and command takes a principal (`packages/domain/src/principals.ts`: 
 
 - The hierarchy is an **adjacency list** (`parent_id`) queried with **recursive CTEs**, not a closure table.
   - Moves are O(1) row updates (FR-01.4).
-  - Trees are small: at most 2,000 containers, with depth capped at 32 (TS-18).
+  - Trees are small: at most 10,000 containers, with depth capped at 32 (TS-18).
   - All of an owner's writes are serialized anyway.
   - A closure table would require rewriting subtrees on every move.
 - **Cycle check:** reject a destination when the moved node is on the destination's path to the root. An upward CTE, at most 32 rows, finds that path, and its length is the destination's depth. This runs under the owner lock ([TON-26](../openspec/specs/collection-hierarchy/spec.md)).
