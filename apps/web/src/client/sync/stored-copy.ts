@@ -17,6 +17,7 @@ import { z } from "zod";
 
 import {
   bootstrapSchema,
+  changeSchema,
   fieldValueKey,
   membershipKey,
   positionKey,
@@ -74,7 +75,25 @@ export const copyVersion = `${format}:${hash(JSON.stringify(z.toJSONSchema(boots
 export const maxChanges = 10_000;
 
 /** The copy's bookkeeping: its bootstrap's `seq` (`base`), the last change's (`seq`), and when it was last written. */
-type Meta = { base: number; seq: number; version: string; savedAt: number };
+const metaSchema = z.object({
+  base: z.int().nonnegative(),
+  seq: z.int().nonnegative(),
+  version: z.string(),
+  savedAt: z.number(),
+});
+type Meta = z.infer<typeof metaSchema>;
+type Stores = { rows: IDBObjectStore; meta: IDBObjectStore };
+
+/** Reads the meta, then runs `then` with it, or undefined if there is none, in the same transaction. */
+function withMeta(stores: Stores, then: (current: Meta | undefined) => void) {
+  const reading = stores.meta.get("copy");
+  reading.addEventListener("success", () => then(metaSchema.safeParse(reading.result).data));
+}
+
+function clearAll({ rows, meta }: Stores) {
+  rows.clear();
+  meta.clear();
+}
 
 /** The bootstrap's record; the changes' keys are their `seq`, numbers, which sort before it. */
 const snapshotKey = "snapshot";
@@ -98,10 +117,7 @@ export function indexedDbStoredCopy(accountId: string, now: () => number = Date.
     queue = queue.then(() => (gone ? undefined : write().catch(() => undefined)));
   };
 
-  async function transaction(
-    mode: IDBTransactionMode,
-    act: (stores: { rows: IDBObjectStore; meta: IDBObjectStore }) => void,
-  ) {
+  async function transaction(mode: IDBTransactionMode, act: (stores: Stores) => void) {
     const tx = (await database()).transaction(["copy", "copyMeta"], mode);
     act({ rows: tx.objectStore("copy"), meta: tx.objectStore("copyMeta") });
     await new Promise<void>((resolve, reject) => {
@@ -110,15 +126,6 @@ export function indexedDbStoredCopy(accountId: string, now: () => number = Date.
       tx.addEventListener("abort", () => reject(tx.error));
     });
   }
-
-  /** Reads the meta, then runs `then` with it in the same transaction. */
-  const withMeta = (
-    stores: { rows: IDBObjectStore; meta: IDBObjectStore },
-    then: (current: Meta | undefined) => void,
-  ) => {
-    const reading = stores.meta.get("copy") as IDBRequest<Meta | undefined>;
-    reading.addEventListener("success", () => then(reading.result));
-  };
 
   function flush() {
     flushing = undefined;
@@ -145,30 +152,26 @@ export function indexedDbStoredCopy(accountId: string, now: () => number = Date.
     );
   }
 
-  const clearAll = ({ rows, meta }: { rows: IDBObjectStore; meta: IDBObjectStore }) => {
-    rows.clear();
-    meta.clear();
-  };
-
   return {
     async load() {
       if (gone) return undefined;
       try {
         let meta: Meta | undefined;
-        let text: string | undefined;
-        let changes: Change[] = [];
+        let text: unknown;
+        let stored: unknown = [];
         await transaction("readonly", (stores) =>
           withMeta(stores, (current) => {
             meta = current;
             if (!usable(meta, now())) return;
-            const snapshot = stores.rows.get(snapshotKey) as IDBRequest<string | undefined>;
+            const snapshot = stores.rows.get(snapshotKey);
             snapshot.addEventListener("success", () => (text = snapshot.result));
             if (meta.seq === meta.base) return;
             const after = stores.rows.getAll(IDBKeyRange.bound(meta.base + 1, meta.seq));
-            after.addEventListener("success", () => (changes = after.result as Change[]));
+            after.addEventListener("success", () => (stored = after.result));
           }),
         );
-        if (!meta || !usable(meta, now()) || text === undefined) return undefined;
+        if (!meta || !usable(meta, now()) || typeof text !== "string") return undefined;
+        const changes = changeSchema.array().parse(stored);
         if (changes.length !== meta.seq - meta.base) return undefined;
         return withChanges(bootstrapSchema.parse(JSON.parse(text)), changes);
       } catch {
@@ -247,6 +250,8 @@ export function withChanges(snapshot: Bootstrap, changes: readonly Change[]): Bo
       if (change.data) snapshot.defaults = change.data;
       continue;
     }
+    // Each entity's key takes that entity's rows, which its part holds; TypeScript can't join the two for a union.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     const { part, key } = parts[change.entity] as { part: ListPart; key: (row: unknown) => string };
     let byKey = rows.get(part);
     if (!byKey) {

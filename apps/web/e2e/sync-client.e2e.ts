@@ -291,18 +291,24 @@ test("a shown tab takes the stream from a leader gone silent, and never reads as
 /** The `seq` of the browser's copy of the collection (TON-288), read from IndexedDB as the page has it. */
 function copySeq(page: Page, accountId: string): Promise<number | undefined> {
   return page.evaluate(async (name) => {
-    const request = (of: IDBRequest) =>
-      new Promise<unknown>((resolve, reject) => {
-        of.addEventListener("success", () => resolve(of.result));
-        of.addEventListener("error", () => reject(of.error));
-      });
-    const database = (await request(indexedDB.open(name))) as IDBDatabase;
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const opening = indexedDB.open(name);
+      opening.addEventListener("success", () => resolve(opening.result));
+      opening.addEventListener("error", () => reject(opening.error));
+    });
     try {
       if (!database.objectStoreNames.contains("copyMeta")) return undefined;
-      const meta = await request(
-        database.transaction("copyMeta").objectStore("copyMeta").get("copy"),
-      );
-      return (meta as { seq: number } | undefined)?.seq;
+      const reading = database.transaction("copyMeta").objectStore("copyMeta").get("copy");
+      const meta = await new Promise<unknown>((resolve, reject) => {
+        reading.addEventListener("success", () => resolve(reading.result));
+        reading.addEventListener("error", () => reject(reading.error));
+      });
+      return typeof meta === "object" &&
+        meta !== null &&
+        "seq" in meta &&
+        typeof meta.seq === "number"
+        ? meta.seq
+        : undefined;
     } finally {
       database.close();
     }

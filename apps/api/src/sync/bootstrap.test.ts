@@ -91,9 +91,10 @@ describe("the bootstrap's response (TS-24, TON-288)", () => {
           base: { artworkUrl: null },
         });
       }
-      // oxlint-disable-next-line no-await-in-loop
-      if (index < 3)
+      if (index < 3) {
+        // oxlint-disable-next-line no-await-in-loop
         await send(anna.cookie, { name: "membership.add", args: { listId, albumId: id } });
+      }
     }
 
     const { expected, plain, zipped } = await both(anna.id, 2);

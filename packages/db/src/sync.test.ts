@@ -417,9 +417,13 @@ describe("bootstrapSnapshot (TS-24)", () => {
     await readBootstrap(t.db, anna.userId, (page) => void pages.push(page), 2);
     const whole = await bootstrapSnapshot(t.db, anna.userId);
     const sizes = (part: BootstrapPage["part"]) =>
-      pages.flatMap((page) => (page.part === part ? [(page.value as unknown[]).length] : []));
+      pages.flatMap((page) =>
+        page.part === part && Array.isArray(page.value) ? [page.value.length] : [],
+      );
     const rows = (part: BootstrapPage["part"]) =>
-      pages.flatMap((page) => (page.part === part ? (page.value as unknown[]) : []));
+      pages.flatMap((page): unknown[] =>
+        page.part === part && Array.isArray(page.value) ? page.value : [],
+      );
     // A part whose rows fill the last page ends there: no empty page after it.
     expect(sizes("albums")).toEqual([2, 2, 1]);
     expect(sizes("memberships")).toEqual([2, 2, 2]);
@@ -431,9 +435,9 @@ describe("bootstrapSnapshot (TS-24)", () => {
       expect(rows(part)).toEqual(whole[part]);
     }
 
-    const empty: BootstrapPage["part"][] = [];
+    const empty: string[] = [];
     await readBootstrap(t.db, ben.userId, (page) => void empty.push(page.part), 2);
-    expect(empty.toSorted()).toEqual((Object.keys(whole) as BootstrapPage["part"][]).toSorted());
+    expect(empty.toSorted()).toEqual(Object.keys(whole).toSorted());
   });
 
   test("holds the account_sync row the lock creates", async () => {
