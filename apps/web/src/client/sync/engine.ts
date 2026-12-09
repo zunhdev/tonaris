@@ -163,10 +163,12 @@ export function createSyncEngine({
     const response = await fetch(`${apiUrl}/v1/sync/bootstrap`, { signal });
     if (response.status === 401) throw new SignedOut();
     if (!response.ok) throw new Error(`bootstrap answered ${response.status}`);
-    const snapshot = bootstrapSchema.parse(await response.json());
+    // Read as text, so the browser's copy keeps the bootstrap as sent, without writing it out again.
+    const text = await response.text();
+    const snapshot = bootstrapSchema.parse(JSON.parse(text));
     for (const consumer of consumers) consumer.reset(snapshot);
     advance(snapshot.seq);
-    stored?.replace(snapshot);
+    stored?.replace(snapshot.seq, text);
   }
 
   /**

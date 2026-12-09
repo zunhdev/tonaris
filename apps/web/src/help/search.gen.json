@@ -2714,7 +2714,7 @@
   "anchor": "reloading-or-closing-the-page",
   "keywords": "",
   "keys": "",
-  "text": "Changes not sent yet are kept in your browser. If you reload or close the tab, the next Tonaris tab you open in that browser sends them. Each change is saved once, never twice, and never over a newer one. Signing out removes them from the browser, so if there are any, Tonaris asks first and says how many. A phone has no Activity row. A message tells you when something isn't saved, and the offline bar shows when you're offline."
+  "text": "Changes not sent yet are kept in your browser. If you reload or close the tab, the next Tonaris tab you open in that browser sends them. Each change is saved once, never twice, and never over a newer one. Your browser also keeps a copy of your collection. When you open Tonaris again, it shows that copy at once, then brings in what changed since. Signing out removes the copy and the changes not sent yet. If there are any changes, Tonaris asks first and says how many. A phone has no Activity row. A message tells you when something isn't saved, and the offline bar shows when you're offline."
  },
  {
   "id": "saving/when-an-edit-doesnt-save",

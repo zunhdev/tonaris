@@ -338,7 +338,7 @@ describe("the browser's copy (TS-24, TON-288)", () => {
     // A copy ahead of the server, as after the server's data was restored from a backup.
     const copy = await stored.load();
     if (!copy) throw new Error("No copy");
-    stored.replace({ ...copy, seq: 99 });
+    stored.replace(99, JSON.stringify({ ...copy, seq: 99 }));
 
     const again = await openClient(48, 0, { stored });
     await until(() => again.engine.seq === 1, 3_000, "the bootstrap after the reset");
