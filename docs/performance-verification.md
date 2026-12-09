@@ -94,3 +94,28 @@
 - **`test:verify` ran on the real app** at 10,000: the guest page's LCP was 0.74 s (p75) and the export 1.2 s at most. Quick search's 17 November figures are from the album-limit workload, which the same suite measured then.
 - **The perf page draws no sidebar.** The real app's tree draws the rows of open folders only, so its size follows what is open, not the total.
 - **Raw results** aren't committed; `apps/web/perf/results/` keeps the reference workload's.
+
+## Opening again from the browser's copy (9 December 2026)
+
+[TON-288](https://linear.app/zunhdev/issue/TON-288) keeps a copy of the collection in the browser, and builds the bootstrap a page at a time on the API. Both were measured once at 50,000 albums with 1,620 folders and lists.
+
+**Opening again on the desktop reference meets the 2.5 s target: 1.9 s, against 3.7 s from cold.** On mobile it halves, from 15.8 s to 7.8 s.
+
+| Workspace start at 50,000 albums | Desktop | Mobile |
+| --- | --- | --- |
+| From cold, slowest of 2 | 3.7 s | 15.8 s |
+| Opening again from the copy, slowest of 3 | 1.9 s | 7.8 s |
+
+**The API's memory for a 50,000-album bootstrap is a third of what it was.**
+
+| API at 50,000 albums | Before | After |
+| --- | --- | --- |
+| Memory at rest | 110 MB | 112 MB |
+| Memory at peak, over 10 bootstraps in a row | 711 MB | 249 MB |
+| Time per bootstrap, gzipped | 0.40 s | 0.51 s |
+
+- **The starts** came from a scratch copy of `q01.perf.ts` that measured only them. The copy was written 0.1 s after the collection showed. The committed suite measures `warmStart` the same way, with `?stored`.
+- **A copy with one record per row,** built first, opened in 5.1 s on the desktop reference: slower than from cold. The copy now keeps the bootstrap's text and the changes after it.
+- **Mobile** spends most of its 7.8 s parsing and filling the stores at 4× CPU (TON-289).
+- **Memory** is Bun's `process.memoryUsage().rss`, sampled every 10 ms inside the API (`perf-server.ts` without its seeding), with `curl` asking for the bootstrap gzipped. It agrees with macOS's `footprint`. `ps` reports more, 596 MB and 1,386 MB, because macOS counts memory the process has freed until it needs it back.
+- **On the creator's Mac.** Production's API has half a CPU, so its times are longer.

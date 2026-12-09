@@ -1,7 +1,7 @@
 ## 1. The browser's copy
 
 - [x] 1.1 The account database's version 4 with the `copy` and `copyMeta` stores, and `openAccountDatabase` for the copy (design decision 1).
-- [x] 1.2 `stored-copy.ts`: load, replace, apply in `seq` order, clear and forget, in IndexedDB and in memory for the Bun tests (design decisions 1–3).
+- [x] 1.2 `stored-copy.ts`: load, replace, apply in `seq` order, clear and forget, in IndexedDB and in memory for the Bun tests, with tests of `withChanges` and the order rules (design decisions 1–3).
 - [x] 1.3 The engine loads the copy once, writes every bootstrap and change to it, clears it on `reset` and forgets it when signed out; the sync provider passes it (design decisions 3 and 4).
 - [x] 1.4 Engine tests: opening again without a bootstrap, a copy the server can't continue, a follower tab, being signed out. A browser test of opening again in Chromium.
 

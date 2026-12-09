@@ -10,8 +10,8 @@ The API builds that bootstrap whole in memory and gzips it in one call. Locally,
 
 ## What Changes
 
-- **The browser keeps a copy of the collection** in the account's IndexedDB database: what the last bootstrap and the changes after it left, at their `seq`. Opening again shows the copy at once and streams only the changes saved since.
-- **The copy is dropped** when it can't be trusted: written for another snapshot shape, older than the 30 days of kept history, or answered with `reset`. The next bootstrap writes a new one.
+- **The browser keeps a copy of the collection** in the account's IndexedDB database: the last bootstrap and the changes received after it. Opening again shows the copy at once and streams only the changes saved since.
+- **The copy is dropped** when it can't be trusted or has grown long: written for another snapshot shape, older than the 30 days of kept history, holding more than 10,000 changes, or answered with `reset`. The next bootstrap writes a new one.
 - **Being signed out deletes the copy.** Signing out and deleting the account already delete the whole database.
 - **The API builds the bootstrap a page at a time** and gzips it as it goes, so it never holds the whole collection as objects or as one JSON string.
 
