@@ -4,9 +4,9 @@
 // service link (TS-44), and join the copied lists keeping their own details; albums with neither are copied as new.
 // For someone who can edit the share, the owner's custom fields map onto theirs by name and type, created when
 // missing, with only the options the copied albums use; a field of the same name but another type isn't copied. A
-// viewer's copy has no custom fields, as a viewer sees none (FR-07.12, TON-317). Their own manual order and view choices of the
-// share's views come along. It is all or nothing: the plan counts what it adds against FR-15's limits first, and the
-// preview shows the same plan before anything is written.
+// viewer's copy has no custom fields, as a viewer sees none (FR-07.12, TON-317). Their own manual order and view
+// choices of the share's views come along. It is all or nothing: the plan counts what it adds against FR-15's limits
+// first, and the preview shows the same plan before anything is written.
 
 import { generateKeyBetween, generateNKeysBetween } from "fractional-indexing";
 
