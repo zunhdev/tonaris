@@ -329,18 +329,18 @@ In Editing mode, the header's Description, or a click on the description, SHALL 
 - **THEN** the panel closes and the list's page shows both lines
 
 ### Requirement: Folders and lists have icons
-An owner SHALL give a folder or list one of a fixed set of icons, or none, from its menu's Icon… or the palette's Icon… (FR-01.20, DS-27, TON-306). The icon SHALL replace the folder or list glyph in the sidebar's tree, folder rows and cards, and search, drawn in the folder's or list's color. Setting an icon SHALL be an ordinary change: it switches to Editing mode, reaches the owner's other sessions, and waits offline like other changes.
+An owner SHALL give a folder or list one of a fixed set of icons drawn for Tonaris, or none, from its menu's Icon… or the palette's Icon… (FR-01.20, DS-27). The icon SHALL replace the folder or list glyph in the sidebar's tree, folder rows and cards, and search, in the folder's or list's color. Setting an icon SHALL be an ordinary change: it switches to Editing mode, reaches the owner's other sessions, and waits offline like other changes.
 
 #### Scenario: Giving a folder an icon from its menu
 - **WHEN** an owner chooses Icon… in the folder 'Metal''s menu and picks Horns
 - **THEN** 'Metal' shows horns in place of the folder glyph, Editing mode is on, and the icon is kept after a reload
 
 #### Scenario: Giving a list an icon from the palette
-- **WHEN** an owner focuses the list 'Doom', opens the palette, runs Icon… and picks Skull
-- **THEN** 'Doom' shows a skull
+- **WHEN** an owner focuses the list 'Doom', opens the palette, runs Icon… and picks Tolling bell
+- **THEN** 'Doom' shows a bell
 
 #### Scenario: Clearing an icon
-- **WHEN** an owner picks None for 'Metal'
+- **WHEN** an owner picks No icon for 'Metal'
 - **THEN** 'Metal' shows the folder glyph again
 
 ### Requirement: A folder's icon stays its own
@@ -349,3 +349,47 @@ A folder's icon SHALL NOT pass to what's inside: a folder or list without its ow
 #### Scenario: A list inside a folder with an icon
 - **WHEN** the orange folder 'Metal' has horns and its list 'Doom' has no icon
 - **THEN** 'Doom' shows the list glyph, in orange
+
+### Requirement: An icon given once stays
+An icon's name SHALL never be renamed or removed from the set, only redrawn, so a folder or list keeps the icon it was given when the set changes (FR-01.20, DS-19, TON-332).
+
+#### Scenario: An icon from the first set
+- **WHEN** a folder was given Guitar before the icons were redrawn
+- **THEN** it still has Guitar, in the new drawing
+
+### Requirement: The icon picker suggests icons that suit the name
+The icon picker SHALL suggest up to six icons that suit the folder or list, from its name and the folders it is in, before anything is typed (FR-01.20, DS-27, TON-333). Icons that a neighbor or the folder it is in already has SHALL come last and name it. A name that says nothing about music SHALL get no suggestions, only the icons to browse.
+
+#### Scenario: A subgenre named short
+- **WHEN** an owner opens Icon… for 'Death' inside 'Metal', which has horns
+- **THEN** the picker suggests icons for death metal, a skull first and horns last, used by 'Metal'
+
+#### Scenario: A name that isn't about music
+- **WHEN** an owner opens Icon… for the list 'To listen' at the top level
+- **THEN** the picker shows no suggestions and all the icons by kind
+
+### Requirement: Icons are found by typing
+Typing in the icon picker SHALL find icons by genre, mood, decade or what they draw, with close genres' icons after them, and SHALL read a misspelling as the word meant (FR-01.20, DS-27, TON-333). Enter SHALL take the first icon found. When nothing is found, the picker SHALL say so and keep the folder's own suggestions.
+
+#### Scenario: A genre
+- **WHEN** an owner types "Death metal" in the icon picker
+- **THEN** it shows a skull first among the icons for death metal, and related icons after them
+
+#### Scenario: A thing
+- **WHEN** an owner types "skull" and presses Enter
+- **THEN** the folder or list gets the skull
+
+#### Scenario: Nothing found
+- **WHEN** an owner types "radiohead" for 'Death' inside 'Metal'
+- **THEN** the picker says nothing was found and still suggests icons for death metal
+
+### Requirement: Icons are browsed by genre
+The icon picker SHALL let icons be browsed by genre, starting at the folder's or list's own, or all together by kind, and SHALL say what the icon under the pointer or the focus suits (FR-01.20, DS-27, TON-333). Every icon SHALL be reachable with the keyboard.
+
+#### Scenario: Another genre's icons
+- **WHEN** an owner chooses Jazz and blues in the picker's menu
+- **THEN** it shows the icons that suit jazz and blues, a saxophone among them
+
+#### Scenario: From the keyboard
+- **WHEN** an owner presses ↓ in the search field and moves with the arrow keys
+- **THEN** the focus moves among the icons as they are laid out, and the picker names each and what it suits
