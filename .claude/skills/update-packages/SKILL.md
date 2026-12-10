@@ -13,7 +13,7 @@ The rules (TS-07): every version is pinned exactly; a release waits 7 days befor
 
 Run all three and keep their output in the scratchpad:
 
-- `bun run deps:advisories`: the advisories each dependency's own GitHub repository publishes. These reach GitHub's shared database late or never (Better Auth's on 3 November 2026 never did), so `bun audit` and Dependabot miss them.
+- `bun run deps:advisories`: the advisories each dependency's own GitHub repository publishes, for direct dependencies and the root `overrides`. Other transitive packages aren't covered. These reach GitHub's shared database late or never (Better Auth's on 3 November 2026 never did), so `bun audit` and Dependabot miss them.
 - `bun audit`: GitHub's reviewed database, transitive dependencies included.
 - `bun run deps:check --json`: what taze offers under `taze.config.ts` (majors included, 7-day cooldown).
 

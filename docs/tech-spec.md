@@ -215,7 +215,7 @@ docs/                      PRD, design spec, tech spec, audits, runbooks
 - **Cooldown.** A release waits 7 days before it is used, unless it fixes a security advisory.
 - **Advisories** come from two sources:
   - `bun audit` reads GitHub's reviewed advisory database, transitive dependencies included;
-  - `bun run deps:advisories` reads what each direct dependency's own GitHub repository publishes. Those reach the shared database late or never: Better Auth's batch of 3 November 2026 never did, so neither `bun audit` nor Dependabot reported it.
+  - `bun run deps:advisories` reads what each pinned package's own GitHub repository publishes: the direct dependencies and, since TON-335, the root `overrides`. Those reach the shared database late or never: Better Auth's batch of 3 November 2026 never did, so neither `bun audit` nor Dependabot reported it.
 
   High and critical fixes ship the same day.
 - **Overrides.** When a transitive advisory has a fix that the parent's own range rules out, the root `package.json` pins the fixed version in `overrides`, exactly. Each comes out once the parent allows the fix. Today: `tar` 8.1.6 for the `skills` package the OpenSpec CLI depends on, which still asks for `^7` (GHSA-7c32-79xj-j3jp, GHSA-qxp6-2fh7-hvwj and others, TON-327, TON-334).

@@ -1,7 +1,8 @@
-// Checks the workspace's direct dependencies against the security advisories their own GitHub repositories
-// publish (TS-07; the update-packages skill). `bun audit` reads GitHub's reviewed advisory database, which some
-// projects reach late or never: Better Auth's 3 November 2026 advisories were only on its own repository, so
-// neither `bun audit` nor Dependabot reported them. This asks each dependency's repository directly.
+// Checks the versions the workspace pins, its direct dependencies and the root `overrides`, against the security
+// advisories their own GitHub repositories publish (TS-07; the update-packages skill). `bun audit` reads GitHub's
+// reviewed advisory database, which some projects reach late or never: Better Auth's 3 November 2026 advisories were
+// only on its own repository, so neither `bun audit` nor Dependabot reported them. This asks each dependency's
+// repository directly.
 // Run with `bun run deps:advisories` (`--json` for machine output). It needs `gh` signed in, or GITHUB_TOKEN.
 
 import path from "node:path";
@@ -44,13 +45,19 @@ export type Hit = {
   url: string;
 };
 
-const dependencyFields = ["dependencies", "devDependencies", "optionalDependencies"] as const;
+/** `overrides` pins transitive packages, which nothing else moves (TON-335). */
+const pinningFields = [
+  "dependencies",
+  "devDependencies",
+  "optionalDependencies",
+  "overrides",
+] as const;
 
-/** Every external dependency with the exact versions the workspace pins (TS-07). */
-export function directDependencies(manifests: PackageJson[]): Map<string, Set<string>> {
+/** Every external package with the exact versions the workspace pins (TS-07). */
+export function pinnedVersions(manifests: PackageJson[]): Map<string, Set<string>> {
   const deps = new Map<string, Set<string>>();
   for (const manifest of manifests) {
-    for (const field of dependencyFields) {
+    for (const field of pinningFields) {
       for (const [name, version] of Object.entries(manifest[field] ?? {})) {
         if (version.startsWith("workspace:")) continue;
         deps.set(name, (deps.get(name) ?? new Set()).add(version));
@@ -182,7 +189,7 @@ async function inBatches<T, R>(items: T[], limit: number, work: (item: T) => Pro
 
 export async function checkAdvisories(rootDir: string) {
   const { root, packages } = await loadWorkspace(rootDir);
-  const deps = directDependencies([root, ...packages.map((pkg) => pkg.manifest)]);
+  const deps = pinnedVersions([root, ...packages.map((pkg) => pkg.manifest)]);
   const token = await githubToken();
 
   const located = await inBatches([...deps], 8, async ([name, versions]) => {

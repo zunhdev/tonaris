@@ -76,7 +76,7 @@ New dependencies are added with `bun add <name>` inside the package that uses th
 
 ```sh
 bun run deps:check              # newer versions, through taze (taze.config.ts: 7-day cooldown, majors listed)
-bun run deps:advisories         # advisories each dependency's own GitHub repository publishes
+bun run deps:advisories         # advisories each dependency's own GitHub repository publishes, overrides included
 bun audit                       # advisories in GitHub's reviewed database, transitive dependencies included
 ```
 
