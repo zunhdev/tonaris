@@ -15,9 +15,9 @@ export function captureProgress(report: BatchReport): string {
     `Adding ${report.items.length}`,
     `${count(["confirmed"])} done`,
     ...[
-      [count(["needs_input", "conflict", "needs_approval"]), "need you"] as const,
-      [count(["failed", "skipped"]), "failed"] as const,
-    ].flatMap(([n, words]) => (n > 0 ? [`${n} ${words}`] : [])),
+      [count(["needs_input", "conflict", "needs_approval"]), "needs you", "need you"] as const,
+      [count(["failed", "skipped"]), "failed", "failed"] as const,
+    ].flatMap(([n, one, many]) => (n > 0 ? [`${n} ${n === 1 ? one : many}`] : [])),
   ];
   return parts.join(" · ");
 }
