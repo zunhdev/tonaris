@@ -71,7 +71,13 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   const schema = `test_${Bun.randomUUIDv7().replaceAll("-", "")}`;
   const admin = openConnection(url, { max: 1 });
   await admin`create schema ${admin(schema)}`;
-  const db = createDatabase(url, { max: 4, connection: { search_path: schema } });
+  // Each query is planned for its values. A test's tables start empty and fill within seconds, and autovacuum, busy
+  // with the catalogs other tests' schemas leave behind, may not analyze them in time. A generic plan cached while
+  // a table was empty would then outlive it: browser-test bootstraps took up to 3 s that way (TON-330).
+  const db = createDatabase(url, {
+    max: 4,
+    connection: { search_path: schema, plan_cache_mode: "force_custom_plan" },
+  });
   const drop = async () => {
     await closeDatabase(db);
     await admin`drop schema if exists ${admin(schema)} cascade`;
