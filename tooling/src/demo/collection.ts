@@ -358,7 +358,7 @@ const robinTree: readonly ContainerSpec[] = [
       { kind: "list", name: "Spiritual jazz" },
     ],
   },
-  { kind: "list", name: "Road trips", color: "teal", icon: "campfire" },
+  { kind: "list", name: "Road trips", color: "teal", icon: "road" },
   { kind: "list", name: "Discoveries 2026", color: "green", icon: "sparkles", layout: "grid" },
   { kind: "list", name: "To listen" },
 ];

@@ -24,7 +24,8 @@ export function ContainerIcon({
   /** Its size, if not 16 px: a phone's two-line rows take 20 px (TON-184). */
   className?: string;
 }) {
-  const Icon = icon !== null ? iconGlyphs[icon] : kind === "folder" ? Folder : ListMusic;
+  const own = icon === null ? undefined : iconGlyphs[icon];
+  const Icon = own ?? (kind === "folder" ? Folder : ListMusic);
   return (
     <Icon
       strokeWidth={1.5}

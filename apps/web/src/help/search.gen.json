@@ -864,7 +864,7 @@
   "section": "Organize",
   "heading": "",
   "anchor": "",
-  "keywords": "Give a folder or list a color and an icon so you spot it at a glance, and a description that says what it's for. colour emoji picture label highlight notes about caption bio customize personalize",
+  "keywords": "Give a folder or list a color and an icon so you spot it at a glance, and a description that says what it's for. colour emoji picture symbol genre label highlight notes about caption bio customize personalize",
   "keys": "",
   "text": "Give a folder or list a color and an icon so you spot it at a glance, and a description that says what it's for. Colors and icons help you find a folder or list in the sidebar. A description tells you, and the people you share with, what it's for."
  },
@@ -887,8 +887,8 @@
   "heading": "Give it an icon",
   "anchor": "give-it-an-icon",
   "keywords": "",
-  "keys": "cmd command ctrl control K",
-  "text": "Choose the folder's or list's ⋯ button in the sidebar, then Icon…. Or select it, press ⌘ K and choose Icon…. Choose an icon, such as Guitar, Saxophone or Moon. None brings back the usual folder or list symbol. The icon takes the place of the folder or list symbol in the sidebar, on folder pages and in search, drawn in its color. An icon stays on its own folder or list. The lists inside a folder with an icon keep their usual list symbol, in the folder's color. Icons are drawn in the folder's or list's color."
+  "keys": "cmd command ctrl control K Enter down arrow",
+  "text": "Choose the folder's or list's ⋯ button in the sidebar, then Icon…. Or select it, press ⌘ K and choose Icon…. Choose one of the icons suggested for it, search for one, or browse the rest. To go back to the usual folder or list symbol, choose No icon. The icon takes the place of the folder or list symbol in the sidebar, on folder pages and in search, drawn in its color. An icon stays on its own folder or list. The lists inside a folder with an icon keep their usual list symbol, in the folder's color. ### Find an icon that suits it Suggestions come from the name. For a folder named Jazz, you see a saxophone, a trumpet and a cocktail first. The folders around it count too: Death inside Metal is taken for death metal, and gets a skull. An icon a neighbor already has comes last, with Used by and the neighbor's name. Search by genre, mood, decade or thing. Type techno, rainy, 80s or guitar in the box at the top. Enter takes the first icon, and ↓ moves into the icons, where the arrow keys move around. Browse by genre. The menu under the suggestions starts at the folder's own genre. Choose another, such as Electronic or Moods, or All icons. Point at an icon to see its name and what it suits. Icons are drawn in the folder's or list's color."
  },
  {
   "id": "organize/colors-icons-descriptions#write-a-description",

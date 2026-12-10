@@ -77,13 +77,13 @@ test("Move to…", async ({ browser }) => {
 test("the icon picker", async ({ browser }) => {
   const page = await open(browser, "owner");
   await visit(page, "/c");
-  await item(page, "Road trips").focus();
+  await item(page, "Jazz").focus();
   await page.keyboard.press("Shift+F10");
   await page
-    .getByRole("menu", { name: "Actions for Road trips" })
+    .getByRole("menu", { name: "Actions for Jazz" })
     .getByRole("menuitem", { name: "Icon…" })
     .click();
-  const dialog = page.getByRole("dialog", { name: "Icon for Road trips" });
+  const dialog = page.getByRole("dialog", { name: "Icon for Jazz" });
   await expect(dialog).toBeVisible();
   await shot(page, "organize-icon-picker", { of: dialog });
 });

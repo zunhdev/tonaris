@@ -4,7 +4,7 @@
 // specific, names in single quotes.
 
 import { shownLink } from "@/features/capture/outcomes";
-import { iconNames } from "@/features/collection/container-glyphs";
+import { iconName } from "@/features/collection/container-glyphs";
 import { fieldTypeNames } from "@/features/collection/field-types";
 
 import {
@@ -355,7 +355,7 @@ export function describeWrite(mutation: Mutation, names: Names): Described {
         summary: capitalized(
           mutation.args.icon === null
             ? `clear the icon of ${target}`
-            : `give ${target} the ${iconNames[mutation.args.icon].toLowerCase()} icon`,
+            : `give ${target} the ${iconName(mutation.args.icon).toLowerCase()} icon`,
         ),
         what: `the icon of ${target}`,
         subject: capitalized(`the icon of ${target}`),
