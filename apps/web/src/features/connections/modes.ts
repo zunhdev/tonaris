@@ -10,6 +10,6 @@ export const modeText: Record<McpMode, { title: string; description: string }> =
   manage: {
     title: "Manage collection",
     description:
-      "Add, edit, move and organize. Deleting, removing used options and deleting fields always need your approval in Tonaris. Sharing, account settings, export and permanently deleting Trash stay in the app.",
+      "Add, edit, move and organize. These always need your approval in Tonaris: deleting, removing used options, deleting fields, adding an album when a link could be more than one, and copying a folder or list shared with you. Sharing, account settings, export and permanently deleting Trash stay in the app.",
   },
 };
