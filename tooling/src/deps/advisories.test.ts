@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 
 import {
   type Advisory,
-  directDependencies,
   findHits,
   githubRepository,
   isAffected,
+  pinnedVersions,
 } from "./advisories";
 
 function advisory(overrides: Partial<Advisory> = {}): Advisory {
@@ -27,15 +27,22 @@ function advisory(overrides: Partial<Advisory> = {}): Advisory {
   };
 }
 
-describe("directDependencies", () => {
+describe("pinnedVersions", () => {
   test("collects external pins from every manifest, skipping workspace packages", () => {
-    const deps = directDependencies([
+    const deps = pinnedVersions([
       { devDependencies: { oxlint: "1.88.0" } },
       { dependencies: { zod: "4.6.7", "@tonaris/domain": "workspace:*" } },
       { dependencies: { zod: "4.6.7" }, devDependencies: { zod: "4.6.8" } },
     ]);
     expect([...deps.keys()].toSorted()).toEqual(["oxlint", "zod"]);
     expect([...(deps.get("zod") ?? [])].toSorted()).toEqual(["4.6.7", "4.6.8"]);
+  });
+
+  test("includes the transitive packages pinned in overrides (TON-335)", () => {
+    const deps = pinnedVersions([
+      { devDependencies: { oxlint: "1.88.0" }, overrides: { tar: "8.1.1" } },
+    ]);
+    expect([...(deps.get("tar") ?? [])]).toEqual(["8.1.1"]);
   });
 });
 

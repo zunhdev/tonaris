@@ -17,6 +17,7 @@ export type PackageJson = {
   devDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
   optionalDependencies?: Record<string, string>;
+  overrides?: Record<string, string>;
 };
 
 export type WorkspacePackage = { dir: string; manifest: PackageJson };
