@@ -2128,7 +2128,7 @@ Automated: Playwright engines nightly. Manual: an AT walkthrough checklist per m
   - `bun run test:e2e` stays on Chromium, which is what `bun run check` runs.
   - `test:e2e:firefox` and `test:e2e:webkit` run the others, and `test:e2e:matrix` runs all three.
   - CI's nightly run waits for the Tests job's return (TS-124).
-- **WebKit:** Playwright's WebKit keeps no `Secure` cookie on `http://localhost`. So `test:e2e:webkit` sets `E2E_INSECURE_COOKIES=1`, and the e2e API then sets plain cookies. That's the only API that can: `createAuth`'s `secureCookies` option. The one test checking the cookie's name skips there.
+- **WebKit:** Playwright's WebKit keeps no `Secure` cookie on `http://localhost`. So `test:e2e:webkit` sets `E2E_INSECURE_COOKIES=1`, and the e2e API then sets plain cookies. That's the only API that can: `createAuth`'s `secureCookies` option. The one test checking the cookie's name skips there. *TON-197:* run without it, as with a plain `--project=webkit`, every sign-in returned to `/sign-in`. Each WebKit test now stops at once and names `test:e2e:webkit`.
 - **What WebKit found,** all in the tests:
   - a sign-in still loading when the next page was opened;
   - the font family without quotes;
