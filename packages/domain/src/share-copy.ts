@@ -2,10 +2,11 @@
 // copies it, with what is inside, under one of their folders or at the top level: a snapshot that is then simply
 // theirs, with nothing recording where it came from. Albums they already have are reused by release group, else by
 // service link (TS-44), and join the copied lists keeping their own details; albums with neither are copied as new.
-// The owner's custom fields map onto theirs by name and type, created when missing, with only the options the copied
-// albums use; a field of the same name but another type isn't copied. Their own manual order and view choices of the
-// share's views come along. It is all or nothing: the plan counts what it adds against FR-15's limits first, and the
-// preview shows the same plan before anything is written.
+// For someone who can edit the share, the owner's custom fields map onto theirs by name and type, created when
+// missing, with only the options the copied albums use; a field of the same name but another type isn't copied. A
+// viewer's copy has no custom fields, as a viewer sees none (FR-07.12, TON-317). Their own manual order and view
+// choices of the share's views come along. It is all or nothing: the plan counts what it adds against FR-15's limits
+// first, and the preview shows the same plan before anything is written.
 
 import { generateKeyBetween, generateNKeysBetween } from "fractional-indexing";
 
@@ -217,7 +218,9 @@ export async function planShareCopy(
     ).values(),
   ];
 
-  // The values of the albums added, on the person's fields of the same name and type.
+  // The values of the albums added, on the person's fields of the same name and type. Only an editor's copy has them:
+  // a viewer gets no custom fields (FR-07.12, TON-317).
+  const copiesFields = (await store.editSourcesAbove(ownerId, containerId)).length > 0;
   const theirs = await store.fieldsOf(ownerId);
   const ownersFields = new Map(
     (await store.fieldsOf(top.ownerId)).map((field) => [field.id, field]),
@@ -225,7 +228,7 @@ export async function planShareCopy(
   const fields = new Map<string, FieldPlan>();
   const skipped = new Set<string>();
   const values: FieldValue[] = [];
-  for (const [sourceId, plan] of added) {
+  for (const [sourceId, plan] of copiesFields ? added : []) {
     for (const value of read.values.filter((each) => each.albumId === sourceId)) {
       const owners = ownersFields.get(value.fieldId);
       if (!owners) continue;

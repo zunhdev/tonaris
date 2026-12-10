@@ -3203,7 +3203,7 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 9007199254740991,
-                      "description": "Of the active ones, how many are in folders or lists the owner shares, by an open invitation or a live link: the people they share with stop seeing it on them (FR-03.17, FR-03.18, FR-07.14)."
+                      "description": "Of the active ones, how many are in folders or lists the owner shares by an open invitation to edit: the people who can edit them stop seeing it on them. Viewers and links never see custom fields (FR-03.17, FR-03.18, FR-07.12, FR-07.14)."
                     },
                     "scopeHash": {
                       "type": "string",
@@ -3358,7 +3358,7 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 9007199254740991,
-                      "description": "Of the active ones, how many are in folders or lists the owner shares, by an open invitation or a live link: the people they share with stop seeing it on them (FR-03.17, FR-03.18, FR-07.14)."
+                      "description": "Of the active ones, how many are in folders or lists the owner shares by an open invitation to edit: the people who can edit them stop seeing it on them. Viewers and links never see custom fields (FR-03.17, FR-03.18, FR-07.12, FR-07.14)."
                     },
                     "scopeHash": {
                       "type": "string",
@@ -7559,7 +7559,7 @@
     "/v1/shared/{id}": {
       "get": {
         "summary": "Get a folder or list shared with the person",
-        "description": "A folder or list the person may read through an accepted invitation or a link they keep (FR-07.11, FR-07.17), as its viewers see it: its active folders and lists, their albums with links, and only the fields those albums use. Anything else, their own content included, is `404`.",
+        "description": "A folder or list the person may read through an accepted invitation or a link they keep (FR-07.11, FR-07.17), as the person sees it: its active folders and lists, and their albums with links. Custom fields and their values only for an editor, who gets all the owner's fields (FR-07.20). Anything else, their own content included, is `404`.",
         "tags": [
           "sharing"
         ],
@@ -7937,7 +7937,7 @@
                         "additionalProperties": false,
                         "description": "An account-level custom field (FR-03.6)."
                       },
-                      "description": "For a viewer, the fields the albums use, each with only the options they choose; for an editor, all the owner's fields with all their options (FR-07.12, FR-07.20)."
+                      "description": "For an editor, all the owner's fields with all their options (FR-07.20); empty for a viewer or a guest (FR-07.12)."
                     },
                     "fieldValues": {
                       "type": "array",
@@ -7986,7 +7986,8 @@
                         ],
                         "additionalProperties": false,
                         "description": "A custom field applied to an album, with its value (FR-03.7)."
-                      }
+                      },
+                      "description": "For an editor, the albums' custom field values; empty for a viewer or a guest (FR-07.12)."
                     }
                   },
                   "required": [
@@ -8053,7 +8054,7 @@
     "/v1/shared/{id}/copy": {
       "get": {
         "summary": "Preview copying a shared folder or list",
-        "description": "What `share.copy` would add to the person's collection (FR-07.22): the folders, lists and albums, how many albums are theirs already, the fields it creates or skips, and each limit it would exceed (all or nothing). Changes nothing. A folder or list they can't open, or their own, is `404`; a destination that can't take it is `422`.",
+        "description": "What `share.copy` would add to the person's collection (FR-07.22): the folders, lists and albums, how many albums are theirs already, the fields it creates or skips (only for an editor, as a viewer's copy has no custom fields), and each limit it would exceed (all or nothing). Changes nothing. A folder or list they can't open, or their own, is `404`; a destination that can't take it is `422`.",
         "tags": [
           "sharing"
         ],
@@ -8364,7 +8365,7 @@
     "/v1/s/{token}": {
       "get": {
         "summary": "Get a shared link's content",
-        "description": "The folder or list a link shares, as its guests see it (FR-07.11, FR-07.12): its active folders and lists, their albums with links, and only the fields those albums use. No session is needed. An unknown, turned-off or suspended link is `404`, whatever the reason (DS-72). Over 120 reads and streams a minute from one address, `429` with `Retry-After` (TS-104).",
+        "description": "The folder or list a link shares, as its guests see it (FR-07.11, FR-07.12): its active folders and lists, and their albums with links, without custom fields. No session is needed. An unknown, turned-off or suspended link is `404`, whatever the reason (DS-72). Over 120 reads and streams a minute from one address, `429` with `Retry-After` (TS-104).",
         "tags": [
           "sharing"
         ],
@@ -8742,7 +8743,7 @@
                         "additionalProperties": false,
                         "description": "An account-level custom field (FR-03.6)."
                       },
-                      "description": "For a viewer, the fields the albums use, each with only the options they choose; for an editor, all the owner's fields with all their options (FR-07.12, FR-07.20)."
+                      "description": "For an editor, all the owner's fields with all their options (FR-07.20); empty for a viewer or a guest (FR-07.12)."
                     },
                     "fieldValues": {
                       "type": "array",
@@ -8791,7 +8792,8 @@
                         ],
                         "additionalProperties": false,
                         "description": "A custom field applied to an album, with its value (FR-03.7)."
-                      }
+                      },
+                      "description": "For an editor, the albums' custom field values; empty for a viewer or a guest (FR-07.12)."
                     }
                   },
                   "required": [

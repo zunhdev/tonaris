@@ -346,11 +346,9 @@ export function approvalConsequences(scope: ApprovalScope): string[] {
           ? "No album uses it."
           : `It is taken off ${albums}${trash}, with its values.`
         : `${scope.options?.length === 1 ? "It is" : "They are"} cleared from ${albums}${trash}.`,
-      // What the people the owner shares with see changes too (FR-07.14, TON-226).
+      // What the people who can edit the albums see changes too (FR-07.14, TON-226); viewers never see fields (TON-317).
       ...((field.shared ?? 0) > 0
-        ? [
-            "Some of these albums are in what you share: the people you share them with stop seeing it.",
-          ]
+        ? ["Some of these albums are shared with people who can edit them: they stop seeing it."]
         : []),
       "This can't be undone.",
     ];

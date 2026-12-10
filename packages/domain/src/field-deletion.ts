@@ -57,7 +57,7 @@ export const fieldDeletionSchema = z
     inTrash: z.int().nonnegative().meta({ description: "Albums in Trash applying the field." }),
     shared: z.int().nonnegative().meta({
       description:
-        "Of the active ones, how many are in folders or lists the owner shares, by an open invitation or a live link: the people they share with stop seeing it on them (FR-03.17, FR-03.18, FR-07.14).",
+        "Of the active ones, how many are in folders or lists the owner shares by an open invitation to edit: the people who can edit them stop seeing it on them. Viewers and links never see custom fields (FR-03.17, FR-03.18, FR-07.12, FR-07.14).",
     }),
     scopeHash: z.string().meta({
       description:

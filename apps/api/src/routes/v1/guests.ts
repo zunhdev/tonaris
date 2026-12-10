@@ -69,7 +69,7 @@ export function guestRoutes({
         detail: {
           summary: "Get a shared link's content",
           description:
-            "The folder or list a link shares, as its guests see it (FR-07.11, FR-07.12): its active folders and lists, their albums with links, and only the fields those albums use. No session is needed. An unknown, turned-off or suspended link is `404`, whatever the reason (DS-72). Over 120 reads and streams a minute from one address, `429` with `Retry-After` (TS-104).",
+            "The folder or list a link shares, as its guests see it (FR-07.11, FR-07.12): its active folders and lists, and their albums with links, without custom fields. No session is needed. An unknown, turned-off or suspended link is `404`, whatever the reason (DS-72). Over 120 reads and streams a minute from one address, `429` with `Retry-After` (TS-104).",
           tags: ["sharing"],
           operationId: "getSharedLink",
         },

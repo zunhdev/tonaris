@@ -50,12 +50,12 @@ Content in Trash SHALL be readable through no sharing path, while its grants and
 - **WHEN** the owner disables Metal's link while "Metal" is in Trash, then recovers it
 - **THEN** the link still opens nothing
 
-### Requirement: Viewers see live content and only the fields it uses
-A viewer of a shared container SHALL see its current active subtree, with descriptions, the active albums in its lists with their standard information and links, and the owner's display name (FR-07.11, FR-07.3). They SHALL see every custom field those albums use, with its values, and no unused field or option (FR-07.12). Albums outside the scope and private ancestors SHALL NOT be revealed.
+### Requirement: Viewers see live content without custom fields
+A viewer of a shared container SHALL see its current active subtree, with descriptions, the active albums in its lists with their standard information and links, and the owner's display name (FR-07.11, FR-07.3). They SHALL NOT get custom fields or their values, in the app, on a link's page or through an AI client (FR-07.12, TON-317). Albums outside the scope and private ancestors SHALL NOT be revealed.
 
-#### Scenario: Used fields only
-- **WHEN** the owner has the fields "Mood" and "Rating", and only "Mood" is applied to an album in the shared list
-- **THEN** the viewer sees "Mood" with its value, and not "Rating"
+#### Scenario: No custom fields
+- **WHEN** the owner applied "Mood" with a value to an album in the shared list
+- **THEN** the viewer, a guest and their AI clients get the album without "Mood" or its value
 
 #### Scenario: Albums outside the scope
 - **WHEN** the shared list "Doom" holds "Nightfall", and "Bleach" is only in an unshared list
@@ -388,7 +388,7 @@ The owner's sharing settings SHALL give each invitation's role, and the nearest 
 - **THEN** her Shared with me gives "Doom" the role edit
 
 ### Requirement: Editors see all the owner's fields
-A person who can edit a shared folder or list SHALL see all the owner's custom fields with all their options, used or not, so they can set them (FR-07.12, FR-07.20). Viewers SHALL still see only the fields the albums use, with only the options they choose.
+A person who can edit a shared folder or list SHALL see all the owner's custom fields with all their options, used or not, so they can set them (FR-07.12, FR-07.20). Viewers SHALL see none (FR-07.12).
 
 #### Scenario: An unused field
 - **WHEN** the owner has the field "Rating", which no shared album uses, and Anna can edit the share
@@ -610,14 +610,18 @@ When a folder, anything inside it, or a folder above it is shared, its deletion'
 - **THEN** the confirmation says anyone with a link to it can't open it while it's in Trash
 
 ### Requirement: A share can be copied into one's own collection
-Anyone who can open a shared folder or list SHALL be able to copy it, with what is inside, into their collection under a folder of theirs or at the top level. Albums they have by release group or service link SHALL join the copied lists without being duplicated; custom fields SHALL map by name and type, created when missing. Over a limit, nothing SHALL be copied, and the share SHALL stay in Shared with me (FR-07.22).
+Anyone who can open a shared folder or list SHALL be able to copy it, with what is inside, into their collection under a folder of theirs or at the top level. Albums they have by release group or service link SHALL join the copied lists without being duplicated. In an editor's copy, custom fields SHALL map by name and type, created when missing; a viewer's copy SHALL have none (FR-07.12). Over a limit, nothing SHALL be copied, and the share SHALL stay in Shared with me (FR-07.22).
 
 #### Scenario: Copying a folder
 - **WHEN** Anna copies Denis's shared folder "Metal", holding "Doom" with 2 albums, one of which she has by its link
 - **THEN** her collection has "Metal" with "Doom", her album in it and one new album, and "Metal" stays in her Shared with me
 
+#### Scenario: A viewer's copy
+- **WHEN** Anna, who can view "Metal", copies it, and its albums have values for Denis's field "Mood"
+- **THEN** her copy has the albums without "Mood", and her fields are unchanged
+
 #### Scenario: Over a limit
-- **WHEN** the copy would create a custom field and Anna has 50
+- **WHEN** the copy would create a custom field and Anna, who can edit the share, has 50
 - **THEN** nothing is copied, and she is told which limit and by how much
 
 ### Requirement: Guest cards give long names a second line

@@ -250,7 +250,7 @@ export function registerReadTools(server: McpServer, { db, principal }: ReadTool
     "get_album",
     {
       title: "Get an album",
-      description: `One album in full: its information, streaming links, custom-field values, the lists it is in, and whether it is in Trash. It also reads an album someone shares with the user. ${userData}`,
+      description: `One album in full: its information, streaming links, custom-field values, the lists it is in, and whether it is in Trash. It also reads an album someone shares with the user, with its custom-field values only where the user can edit it. ${userData}`,
       inputSchema: z.object({ albumId: z.uuid() }),
       outputSchema: albumSummarySchema.extend({
         isLive: agentValue(z.boolean().nullable()),

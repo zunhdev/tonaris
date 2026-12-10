@@ -12,8 +12,8 @@ import { actingOwner, applied, isFailure } from "./command-kit";
 import type { CommandContext, CommandResult } from "./commands";
 import { containerFieldsSchema, containerKinds, containerSchema } from "./containers";
 import { base64url } from "./encoding";
-import { fieldValueSchema, type FieldValue } from "./field-values";
-import { customFieldSchema, isChoiceType, type CustomField } from "./fields";
+import { fieldValueSchema } from "./field-values";
+import { customFieldSchema } from "./fields";
 import { maxNameLength, maxSavedReferences } from "./limits";
 import { membershipSchema } from "./memberships";
 import { exceedsLength, isBlankName } from "./names";
@@ -196,10 +196,10 @@ export async function shareTokenHash(token: string): Promise<Uint8Array> {
 }
 
 /**
- * What a viewer sees of a shared container (FR-07.11, FR-07.12): its active subtree, the active albums in its lists
- * with their links, and only the custom fields those albums use, with only the options they choose. An editor sees all
- * the owner's fields, to set them (FR-07.20). The root's parent is withheld, so private folders above it stay unknown;
- * the owner is named by display name only (FR-07.3).
+ * What a viewer sees of a shared container (FR-07.11, FR-07.12): its active subtree, and the active albums in its lists
+ * with their links. No custom fields or values: those are for an editor, who gets all the owner's fields to set them
+ * (FR-07.20, TON-317). The root's parent is withheld, so private folders above it stay unknown; the owner is named by
+ * display name only (FR-07.3).
  */
 export const sharedSnapshotSchema = z
   .object({
@@ -231,9 +231,12 @@ export const sharedSnapshotSchema = z
     links: z.array(serviceLinkSchema),
     fields: z.array(customFieldSchema).meta({
       description:
-        "For a viewer, the fields the albums use, each with only the options they choose; for an editor, all the owner's fields with all their options (FR-07.12, FR-07.20).",
+        "For an editor, all the owner's fields with all their options (FR-07.20); empty for a viewer or a guest (FR-07.12).",
     }),
-    fieldValues: z.array(fieldValueSchema),
+    fieldValues: z.array(fieldValueSchema).meta({
+      description:
+        "For an editor, the albums' custom field values; empty for a viewer or a guest (FR-07.12).",
+    }),
   })
   .meta({ description: "A shared folder or list as its viewers see it (FR-07.11, FR-07.12)." });
 export type SharedSnapshot = z.infer<typeof sharedSnapshotSchema>;
@@ -839,33 +842,3 @@ export const sharedWithMeSchema = z.object({ entries: z.array(sharedEntrySchema)
 
 /** `GET /v1/s/{token}/reference`: whether a signed-in visitor keeps this link's collection, or owns it (DS-68). */
 export const linkReferenceStateSchema = z.object({ saved: z.boolean(), own: z.boolean() });
-
-/**
- * The owner's fields a viewer of a share sees (FR-07.12): only those its albums use, each with only the options they
- * choose, in the owner's order. An editor gets them all, to set (FR-07.20). The snapshot's read applies it.
- */
-export function fieldsShownWith(
-  fields: readonly CustomField[],
-  values: readonly Pick<FieldValue, "fieldId" | "value">[],
-): CustomField[] {
-  const used = new Set(values.map((each) => each.fieldId));
-  const choice = new Set(
-    fields.filter((field) => isChoiceType(field.type)).map((field) => field.id),
-  );
-  // A choice field's value is its option's ID, or a multiple choice's IDs.
-  const chosen = new Set(
-    values
-      .filter(({ fieldId }) => choice.has(fieldId))
-      .flatMap(({ value }) =>
-        Array.isArray(value) ? value : typeof value === "string" ? [value] : [],
-      ),
-  );
-  return fields
-    .filter((field) => used.has(field.id))
-    .map(({ id, name, type, options }) => ({
-      id,
-      name,
-      type,
-      options: options.filter((option) => chosen.has(option.id)),
-    }));
-}

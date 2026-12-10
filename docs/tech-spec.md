@@ -793,7 +793,7 @@ Every query and command takes a principal (`packages/domain/src/principals.ts`: 
   - A has an accepted grant for the principal or an active link matching the token;
   - every node on the path from A to C is active;
   - the owner exists.
-- **Shared snapshot:** a downward CTE from the root yields active containers and the albums with effective memberships in them, with only the used fields (FR-07.12).
+- **Shared snapshot:** a downward CTE from the root yields active containers and the albums with effective memberships in them. Custom fields and values go only to an editor (FR-07.12, FR-07.20; TON-317).
 - **Edit access** *(planned in P-TON-47, FR-07.18; built in TON-188):* a person may edit container C when some ancestor-or-self A of C has an accepted grant for them with `role = 'edit'`, every node from A to C is active, and the owner exists. Links never give it. A person's role on C is the highest such role, else view if they may read C. Like read access, it has a domain model (`editableContainers`) and SQL walks (`editableContainers`, `canEditContainer`), held equal by property tests. An editor's snapshot carries their role, and all the owner's fields with all their options (FR-07.20).
 - The owner's client never needs these queries, because it holds its whole tree.
 - *As built in TON-64:*
@@ -808,8 +808,7 @@ Every query and command takes a principal (`packages/domain/src/principals.ts`: 
   - **`sharedSnapshot(db, viewer, id)`** answers nothing unless the viewer may read `id`. Otherwise, in one repeatable-read transaction like the bootstrap, it gives:
     - the active subtree, with the root's `parentId` withheld;
     - the active albums with entries in it, their entries and service links;
-    - their field values;
-    - only the fields those values use, each with only the options they choose (FR-07.12);
+    - for an editor only, the albums' field values and all the owner's fields (FR-07.20); a viewer or a guest gets neither (FR-07.12, TON-317);
     - the owner's display name.
 
 **TS-32 Link tokens (Decided; FR-07.16, Q-05).**

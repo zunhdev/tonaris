@@ -1460,7 +1460,7 @@
   "anchor": "what-the-people-you-share-with-see",
   "keywords": "",
   "keys": "",
-  "text": "When you share a folder or list, the fields its albums use are shared with it, with their values. Fields that none of those albums use stay private, and so do options none of them chose. People who can edit your folder or list see all your fields and all their options, so they can fill them in on its albums. Only you can make, rename or delete fields and options. See Change or remove a field. On a phone, an album's details show its fields and values. Making fields and filling them in needs a computer."
+  "text": "People who can only view a folder or list you share don't see your custom fields or their values. Neither do people who open its link. People who can edit your folder or list see all your fields and all their options, so they can fill them in on its albums. Only you can make, rename or delete fields and options. See Change or remove a field. On a phone, an album's details show its fields and values. Making fields and filling them in needs a computer."
  },
  {
   "id": "fields/change-or-remove",
@@ -1526,7 +1526,7 @@
   "anchor": "albums-you-share",
   "keywords": "",
   "keys": "",
-  "text": "When some of the albums are in a folder or list you share, the confirmation says so. For example: \"2 of these albums are in what you share: the people you share them with stop seeing 'Cassette' on them.\" People who can edit your folder or list fill in values, but only you can rename, change, add, remove or delete fields and options."
+  "text": "When some of the albums are in a folder or list you share with people who can edit it, the confirmation says so. For example: \"2 of these albums are shared with people who can edit them: they stop seeing 'Cassette' on them.\" People who can only view never see custom fields. People who can edit your folder or list fill in values, but only you can rename, change, add, remove or delete fields and options."
  },
  {
   "id": "share/ways-to-share",
@@ -1823,7 +1823,7 @@
   "anchor": "copy-one-into-your-collection",
   "keywords": "",
   "keys": "",
-  "text": "On a computer, choose Copy to my collection… at the top of a shared folder or list. Choose where the copy goes, check its name, and choose Copy. The copy is yours: what's inside now, with no link to the original. Albums you already have join its lists instead of being copied twice. If the copy would go over a limit, nothing is copied, and Tonaris says which limit."
+  "text": "On a computer, choose Copy to my collection… at the top of a shared folder or list. Choose where the copy goes, check its name, and choose Copy. The copy is yours: what's inside now, with no link to the original. Albums you already have join its lists instead of being copied twice. If you can edit the share, the owner's custom fields come along, joining yours of the same name. A copy of a share you can only view has no custom fields. If the copy would go over a limit, nothing is copied, and Tonaris says which limit."
  },
  {
   "id": "share/shared-with-you#open-a-shared-link",

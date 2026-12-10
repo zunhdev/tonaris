@@ -18,7 +18,7 @@ import {
   type TrashUnit,
 } from "@tonaris/domain";
 
-import { canReadContainer, readableContainers } from "./access";
+import { canEditAlbum, canReadContainer, readableContainers } from "./access";
 import { readSnapshot, type Database, type Executor, type Transaction } from "./client";
 import { albumColumns, inActiveList, serviceLinkColumns, unitsOfAccount } from "./columns";
 import { readFieldUsage } from "./field-options";
@@ -416,7 +416,8 @@ function locationOf(
 
 /**
  * The album `albumId` in full (TS-63 `get_album`): the reader's own, in Trash or not, or an active one in a list
- * shared with them (FR-07). Undefined otherwise.
+ * shared with them (FR-07). Undefined otherwise. Someone else's album has its custom field values only for a reader
+ * who can edit it, as in the app (FR-07.12, FR-07.20, TON-317).
  */
 export function albumDetail(
   db: Database,
@@ -467,14 +468,15 @@ export function albumDetail(
       }))
       .toSorted((a, b) => a.location.join("\u0000").localeCompare(b.location.join("\u0000")));
 
+    const withFields = own || (await canEditAlbum(tx, readerId, albumId));
     const [links, values, definitions, sources] = await Promise.all([
       tx
         .select(serviceLinkColumns)
         .from(albumServiceLinks)
         .where(eq(albumServiceLinks.albumId, albumId))
         .orderBy(asc(albumServiceLinks.service)),
-      valuesOfAlbums(tx, [albumId]),
-      fieldsOfAccount(tx, ownerId),
+      withFields ? valuesOfAlbums(tx, [albumId]) : [],
+      withFields ? fieldsOfAccount(tx, ownerId) : [],
       albumSources(tx, [albumId]),
     ]);
     const fields = values.flatMap(({ fieldId, value }): AlbumFieldValue[] => {

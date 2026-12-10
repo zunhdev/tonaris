@@ -1238,6 +1238,7 @@ Folder units expand to show their contents read-only. Contents are labelled "Par
   - Removing a **used** option opens the standard confirmation dialog with the field, the option, affected album counts (active and Trash), and "Changes are visible in {n} shared lists" when relevant. *(FR-03.17)*
 - **Delete field** always opens the standard confirmation dialog, even when unused. It lists the definition, options, and values across active and Trash albums, shared-view effects, and "This can't be undone — Trash and album restore won't bring it back". *(FR-03.18)*
   - *As built in TON-226:* **the shared-view effect,** for both removing a used option and deleting a field, when some of the albums outside Trash are in what the owner shares: "{n} of these albums are in what you share: the people you share them with stop seeing {'Calm' / this field} on them." (one: "1 of these albums is in what you share: the people you share it with stop seeing … on it."). AI clients' approvals say "Some of these albums are in what you share: the people you share them with stop seeing it."
+    - *As built in TON-317:* only folders and lists shared by an open invitation to edit count, as viewers and links never see custom fields: "{n} of these albums are shared with people who can edit them: they stop seeing … on them." (one: "1 of these albums is shared with people who can edit it: they stop seeing … on it."). AI clients' approvals say "Some of these albums are shared with people who can edit them: they stop seeing it."
 - **Applying fields to albums** happens in the inspector (DS-46). The "+ Add field" menu also has "Create field…", which opens the create dialog and then applies the new field.
 
 *As built in TON-53:*
@@ -1268,9 +1269,9 @@ Folder units expand to show their contents read-only. Contents are labelled "Par
 
 ```
 ┌ Share "Death Metal" · folder ───────────────────────────────┐
-│ Viewers see every custom field these albums use (including  │
-│ ones you add later). Sharing a folder includes everything   │
-│ inside it, now and in the future.                           │
+│ Viewers don't see your custom fields; people who can edit   │
+│ see them all, to fill them in. Sharing a folder includes    │
+│ everything inside it, now and in the future.                │
 │                                                             │
 │ [ Invite by email…                    ] [Invite]            │
 │  Anna K.       anna@…      Accepted                   ⋯     │
@@ -1294,6 +1295,7 @@ Folder units expand to show their contents read-only. Contents are labelled "Par
 - **Opening it:** a **Share** button in a folder's or list's header (hidden below 768px, disabled offline), **⇧S** for the focused or viewed folder or list, and the palette's "Share…".
 - **Title:** "Share "{name}" · folder" or "· list".
 - **Disclosures:** the description reads "Viewers see every custom field these albums use, including ones you add later.", plus, for a folder, "Sharing a folder includes everything inside it, now and in the future."
+  - *As built in TON-317 (10 December 2026):* the first sentence reads "Viewers don't see your custom fields; people who can edit see them all, to fill them in." Viewers, guests and their AI clients get no custom fields or values (FR-07.12); no page had shown them.
 - **Without a display name:** a field labelled "Add a display name to share", with "Viewers see this name instead of your email." and **Save**, takes the place of Invite and the link section.
 - **Inviting:**
   - The field reads "Invite by email…", with **Invite**.
@@ -1440,7 +1442,7 @@ The block never says "private" while another access path remains.
 *As built in TON-133 (decided by the creator, 14 November 2026; FR-07.22):* **"Copy to my collection…"** sits in the header of a share the person views or edits, on a computer (with a copy glyph; disabled offline). Its dialog, "Copy '{name}' to your collection", says "The copy is yours: it has everything inside, now, and no link to the original. Albums you have already join its lists instead of being copied twice." Then:
 - **"Find a folder"** picks Collection or one of their folders, as Move to… does (TON-183), with the choice checked.
 - **Name**, prefilled with the original's; one taken there is said under it, "'{name}' already exists {at the top level / in {folder}}. Choose another name.", and Copy waits.
-- **What it adds** (a status): "It adds 1 folder, 3 lists and 120 albums, 40 of them already yours.", "It creates 2 custom fields of yours.", "'{field}' isn't copied: yours is another kind of field.", and, over a limit, the limit and how far over, with "Nothing can be copied." in `status.danger`, Copy off.
+- **What it adds** (a status): "It adds 1 folder, 3 lists and 120 albums, 40 of them already yours.", "It creates 2 custom fields of yours." and "'{field}' isn't copied: yours is another kind of field." (only for someone who can edit the share: a viewer's copy has no custom fields, TON-317), and, over a limit, the limit and how far over, with "Nothing can be copied." in `status.danger`, Copy off.
 - **Copy** sends it; the toast "Copied '{name}' to your collection" has Open, which opens the copy. The share stays in Shared with me.
 
 **DS-70 for editors** *(planned in P-TON-47, decided with the creator 10 November 2026; FR-07.18–FR-07.21; built in TON-191 and TON-195).* A share the person can edit opens in the same place, with the owner's editing tools on the desktop:

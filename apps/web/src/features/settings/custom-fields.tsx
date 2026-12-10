@@ -50,15 +50,16 @@ type Usage = { albums: number; inTrash: number };
 const albums = (n: number) => count(n, "album", "albums");
 
 /**
- * What a removal does to what the person shares (FR-03.17, FR-03.18, FR-07.14; TON-226): the people they share
- * albums with stop seeing `what` on them. Nothing when none of the albums is shared.
+ * What a removal does to what the person shares (FR-03.17, FR-03.18, FR-07.14; TON-226): the people who can edit the
+ * albums stop seeing `what` on them. Viewers never see custom fields (FR-07.12, TON-317). Nothing when none of the
+ * albums is shared with someone who can edit it.
  */
 function sharedEffect(shared: number, what: string): string[] {
   if (shared === 0) return [];
   return [
     shared === 1
-      ? `1 of these albums is in what you share: the people you share it with stop seeing ${what} on it.`
-      : `${shared} of these albums are in what you share: the people you share them with stop seeing ${what} on them.`,
+      ? `1 of these albums is shared with people who can edit it: they stop seeing ${what} on it.`
+      : `${shared} of these albums are shared with people who can edit them: they stop seeing ${what} on them.`,
   ];
 }
 
