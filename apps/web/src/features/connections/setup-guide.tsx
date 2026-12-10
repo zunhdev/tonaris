@@ -156,8 +156,8 @@ export function SetupGuide({ serverUrl }: { serverUrl: string }) {
           ))}
         </dl>
         <p className="text-small text-fg-secondary">
-          When a client asks to delete something, it gives you a link to approve it here. Requests
-          waiting for you show above, and under Approvals in the sidebar.
+          When a client asks for something that needs your approval, it gives you a link to approve
+          it here. Requests waiting for you show above, and under Approvals in the sidebar.
         </p>
       </div>
     </section>

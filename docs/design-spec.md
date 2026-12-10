@@ -1800,7 +1800,7 @@ The tech spec defines the timing that separates *reconnecting* from *offline*.
 - **Signed in as:** shows the account's email.
 - **Mode choice:** radio cards, with **Read-only** preselected.
   - **Read-only:** "Read and search your collection and Trash. Can't change anything."
-  - **Manage collection:** "Add, edit, move and organize. Deleting, removing used options and deleting fields always need your approval in Tonaris. Sharing, account settings, export and permanently deleting Trash stay in the app."
+  - **Manage collection:** "Add, edit, move and organize. These always need your approval in Tonaris: deleting, removing used options, deleting fields, adding an album when a link could be more than one, and copying a folder or list shared with you. Sharing, account settings, export and permanently deleting Trash stay in the app."
 - **Buttons:** Connect / Cancel.
 
 **DS-86 Settings → Connections.**
@@ -1817,7 +1817,7 @@ The tech spec defines the timing that separates *reconnecting* from *offline*.
       - **Claude:** any plan, one custom connector on Free, and a Team or Enterprise owner adds it first. Customize › Connectors › + Add › Add custom connector; the name and URL, Continue twice, Sign in now, Add; sign in and choose the mode; turn it on in a chat under + › Connectors.
       - **ChatGPT:** a paid plan such as Plus, with a workspace admin possibly needing to allow it. chatgpt.com/plugins › + Add › Add custom MCP server; the name, Server URL and OAuth, accept the warning, Create as a plugin; install it, sign in and choose; `@` Tonaris in a chat. *TON-85:* the last step adds Refresh on the plugin's page after reconnecting in another mode, since ChatGPT keeps the tool list it fetched first.
       - **Codex:** the ChatGPT desktop app or the CLI, signed in with ChatGPT. Settings › MCP servers › Add server; Streamable HTTP, the URL, save, Restart; Authenticate, sign in and choose; or `codex mcp add tonaris --url …` and `codex mcp login tonaris`.
-    - **What a client may do:** DS-85's two mode descriptions, then "When a client asks to delete something, it gives you a link to approve it here. Requests waiting for you show above, and under Approvals in the sidebar."
+    - **What a client may do:** DS-85's two mode descriptions, then "When a client asks for something that needs your approval, it gives you a link to approve it here. Requests waiting for you show above, and under Approvals in the sidebar."
     - The consent page and this guide share the mode text (`features/connections/modes.ts`).
 
 *(FR-10.1, FR-10.3)*
