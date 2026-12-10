@@ -283,7 +283,7 @@
   "anchor": "paste-straight-into-a-list",
   "keywords": "",
   "keys": "cmd command ctrl control V",
-  "text": "Open a list and press ⌘ V. Each pasted line that is a link becomes an album in that list. Tonaris switches to Editing for you. This works while no text field is selected and no album is open. With an album open, the paste adds the link to that album instead. Paste anywhere else, such as in a folder, and the albums go to Unsorted, where albums in no list wait. A message offers Add to list…."
+  "text": "Open a list and press ⌘ V. Each pasted line that is a link becomes an album in that list. Tonaris switches to Editing for you. This works while no text field is selected and no album is open. With an album open, the paste adds the link to that album instead. Paste anywhere else, such as in a folder, and the albums go to Unsorted, where albums in no list wait. A message offers Add to list…. While you're offline, a paste adds nothing and says \"You're offline\". Paste again once you're back."
  },
  {
   "id": "add-albums/paste-links#while-tonaris-works",

@@ -4,7 +4,7 @@
 // kept, prefilled or after a failure; a failure kept across a reload; the decision card; a batch's panel and report;
 // already in the list; a kept link replaced from the inspector; with an album open in the inspector, a paste going to
 // its links instead (TON-160); a very long list name staying inside the dialogs (TON-180); and the List field finding
-// lists by typing (TON-181). Each test signs in with its own account.
+// lists by typing (TON-181); and a paste while offline saying so (TON-318). Each test signs in with its own account.
 
 import { maxNameLength, type Container } from "@tonaris/domain";
 
@@ -433,6 +433,32 @@ test("a kept link is reported, and replaced from the inspector", async ({ page }
     links.bleachOtherSpotify,
   );
   await expect(notice).toHaveCount(0);
+});
+
+test("a link pasted while offline adds nothing, and says why (TON-318)", async ({
+  page,
+  context,
+}) => {
+  await signIn(page, accounts.captureOffline);
+  await live(page);
+  await inList(page, "Grunge");
+  await context.setOffline(true);
+  await expect(page.getByText("Offline — showing what was last loaded")).toBeVisible();
+
+  await paste(page, links.bleachSpotify);
+  await expect(
+    toasts(page).filter({
+      hasText: "You're offline. Changes can wait until the connection is back.",
+    }),
+  ).toBeVisible();
+  await expect(capturing(page)).toHaveCount(0);
+
+  // Nothing was kept to send once back.
+  await context.setOffline(false);
+  await live(page);
+  await saved(page);
+  await expect(capturing(page)).toHaveCount(0);
+  await expect(grid(page, "Grunge")).toHaveCount(0);
 });
 
 test("a link pasted into a field is typed, not captured", async ({ page }) => {
