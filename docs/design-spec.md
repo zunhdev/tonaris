@@ -982,6 +982,7 @@ There's no description excerpt or Created column on cards; Rows keeps them.
 *As built in TON-45:*
 - **Pasting:** ⌘V on desktop captures every pasted line that looks like a link: an `http(s)` URL, a `spotify:` URI, or a service's host without the scheme. Other lines are dropped, and a paste with none does nothing.
   - It acts unless a text field has focus or a dialog, popover or menu is open (DS-78), and waits while offline.
+    - *As built in TON-318:* offline, a paste captures nothing and says "You're offline. Changes can wait until the connection is back.", as a paste onto an open album does. Before, it vanished without a word.
   - It switches to Editing first (DS-45).
   - At most 200 links at once: "Add up to 200 links at once."
 - **The capture dialog,** "Add albums", opens from `C` and every "Add album": the sidebar's, the empty list's and the one below a list's rows.

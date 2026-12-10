@@ -89,7 +89,12 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
   const capture = useCallback(
     (links: readonly string[], into: string | null) => {
       // Phones view only (X-04).
-      if (!client || offline || narrow || links.length === 0) return false;
+      if (!client || narrow || links.length === 0) return false;
+      // An edit waits while offline (DS-81). A paste says so rather than vanish (TON-318).
+      if (offline) {
+        notify?.info("You're offline. Changes can wait until the connection is back.");
+        return false;
+      }
       // In a share, they go in one of its lists, never the person's own Unsorted (TON-191).
       if (inShare && into === null) {
         notify?.info("Choose a list in this share.");
