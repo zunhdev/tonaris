@@ -301,7 +301,7 @@ export function registerWriteTools(
     "set_icon",
     {
       title: "Give a folder or list an icon",
-      description: `Sets a folder's or list's icon, shown in place of its folder or list glyph, or clears it with null. The icons are ${containerIcons.join(", ")}: each names what is drawn, not a genre, such as guitar for rock or saxophone for jazz. Unlike a color, an icon shows on that folder or list only. Pass base, the icon you read, to be told if it changed since.`,
+      description: `Sets a folder's or list's icon, shown in place of its folder or list glyph, or clears it with null. Each icon names what it draws, not a genre: skull suits death metal, saxophone jazz, mirror-ball disco, cowboy-boot country. Vary them among folders side by side, so each is easy to spot. Unlike a color, an icon shows on that folder or list only. Pass base, the icon you read, to be told if it changed since.`,
       inputSchema: containerChange.extend({
         icon: z.enum(containerIcons).nullable(),
         base: z.object({ icon: z.enum(containerIcons).nullable() }).optional(),

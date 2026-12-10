@@ -4,7 +4,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { runCommand, type CommandResult } from "./commands";
-import type { ContainerIconName, StoredContainer } from "./containers";
+import { containerIcons, type ContainerIconName, type StoredContainer } from "./containers";
 import { uuidv7 } from "./ids";
 import type { Principal } from "./principals";
 import { mutationSchema, type Mutation } from "./sync";
@@ -102,5 +102,13 @@ describe("folder and list icons (TON-306)", () => {
       args: { id, kind: "folder", parentId: null, name: "Jazz" },
     });
     expect(containers.get(id)?.icon).toBeNull();
+  });
+
+  test("the first set's names stay, so no folder loses its icon (TON-332)", () => {
+    const first =
+      "horns skull guitar drum microphone boombox waveform saxophone cocktail piano violin masks campfire pine wheat moon sparkles star heart clapperboard gamepad record headphones";
+    const names: readonly string[] = containerIcons;
+    expect(first.split(" ").filter((name) => !names.includes(name))).toEqual([]);
+    expect(new Set(names).size).toBe(120);
   });
 });

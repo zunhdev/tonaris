@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b2a36555-f6b5-4bbf-8ed6-8f67aef7a22a",
+  "prevIds": [
+    "6ac00c74-8fbb-4abc-8fb9-146424f67a14"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "containers"
+      ],
+      "writes": [
+        "s|ck|public.containers.containers_icon_check"
+      ],
+      "reads": [
+        "n|tbl|public.containers",
+        "n|sch|public",
+        "n|col|public.containers.icon",
+        "e|col|public.containers.icon"
+      ],
+      "sqlHash": "1eba3dfebf3388c3"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"containers\",\"containers_icon_check\"]",
+      "set": {
+        "value": "\"icon\" in ('lyre', 'violin', 'piano', 'acoustic-guitar', 'guitar', 'flying-v', 'banjo', 'harp', 'saxophone', 'trumpet', 'accordion', 'harmonica', 'djembe', 'drum', 'maracas', 'synth', 'microphone', 'tuning-fork', 'metronome', 'turntable', 'record', 'cassette', 'tape-reel', 'boombox', 'jukebox', 'gramophone', 'radio', 'headphones', 'speaker', 'amp', 'pedal', 'knob', 'drum-pads', 'waveform', 'pick', 'pulsar', 'megaphone', 'clapperboard', 'film', 'film-camera', 'gamepad', 'horns', 'skull', 'ghost', 'alien', 'robot', 'astronaut', 'smiley', 'eye', 'lips', 'masks', 'cat', 'bat', 'snake', 'moth', 'whale', 'jellyfish', 'snail', 'pine', 'mountain', 'wave', 'campfire', 'palm', 'cactus', 'leaf', 'wheat', 'rose', 'mushroom', 'cloud', 'sun', 'moon', 'sunset', 'planet', 'ufo', 'road', 'city', 'house', 'castle', 'gothic-window', 'yacht', 'cowboy-hat', 'cowboy-boot', 'sneaker', 'roller-skate', 'skateboard', 'scooter', 'tie', 'shades', 'chain', 'crown', 'mirror-ball', 'lava-lamp', 'dice', 'cocktail', 'coffee', 'cherries', 'popsicle', 'star', 'heart', 'broken-heart', 'sparkles', 'spiral', 'lightning', 'peace', 'safety-pin', 'quill', 'bell', 'candles', 'coffin', 'sword', 'axe', 'drinking-horn', 'hourglass', 'horseshoe', 'crystal-ball', 'prism', 'umbrella', 'bomb', 'cog', 'rocket')"
+      }
+    }
+  ]
+}

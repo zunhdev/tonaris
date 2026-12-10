@@ -276,25 +276,14 @@ test("a folder's icon from the ⋯ menu replaces its glyph, not its list's; ⌘K
   await live(page);
   const icon = (name: string) => item(page, name).locator("svg[data-color]");
 
-  // The ⋯ menu's Icon… opens the picker: None first and marked, then the icons, in Metal's color.
+  // The ⋯ menu's Icon… opens the picker, in Metal's color, with what suits metal first.
   await openMenu(page, "Metal");
   await menu(page, "Metal").getByRole("menuitem", { name: "Icon…" }).click();
   const picker = page.getByRole("dialog", { name: "Icon for Metal" });
-  const icons = picker.getByRole("group", { name: "Icons" }).getByRole("button");
-  await expect(icons).toHaveCount(24);
-  await expect(icons.first()).toHaveAccessibleName("None");
-  await expect(icons.first()).toHaveAttribute("aria-pressed", "true");
-  await expect(icons.first()).toBeFocused();
-  await expect(picker.locator('svg[data-color="orange"]')).toHaveCount(24);
-  expect(await violations(page, '[role="dialog"]')).toEqual([]);
-  // The arrow keys move through the grid; the name under it follows.
-  await page.keyboard.press("ArrowRight");
-  await expect(picker.getByRole("button", { name: "Horns" })).toBeFocused();
-  await page.keyboard.press("ArrowDown");
-  await expect(picker.getByRole("button", { name: "Waveform" })).toBeFocused();
-  await expect(picker.locator('[data-slot="icon-name"]')).toHaveText("Waveform");
-  await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("Enter");
+  await picker
+    .getByRole("group", { name: "Suggested for Metal" })
+    .getByRole("button", { name: "Horns" })
+    .click();
   await expect(picker).toHaveCount(0);
   // Horns replace Metal's folder glyph, in its color; Doom keeps the list glyph, in Metal's color.
   await expect(icon("Metal")).toHaveAttribute("data-icon", "horns");
@@ -310,26 +299,128 @@ test("a folder's icon from the ⋯ menu replaces its glyph, not its list's; ⌘K
   await page.getByRole("combobox", { name: "Search" }).fill(">icon");
   await page.getByRole("option", { name: /^Icon…/ }).click();
   const forDoom = page.getByRole("dialog", { name: "Icon for Doom" });
-  await expect(forDoom.getByRole("button", { name: "Horns" })).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
-  await forDoom.getByRole("button", { name: "Skull" }).click();
+  // It has no icon yet, so there is none to take away.
+  await expect(forDoom.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await expect(forDoom.getByRole("button", { name: "No icon" })).toHaveCount(0);
+  await forDoom.getByRole("button", { name: "Tolling bell" }).click();
   await expect(forDoom).toHaveCount(0);
-  await expect(icon("Doom")).toHaveAttribute("data-icon", "skull");
+  await expect(icon("Doom")).toHaveAttribute("data-icon", "bell");
   await saved(page);
 
-  // Kept on reload; None brings Metal's folder glyph back.
+  // Kept on reload; No icon brings Metal's folder glyph back.
   await page.reload();
   await live(page);
   await expect(icon("Metal")).toHaveAttribute("data-icon", "horns");
-  await expect(icon("Doom")).toHaveAttribute("data-icon", "skull");
+  await expect(icon("Doom")).toHaveAttribute("data-icon", "bell");
   await openMenu(page, "Metal");
   await menu(page, "Metal").getByRole("menuitem", { name: "Icon…" }).click();
-  await page
-    .getByRole("dialog", { name: "Icon for Metal" })
-    .getByRole("button", { name: "None" })
-    .click();
+  await expect(picker.getByRole("button", { name: "Horns" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await picker.getByRole("button", { name: "No icon" }).click();
   await expect(icon("Metal")).not.toHaveAttribute("data-icon");
+  await saved(page);
+});
+
+test("the icon picker suggests from a folder's name and place, finds icons by genre, and is browsed by genre (TON-333)", async ({
+  page,
+}) => {
+  await signIn(page, accounts.iconPicker);
+  await live(page);
+  const metal = {
+    ...list("Metal"),
+    kind: "folder" as const,
+    color: "red" as const,
+    icon: "horns" as const,
+  };
+  const black = { ...list("Black"), parentId: metal.id, icon: "pine" as const };
+  const death = { ...list("Death"), parentId: metal.id };
+  const later = list("To listen");
+  await page.evaluate(
+    async (containers) => {
+      await window.tonarisSync?.containers.insert(containers).when("settled");
+    },
+    [metal, black, death, later],
+  );
+  await page.goto(`/l/${death.id}`);
+  await live(page);
+  const icon = (name: string) => item(page, name).locator("svg[data-icon]");
+  const open = async (name: string) => {
+    await openMenu(page, name);
+    await menu(page, name).getByRole("menuitem", { name: "Icon…" }).click();
+    return page.getByRole("dialog", { name: `Icon for ${name}` });
+  };
+
+  // "Death" inside Metal is death metal. Horns, which Metal has, come last and say so.
+  const picker = await open("Death");
+  const field = picker.getByRole("textbox", { name: "Search icons" });
+  await expect(field).toBeFocused();
+  const suggested = picker.getByRole("group", { name: "Suggested for Death metal" });
+  await expect(suggested.getByRole("button")).toHaveText([
+    "Skull",
+    "Coffin",
+    "Battle axe",
+    "Snake",
+    "Bat",
+    "HornsUsed by Metal",
+  ]);
+  await expect(picker.locator('svg[data-color="red"]')).toHaveCount(6 + 33);
+  expect(await violations(page, '[role="dialog"]')).toEqual([]);
+
+  // ↓ leaves the search field for the icons, the arrow keys follow what is on screen, and ↑ goes back to it.
+  // The foot names the focused icon and what it suits.
+  await page.keyboard.press("ArrowDown");
+  await expect(suggested.getByRole("button", { name: "Skull" })).toBeFocused();
+  await expect(picker.locator('[data-slot="icon-name"]')).toHaveText("Skull");
+  await expect(suggested.getByRole("button", { name: "Skull" })).toHaveAccessibleDescription(
+    /^Death metal, Metal/,
+  );
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  await expect(suggested.getByRole("button", { name: "Bat", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  const shelf = picker.getByRole("group", { name: "Metal", exact: true });
+  await expect(shelf.getByRole("button").and(page.locator(":focus"))).toHaveCount(1);
+  await page.keyboard.press("Home");
+  await expect(suggested.getByRole("button", { name: "Skull" })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(field).toBeFocused();
+
+  // Enter takes nothing while nothing is typed. A genre finds its icons, and a miss keeps the folder's own.
+  await page.keyboard.press("Enter");
+  await expect(picker).toBeVisible();
+  await field.fill("radiohead");
+  await expect(picker.getByText("Nothing for “radiohead”.")).toBeVisible();
+  await expect(suggested).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(picker).toBeVisible();
+  await field.fill("dub techno");
+  await expect(picker.getByRole("group", { name: "Suggested for Techno" })).toBeVisible();
+  await expect(picker.getByRole("group", { name: "Related" })).toBeVisible();
+  // So does what an icon draws.
+  await field.fill("skull");
+  await expect(
+    picker.getByRole("group", { name: "Matches for “skull”" }).getByRole("button"),
+  ).toHaveText(["Skull"]);
+  expect(await violations(page, '[role="dialog"]')).toEqual([]);
+  // Enter takes the first.
+  await page.keyboard.press("Enter");
+  await expect(picker).toHaveCount(0);
+  await expect(icon("Death")).toHaveAttribute("data-icon", "skull");
+
+  // A name that says nothing about music has no suggestions, and all 120 icons to browse, by kind.
+  const plain = await open("To listen");
+  await expect(plain.getByRole("combobox", { name: "Browse icons" })).toHaveValue("all");
+  await expect(plain.getByRole("group", { name: /^Suggested/ })).toHaveCount(0);
+  await expect(plain.locator("[data-choice]")).toHaveCount(120);
+  await expect(plain.getByRole("group", { name: "Instruments" })).toBeVisible();
+  // Or by genre.
+  await plain.getByRole("combobox", { name: "Browse icons" }).selectOption("Jazz and blues");
+  await plain
+    .getByRole("group", { name: "Jazz and blues" })
+    .getByRole("button", { name: "Saxophone" })
+    .click();
+  await expect(icon("To listen")).toHaveAttribute("data-icon", "saxophone");
   await saved(page);
 });

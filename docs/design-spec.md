@@ -185,6 +185,12 @@ Components consume semantic tokens only, never primitives. *(Q-10)*
 - **Lucide** at 16px with a 1.5 stroke; 14px inside dense rows and chips. It is consistent, tree-shakable, and matches the shadcn defaults.
 - **Services are named in plain text**: "Spotify", "Apple Music", "Qobuz", "Tidal", "YouTube Music". No logos, badges or brand colors (decided 19 October 2026, [G1 terms review](spikes/2026-10-19-g1-terms-review.md); Tidal added 20 October 2026, [Tidal spike](spikes/2026-10-20-g1-tidal.md); YouTube Music 31 October 2026, TON-131): Spotify forbids pairing its brand with others', Apple allows only its own badge artwork, Qobuz's logo needs its consent, and Tidal's marks belong to its developer program, which Tonaris doesn't use. No provider-sourced content needs attribution (G1).
 - Release types are written as text, not icons.
+- **Folder and list icons are our own drawings** (DS-27, TON-332), in `container-drawings.ts`; everything else stays Lucide. To draw another:
+  - Use Lucide's 24 grid, its 1.5 stroke and its round caps and joins, with a little room at the edges.
+  - The body is outlined and filled with the folder's color at 25%. Lines inside it say what it is, and small details, such as eyes, are solid.
+  - Draw a creature, a place or a thing as well as an instrument. Name what is drawn, not a genre.
+  - Check it at 14 and 16 px beside the others. Round parts on a box read as a face or an appliance, and boxes (decks, radios, amps) blur together.
+  - Add its name to `containerIcons` with a migration, its words to `container-glyphs.tsx`, and the genres it suits to `icon-guide.ts`. A name is never renamed or removed, only redrawn, as folders keep it.
 - **Branding:** a text wordmark, "Tonaris" in Inter semibold. The favicon and app icon are a "T" mark on the accent color.
   - *As built in TON-114* (temporary): a record sliding out of its sleeve. TON-154 replaced it.
   - *As built in TON-154* (the creator chose it from three rounds of variants, 1 November 2026): **the mark is a disc on a compact CD player,** flat and in one color, in `packages/ui`'s `Logo`.
@@ -473,10 +479,25 @@ A reissue's release date never appears in the year column. Tonaris saves albums,
 - **Where it's set:** the ⋯ menu's **Color** submenu, between Share… and Delete…, with None first and a swatch for each, the folder's or list's own checked; and ⌘K's **Color…** (DS-75), a dialog listing the same, which closes on a choice. Either switches to Editing first (DS-45); the menu's waits offline like its other items (DS-81). Agents set it with MCP's `set_color`.
 
 *As built in TON-306* (the creator's idea, approved from a to-scale mock of their genre folders, 19 November 2026): **folder and list icons** (FR-01.20).
-- **The set:** 23 icons in the picker's order: horns, skull, guitar, drum, microphone, boombox, waveform, saxophone, cocktail, piano, violin, masks, campfire, pine, wheat, moon, sparkles, star, heart, clapperboard, gamepad, record, headphones; or none. Each names what is drawn, not a genre, so one serves several. Each stays distinct from the rest at 14 px: the mock showed box shapes (turntable, cassette, radio), two guitars, and piano with keyboard blurring together, so the set keeps one of each. Lucide has no saxophone or violin, so those two are drawn on its 24 grid with its round caps and joins.
+- **The set** (TON-332 redrew and widened it, below): 23 icons in the picker's order: horns, skull, guitar, drum, microphone, boombox, waveform, saxophone, cocktail, piano, violin, masks, campfire, pine, wheat, moon, sparkles, star, heart, clapperboard, gamepad, record, headphones; or none. Each names what is drawn, not a genre, so one serves several. Each stays distinct from the rest at 14 px: the mock showed box shapes (turntable, cassette, radio), two guitars, and piano with keyboard blurring together, so the set keeps one of each. Lucide has no saxophone or violin, so those two are drawn on its 24 grid with its round caps and joins.
 - **Not inherited:** the icon replaces the glyph of its own folder or list only. An inherited one would draw every list under Metal as horns, so folders and lists would no longer differ; the chevron and the count still tell them apart where an icon shows.
 - **Where it shows:** in place of the folder or list glyph, in its color and with the same 25% fill, in the tree, folder rows and cards (DS-41), search (DS-75), and shared and guest folders.
-- **Where it's set:** the ⋯ menu's **Icon…**, after Color, and ⌘K's **Icon…** (DS-75) open one picker: a dialog titled "Icon for {name}" with None and the icons in a grid of six, each at 20 px in the folder's or list's color, the own one on `bg.selected`. The arrow keys, Home and End move through the grid, the name of the icon under the pointer or focus shows under it, and a choice closes the dialog. Either switches to Editing first (DS-45). Agents set it with MCP's `set_icon`.
+- **Where it's set:** the ⋯ menu's **Icon…**, after Color, and ⌘K's **Icon…** (DS-75) open one picker, which TON-333 rebuilt (below). Either switches to Editing first (DS-45). Agents set it with MCP's `set_icon`.
+
+*As built in TON-332* (the creator chose this line style from three, 10 December 2026): **120 icons drawn for Tonaris.**
+- **The set:** six kinds: instruments, on stage and on the dance floor, sound and gear, characters and creatures, places and nature, and things and symbols. It is wide on purpose: the creator prefers many creative icons to one exact icon per genre. DS-19 says how to draw another.
+- **Earlier icons:** the 23 of TON-306 keep their names and are redrawn, so no folder loses its icon.
+
+*As built in TON-333* (the creator chose it from three working mocks, 10 December 2026): **the picker suggests an icon from the folder's own name.**
+- **Why:** a wide set under general headings says nothing about genres, and scanning it for every folder is slow.
+- **The guide** (`icon-guide.ts`) is about 150 genres, moods and decades, each with other words for it, in Russian too, and the icons that suit it, the best first.
+- **The dialog,** 480 px wide and as high for any search:
+  - **A search field,** focused: "Try a genre, a mood or a thing".
+  - **"Suggested for {genre}",** from the name and the folders above it, so "Death" inside "Metal" is death metal. Up to six tiles, three to a row, each an icon at 24 px with its name. Icons a neighbor or its own folder has come last, with "Used by {name}". A name that says nothing about music has no suggestions.
+  - **A menu to browse by genre,** starting at the folder's own: 13 shelves of up to three rows of 11 icons, or All icons by kind, where it starts without suggestions.
+  - **The foot** names the icon under the pointer or focus, else the one it has, and up to four genres it suits. **No icon** takes the icon away, and shows only when there is one.
+- **Searching** shows what suits the genre typed, then Related: the icons of its close relatives. A thing, such as "skull", finds its drawings, under "Matches for “skull”". Misspellings count. A miss says so in one line and keeps the folder's own suggestions.
+- **Keys:** ↓ goes from the field to the icons, where the arrow keys, Home and End follow what is on screen; ↑ from the first row goes back. Enter in the field takes the first icon found. A choice closes the dialog.
 
 **DS-28 Standard confirmation dialog.** Built on AlertDialog. It is used for every *confirmed* operation (X-07). *(X-07, FR-07.14)*
 
