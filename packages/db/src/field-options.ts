@@ -23,7 +23,6 @@ import {
   fieldDefinitions,
   memberships,
   shareGrants,
-  shareLinks,
 } from "./schema";
 
 /** The removal of the option, if it is an option of `accountId`'s field; undefined otherwise. */
@@ -81,8 +80,9 @@ export async function fieldDeletionIn(
 }
 
 /**
- * How many of the active `users` are in what `ownerId` shares (FR-03.17, FR-03.18; TON-226): in a list outside Trash
- * that has, or is under a folder that has, an open invitation or a live link.
+ * How many of the active `users` are in what `ownerId` shares with people who can edit it (FR-03.17, FR-03.18;
+ * TON-226): in a list outside Trash that has, or is under a folder that has, an open invitation to edit. Viewers and
+ * links never see custom fields (FR-07.12, TON-317), so their shares don't count.
  */
 async function sharedAmong(
   tx: Executor,
@@ -96,11 +96,10 @@ async function sharedAmong(
       select c.id from ${containers} c
       where c.owner_id = ${ownerId} and c.trashed_at is null and (
         exists (select 1 from ${shareGrants} g
-          where g.container_id = c.id and g.status in (${sql.join(
+          where g.container_id = c.id and g.role = 'edit' and g.status in (${sql.join(
             openGrantStatuses.map((status) => sql`${status}`),
             sql`, `,
-          )}))
-        or exists (select 1 from ${shareLinks} l where l.container_id = c.id and l.revoked_at is null))
+          )})))
       union
       select c.id from ${containers} c join reach r on c.parent_id = r.id where c.trashed_at is null
     )

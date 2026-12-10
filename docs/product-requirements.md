@@ -383,7 +383,7 @@ Field names and option labels cannot be blank. User-configurable rules (ranges, 
 
 **FR-03.18 Deleting a field.** Permanent deletion is always *confirmed* (X-07), even for unused fields. The warning covers the definition, its options, all album usage and values across the account (including in Trash), the effects on shared views, and that neither Trash nor album restoration can recover them. Deletion removes all usage and values from active and trashed albums, and no album data may reference the deleted field.
 
-**FR-03.19 Shared visibility.** Viewers of a shared album see all custom fields it uses, with their values, including fields applied later (FR-07.12). Editors see all the owner's fields and options, used or not, and set values (FR-07.20).
+**FR-03.19 Shared visibility.** Viewers of a shared album don't see custom fields or their values (FR-07.12). Editors see all the owner's fields and options, used or not, and set values (FR-07.20).
 
 **FR-03.20 Listening data.** Automatic listening-history tracking is excluded. Users or Manage collection agents may maintain fields such as "Last listened" or "Listening status" under the ordinary rules. Opening a service link never marks an album as listened or fills fields. Tonaris never imports listening history. Ratings, notes, and status are possible uses, not predefined fields.
 
@@ -504,7 +504,7 @@ Automatic sorts support ascending and descending order. How lists and folders mi
 
 **FR-07.11 Live content.** Viewers always see current saved content within scope, including additions, removals, metadata, descriptions, and display-name changes, without the owner republishing.
 
-**FR-07.12 Shared information.** Viewers see standard album information and every custom field the shared albums use (names and values), including fields applied later. They never see albums outside the scope or unused field definitions. Editors also see the owner's unused fields and options, so they can set them (FR-07.20).
+**FR-07.12 Shared information.** Viewers see standard album information, but no custom fields or their values: not in the app, on a link's page, through the API or through their AI clients. They never see albums outside the scope. Editors see all the owner's fields and options, used or not, so they can set them (FR-07.20). *Changed 10 December 2026 (TON-317): viewers saw the fields the albums use, which no page showed; the creator dropped that rather than add one.*
 
 **FR-07.13 Saved link-shared references.** A signed-in viewer can explicitly add a valid link-shared list or folder to Shared with me, in the app or through a Manage collection agent. Opening a link alone saves nothing.
 
@@ -517,7 +517,7 @@ Automatic sorts support ascending and descending order. How lists and folders mi
 
 **FR-07.14 Informed sharing.**
 
-- **Before sending an invitation or enabling a link,** Tonaris explains that viewers see all fields the shared albums use, including fields added later. For folders, it explains that current and future descendants are included. For links, it explains that anyone with the link can view.
+- **Before sending an invitation or enabling a link,** Tonaris explains that viewers don't see custom fields, and that people who can edit see them all. For folders, it explains that current and future descendants are included. For links, it explains that anyone with the link can view.
 - **Before someone becomes an editor,** Tonaris explains what editors can change, and that what they add or change stays in the owner's collection.
 - **Desktop moves and container or album recovery** show the effective sharing consequences before they apply: newly inherited audiences and preserved direct shares. They never imply content becomes private while another access path remains.
 - **MCP** reports sharing effects and includes them in confirmations that are already required. Ordinary moves and recovery need no extra approval.
@@ -571,7 +571,7 @@ Adding an album the owner already has reuses the owner's record (FR-02.9) withou
 - **Where:** they choose Collection or one of their folders. A name taken there is asked about, never changed on its own (X-06).
 - **What:** names, descriptions and colors; the albums with their details, service links and artwork; the lists' albums; and their own manual order of the share's views, where they have one.
 - **Albums they already have** are never duplicated: an album with the same MusicBrainz release group, else the same service link, joins the copied lists and keeps its own details (TS-44). An album with neither is copied as a new one.
-- **Custom fields** map onto theirs by name and type. A missing one is created, with the options the copied albums use; one of the same name but another type isn't copied, and the copy says so first.
+- **Custom fields** come only in a copy by someone who can edit the share, mapped onto theirs by name and type. A missing one is created, with the options the copied albums use; one of the same name but another type isn't copied, and the copy says so first. A viewer's copy has no custom fields, as a viewer sees none (FR-07.12, TON-317).
 - **All or nothing:** before copying, it says what it adds. If that exceeds a limit (FR-15), it says which and by how much, and copies nothing. It is *confirmed* through MCP (FR-10.6).
 
 **FR-07.23 Your people.** A person's people are everyone they invited to a folder or list, unless that person only ever declined, and everyone who invited them, once they accepted. Leaving a share or revoking one keeps the connection. There are no friend requests, and nobody else can be found (section 2.6).
@@ -1001,7 +1001,7 @@ The first version's results, with the evidence for each check and what waits for
 | AC-17 | Unsorted and root presentation | Unsorted supports list-style sorting and grouping, and the root supports folder-style sorting, both with remembered, synchronized choices. Rearranging never creates memberships, moves containers, or changes access. | FR-05.3–FR-05.4 |
 | AC-18 | Open the selected service | Explicit service choice every time. Each link opens the same release on the chosen service, on its web page or in its app as the person's setting says, and never switches provider. | FR-06.5–FR-06.6 |
 | AC-19 | Same-service link conflicts | At most one link per service. A confident capture with a different link keeps the existing one and offers explicit replacement, and the membership still succeeds. Variants of the same release are not conflicts. | FR-06.2–FR-06.4 |
-| AC-20 | Sharing inheritance | New content is private unless created under a shared ancestor. Folder shares include current and future descendants. Moves update inherited access and keep direct shares. Viewers see live content, descriptions, and used fields only. | FR-07.2, FR-07.8–FR-07.9, FR-07.11–FR-07.12 |
+| AC-20 | Sharing inheritance | New content is private unless created under a shared ancestor. Folder shares include current and future descendants. Moves update inherited access and keep direct shares. Viewers see live content and descriptions, and no custom fields. | FR-07.2, FR-07.8–FR-07.9, FR-07.11–FR-07.12 |
 | AC-21 | Sharing disclosure | Before sharing, viewers' field visibility, folder descendants, and link forwarding are explained. Desktop moves and recovery preview effective sharing. MCP reports sharing effects without extra approval for ordinary operations. | FR-07.14 |
 | AC-22 | Invitations | Unregistered recipients are rejected. Invitations are saved as pending and emailed, survive a failed email, and grant access only after the intended recipient accepts. Declining grants nothing. | FR-07.4–FR-07.6 |
 | AC-23 | Leave and revoke | Recipients leave without affecting other paths. Owners inspect and revoke. Disabling a link invalidates it, and re-enabling creates a new link without reviving old ones or silently upgrading references. | FR-07.7, FR-07.15–FR-07.16 |
@@ -1032,7 +1032,7 @@ The first version's results, with the evidence for each check and what waits for
 | AC-48 | Edit a share | Inside the share, an editor creates, renames, describes, colors, moves, and deletes folders and lists, adds and edits albums, and sets field values, in the app and through a Manage agent. The owner and viewers see it live, limits are the owner's, and conflicting changes are kept for review. | FR-07.19, FR-09, FR-10.4 |
 | AC-49 | What editors can't do | An editor can't share, change fields or options, move or delete the shared folder or list, move content across the share's edge, or open the owner's Trash beyond Undo. Nothing outside the share is readable or changeable, and refusals and previews reveal nothing of it. A lowered role or revoked invitation refuses the next change. | FR-07.18, FR-07.20, X-03 |
 | AC-50 | Editors and albums | An editor's album edit shows in every list. Their confirmed deletion removes it from the share's lists, keeps it in the owner's lists outside, and otherwise moves it to the owner's Trash, with the same outcome shown either way. | FR-07.21 |
-| AC-51 | Copy a share | A viewer or editor copies a shared folder into a folder of theirs: its folders, lists and albums arrive; albums they had join the lists instead of being duplicated; fields map by name and type; over a limit, nothing is copied. The original and Shared with me are unchanged. | FR-07.22 |
+| AC-51 | Copy a share | A viewer or editor copies a shared folder into a folder of theirs: its folders, lists and albums arrive; albums they had join the lists instead of being duplicated; an editor's copy maps fields by name and type, and a viewer's has none; over a limit, nothing is copied. The original and Shared with me are unchanged. | FR-07.22 |
 | AC-52 | Your people | The invite field suggests whom the owner invited and who invited them once accepted, not someone who only declined, a stranger or an account being deleted. Someone who invited the owner shows by name only and is invited by account. A stranger's id is refused as an unregistered address is. | FR-07.23, FR-07.4 |
 | AC-53 | The People page | A row per person says what's shared each way, counted, and a person's page lists both ways by name. Stopping sharing with a person, after confirming, revokes all the owner's invitations to them and none of theirs. Removing someone hides them until a new invitation. | FR-07.24 |
 

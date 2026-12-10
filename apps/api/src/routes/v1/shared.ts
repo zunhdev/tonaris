@@ -71,7 +71,7 @@ export function sharedRoutes(
         detail: {
           summary: "Get a folder or list shared with the person",
           description:
-            "A folder or list the person may read through an accepted invitation or a link they keep (FR-07.11, FR-07.17), as its viewers see it: its active folders and lists, their albums with links, and only the fields those albums use. Anything else, their own content included, is `404`.",
+            "A folder or list the person may read through an accepted invitation or a link they keep (FR-07.11, FR-07.17), as the person sees it: its active folders and lists, and their albums with links. Custom fields and their values only for an editor, who gets all the owner's fields (FR-07.20). Anything else, their own content included, is `404`.",
           tags: ["sharing"],
           operationId: "getShared",
         },
@@ -105,7 +105,7 @@ export function sharedRoutes(
         detail: {
           summary: "Preview copying a shared folder or list",
           description:
-            "What `share.copy` would add to the person's collection (FR-07.22): the folders, lists and albums, how many albums are theirs already, the fields it creates or skips, and each limit it would exceed (all or nothing). Changes nothing. A folder or list they can't open, or their own, is `404`; a destination that can't take it is `422`.",
+            "What `share.copy` would add to the person's collection (FR-07.22): the folders, lists and albums, how many albums are theirs already, the fields it creates or skips (only for an editor, as a viewer's copy has no custom fields), and each limit it would exceed (all or nothing). Changes nothing. A folder or list they can't open, or their own, is `404`; a destination that can't take it is `422`.",
           tags: ["sharing"],
           operationId: "previewShareCopy",
         },

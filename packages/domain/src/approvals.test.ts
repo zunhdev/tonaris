@@ -160,7 +160,7 @@ describe("each gated operation's words (DS-87, FR-10.6)", () => {
     expect(approvalSummary(removal)).toBe('Remove the option "CD" from "Format"');
     expect(approvalConsequences(removal)).toEqual([
       "It is cleared from 1 album.",
-      "Some of these albums are in what you share: the people you share them with stop seeing it.",
+      "Some of these albums are shared with people who can edit them: they stop seeing it.",
       "This can't be undone.",
     ]);
   });

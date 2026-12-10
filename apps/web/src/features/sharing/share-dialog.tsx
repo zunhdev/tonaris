@@ -142,7 +142,7 @@ function ShareBody({ id, name, kind }: { id: string; name: string; kind: "folder
         </DialogTitle>
         {/* Always shown first, before anything is shared, or anyone may edit (FR-07.14). */}
         <DialogDescription>
-          Viewers see every custom field these albums use, including ones you add later.
+          Viewers don't see your custom fields; people who can edit see them all, to fill them in.
           {kind === "folder" &&
             " Sharing a folder includes everything inside it, now and in the future."}{" "}
           People who can edit also add, change, move and delete what's inside, and what they add

@@ -273,7 +273,7 @@ async function container(kind: "folder" | "list", name: string, parentId: string
 }
 
 describe("what a removal does to sharing (FR-03.17, FR-03.18, TON-226)", () => {
-  test("albums in a list shared directly or through a folder above count once; others and Trash don't", async () => {
+  test("albums in a list shared to edit, directly or through a folder above, count once; others and Trash don't", async () => {
     const mood = await defined("single_choice", ["Calm"]);
     const [calm] = mood.options;
     const other = uuidv7();
@@ -292,7 +292,8 @@ describe("what a removal does to sharing (FR-03.17, FR-03.18, TON-226)", () => {
       // oxlint-disable-next-line no-await-in-loop -- one album after another
       await choose(album, mood.id, calm ?? null);
     }
-    // Bleach through Metal's invitation, and Stoner's link too; Nevermind through Stoner's link; In Utero nowhere.
+    // Bleach through Metal's invitation to edit, and Stoner's link too; Nevermind through Stoner's link, which only
+    // views, so it doesn't count (TON-317); In Utero nowhere.
     const add = (listId: string, albumId: string) =>
       t.db.insert(memberships).values({ listId, albumId, ownerId: anna.userId });
     await add(doom, bleach);
@@ -300,13 +301,14 @@ describe("what a removal does to sharing (FR-03.17, FR-03.18, TON-226)", () => {
     await add(stoner, nevermind);
     await add(quiet, inUtero);
     await add(doom, gone);
+    const grantId = uuidv7();
     await t.db.insert(shareGrants).values({
-      id: uuidv7(),
+      id: grantId,
       containerId: metal,
       granteeId: other,
       invitedEmail: "someone@example.com",
       status: "accepted",
-      role: "view",
+      role: "edit",
     });
     await t.db
       .insert(shareLinks)
@@ -316,15 +318,12 @@ describe("what a removal does to sharing (FR-03.17, FR-03.18, TON-226)", () => {
     expect(await readOptionRemoval(t.db, anna.userId, mood.id, calm ?? "")).toMatchObject({
       albums: 3,
       inTrash: 1,
-      shared: 2,
+      shared: 1,
     });
-    expect(await readFieldDeletion(t.db, anna.userId, mood.id)).toMatchObject({ shared: 2 });
-    // Stoner's link off, Nevermind is no longer shared.
-    await t.db
-      .update(shareLinks)
-      .set({ revokedAt: new Date() })
-      .where(eq(shareLinks.containerId, stoner));
     expect(await readFieldDeletion(t.db, anna.userId, mood.id)).toMatchObject({ shared: 1 });
+    // Lowered to view, Metal's invitation shows no fields either.
+    await t.db.update(shareGrants).set({ role: "view" }).where(eq(shareGrants.id, grantId));
+    expect(await readFieldDeletion(t.db, anna.userId, mood.id)).toMatchObject({ shared: 0 });
     expect(await t.db.select().from(containers).where(eq(containers.id, quiet))).toHaveLength(1);
   });
 });

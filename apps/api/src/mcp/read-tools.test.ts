@@ -80,7 +80,7 @@ async function denisSharesWithAnna(annaCookie: string) {
     email: "anna@example.com",
   });
   await send(annaCookie, "share.accept", { grantId });
-  return { denis, list, albumId: shared.id };
+  return { denis, list, albumId: shared.id, grantId };
 }
 
 describe("get_overview (TS-63)", () => {
@@ -319,6 +319,35 @@ describe("get_album (TS-63)", () => {
     const refused = await call(mcp, "get_album", { albumId: unshared.id });
     expect(refused.isError).toBe(true);
     expect(refused.structuredContent).toMatchObject({ code: "not_found" });
+  });
+
+  test("gives a shared album's custom field values only to someone who can edit it (FR-07.12, TON-317)", async () => {
+    const { cookie, mcp } = await anna();
+    const { albumId, denis, grantId } = await denisSharesWithAnna(cookie);
+    const field = id();
+    await send(denis.cookie, "field.create", {
+      id: field,
+      name: "Notes",
+      type: "text",
+      options: [],
+    });
+    await send(denis.cookie, "fieldValue.apply", { albumId, fieldId: field });
+    await send(
+      denis.cookie,
+      "fieldValue.set",
+      { albumId, fieldId: field, value: "First press" },
+      { value: null },
+    );
+
+    expect((await call(mcp, "get_album", { albumId })).structuredContent).toMatchObject({
+      sharedBy: "Denis",
+      fields: [],
+    });
+    // An editor fills them in (FR-07.20).
+    await send(denis.cookie, "share.setRole", { grantId, role: "edit" });
+    expect((await call(mcp, "get_album", { albumId })).structuredContent).toMatchObject({
+      fields: [{ fieldId: field, name: "Notes", type: "text", value: "First press", chosen: [] }],
+    });
   });
 });
 

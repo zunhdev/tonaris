@@ -1,6 +1,7 @@
 // Copying a share (FR-07.22, AC-51; TON-133) against the in-memory store: what the plan counts, albums reused by
 // release group or link and new ones copied, fields mapped by name and type or created, a field of another type
-// skipped, the copy sent again, a taken name, a limit, and folders that aren't a share to copy.
+// skipped, a viewer's copy without fields (TON-317), the copy sent again, a taken name, a limit, and folders that
+// aren't a share to copy.
 
 import { describe, expect, test } from "bun:test";
 
@@ -136,10 +137,14 @@ function setup({ annasFields = [annasMood, annasFormat] }: { annasFields?: Store
       principal,
       store: memory.store,
     });
-  const share = async () => {
+  /** Shares Metal with Anna, who can edit it unless `role` says view. */
+  const share = async (role: "view" | "edit" = "edit") => {
     const grantId = uuidv7();
     await run(
-      { name: "share.invite", args: { grantId, containerId: metal.id, email: "anna@example.com" } },
+      {
+        name: "share.invite",
+        args: { grantId, containerId: metal.id, email: "anna@example.com", role },
+      },
       asDenis,
     );
     await run({ name: "share.accept", args: { grantId } });
@@ -219,6 +224,35 @@ describe("copying a share (FR-07.22)", () => {
     // The owner's share is as it was.
     expect(await store.findContainer(metal.id)).toMatchObject({ ownerId: denis, parentId: null });
     expect(await store.listEntries([doom.id])).toHaveLength(3);
+  });
+
+  test("a viewer's copy has no custom fields, as a viewer sees none (FR-07.12, TON-317)", async () => {
+    const { store, share, copy } = setup();
+    await share("view");
+    const plan = await planShareCopy(store, {
+      ownerId: anna,
+      containerId: metal.id,
+      parentId: mine.id,
+      copyId: uuidv7(),
+    });
+    if ("status" in plan) throw new Error(plan.problem.detail);
+    expect(plan.preview).toMatchObject({ albums: 2, reused: 1, fields: 0, skippedFields: [] });
+
+    const copyId = uuidv7();
+    expect(await copy(copyId)).toMatchObject({ status: "applied" });
+    const [, list] = await store.activeSubtree(copyId);
+    const entries = await store.listEntries([list?.id ?? ""]);
+    expect(entries).toHaveLength(3);
+    // Their own fields only, none of the owner's created, and no value on what was copied.
+    const theirs = await store.fieldsOf(anna);
+    expect(theirs.map((field) => field.name).toSorted()).toEqual(["Format", "mood"]);
+    expect(theirs.find((field) => field.id === annasMood.id)?.options).toEqual(annasMood.options);
+    for (const entry of entries) {
+      for (const field of theirs) {
+        // oxlint-disable-next-line no-await-in-loop
+        expect(await store.findFieldValue(entry.albumId, field.id)).toBeUndefined();
+      }
+    }
   });
 
   test("sent again, it copies nothing more; a name taken there is refused", async () => {

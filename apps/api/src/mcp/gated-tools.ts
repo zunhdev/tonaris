@@ -382,7 +382,7 @@ export function registerGatedTools(
     "copy_shared",
     {
       title: "Copy a shared folder or list into the collection",
-      description: `Copies a folder or list shared with the user (see list_shared_with_me) into their own collection, with the folders, lists and albums inside it: a one-time copy that is then simply theirs. Albums they already have, by MusicBrainz release group or a service link, join the copied lists instead of being duplicated; custom fields map onto theirs by name and type, created when missing. It is all or nothing: over a limit, nothing is copied. ${roundTrip}`,
+      description: `Copies a folder or list shared with the user (see list_shared_with_me) into their own collection, with the folders, lists and albums inside it: a one-time copy that is then simply theirs. Albums they already have, by MusicBrainz release group or a service link, join the copied lists instead of being duplicated; where the user can edit the share, custom fields map onto theirs by name and type, created when missing; a copy of a share they can only view has no custom fields. It is all or nothing: over a limit, nothing is copied. ${roundTrip}`,
       inputSchema: z.object({
         containerId: uuid.describe("The shared folder or list to copy, or one inside a share."),
         parentId: uuid

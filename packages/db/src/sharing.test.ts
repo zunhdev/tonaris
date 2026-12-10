@@ -359,7 +359,7 @@ describe("links (TS-32)", () => {
 });
 
 describe("the shared snapshot (FR-07.11, FR-07.12)", () => {
-  test("the active subtree, its albums and links, the fields they use, and the owner's name", async () => {
+  test("the active subtree, its albums and links, and the owner's name, with no custom fields", async () => {
     const owner = await newPrincipal("Denis");
     const anna = await newPrincipal();
     const metal = await made(owner, "folder", "Metal");
@@ -431,10 +431,16 @@ describe("the shared snapshot (FR-07.11, FR-07.12)", () => {
     expect(snapshot?.memberships.map(({ listId, albumId }) => [listId, albumId])).toEqual([
       [doom.id, nightfall.id],
     ]);
-    expect(snapshot?.fields).toEqual([
-      { id: mood, name: "Mood", type: "single_choice", options: [{ id: heavy, label: "Heavy" }] },
-    ]);
-    expect(snapshot?.fieldValues).toEqual([{ albumId: nightfall.id, fieldId: mood, value: heavy }]);
+    // A viewer gets no custom fields, used or not, nor their values, and neither does a guest (TON-317).
+    expect(snapshot?.fields).toEqual([]);
+    expect(snapshot?.fieldValues).toEqual([]);
+    const guest = await sharedSnapshot(
+      t.db,
+      { kind: "link", linkId: (await link(metal.id)).id },
+      metal.id,
+    );
+    expect(guest?.albums.map(({ title }) => title)).toEqual(["Nightfall"]);
+    expect([guest?.fields, guest?.fieldValues]).toEqual([[], []]);
     expect(snapshot?.role).toBe("view");
     // A viewer doesn't learn how much the owner changes elsewhere (TON-193).
     expect(snapshot?.seq).toBe(0);
@@ -461,7 +467,7 @@ describe("the shared snapshot (FR-07.11, FR-07.12)", () => {
       { id: rating, name: "Rating", type: "number", options: [] },
       { id: era, name: "Era", type: "text", options: [] },
     ]);
-    expect(edited?.fieldValues).toEqual(snapshot?.fieldValues);
+    expect(edited?.fieldValues).toEqual([{ albumId: nightfall.id, fieldId: mood, value: heavy }]);
 
     // A list shared on its own: its private parent stays unknown.
     const ben = await newPrincipal();

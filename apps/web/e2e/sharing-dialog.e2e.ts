@@ -48,7 +48,7 @@ test("share a folder by invitation and link, then see it from a list inside", as
   const share = dialog(page, `Share "Metal" · folder`);
   // The disclosures come first, before anything can be shared (FR-07.14).
   await expect(share).toContainText(
-    "Viewers see every custom field these albums use, including ones you add later.",
+    "Viewers don't see your custom fields; people who can edit see them all, to fill them in.",
   );
   await expect(share).toContainText(
     "Sharing a folder includes everything inside it, now and in the future.",

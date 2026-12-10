@@ -5,7 +5,6 @@
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import {
-  fieldsShownWith,
   openGrantStatuses,
   shareTokenHash,
   shownEmailStatus,
@@ -69,8 +68,8 @@ async function activeSubtree(tx: Transaction, id: string): Promise<string[]> {
 
 /**
  * The container `id` as `viewer` sees it (FR-07.11, FR-07.12, FR-07.18): undefined unless they may read it, with
- * their role; an editor gets all the owner's fields. Read in one repeatable-read transaction, as the bootstrap is, so
- * its parts agree.
+ * their role. An editor gets all the owner's fields and the albums' values; a viewer or a guest gets neither (TON-317).
+ * Read in one repeatable-read transaction, as the bootstrap is, so its parts agree.
  */
 export function sharedSnapshot(
   db: Database,
@@ -117,7 +116,8 @@ export function sharedSnapshot(
             .from(albumServiceLinks)
             .where(inArray(albumServiceLinks.albumId, albumIds))
             .orderBy(asc(albumServiceLinks.albumId), asc(albumServiceLinks.service));
-    const fieldValues = await valuesOfAlbums(tx, albumIds);
+    // Custom fields are for editors to fill in (FR-07.20). Viewers and guests get none of them (FR-07.12, TON-317).
+    const fieldsOwner = role === "edit" ? owner : undefined;
     return {
       rootId: id,
       role,
@@ -130,13 +130,8 @@ export function sharedSnapshot(
       albums: shownAlbums,
       memberships: entries.map(membershipOf),
       links,
-      // All the owner's fields for an editor to set (FR-07.20); a viewer's are those the albums use (FR-07.12).
-      fields: owner
-        ? role === "edit"
-          ? await fieldsOfAccount(tx, owner.id)
-          : fieldsShownWith(await fieldsOfAccount(tx, owner.id), fieldValues)
-        : [],
-      fieldValues,
+      fields: fieldsOwner ? await fieldsOfAccount(tx, fieldsOwner.id) : [],
+      fieldValues: fieldsOwner ? await valuesOfAlbums(tx, albumIds) : [],
     };
   });
 }

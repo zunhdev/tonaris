@@ -613,7 +613,7 @@ export {
 export { codeRefusal, type CodeRefusal } from "./codes";
 export { invitationStateFor, shownEmailStatus } from "./invitations";
 export { maxAboutLength, maxFavorites, maxMergeCandidates } from "./limits";
-export { endedGrantStatuses, fieldsShownWith, openGrantStatuses } from "./sharing";
+export { endedGrantStatuses, openGrantStatuses } from "./sharing";
 export {
   copySummary,
   planShareCopy,
