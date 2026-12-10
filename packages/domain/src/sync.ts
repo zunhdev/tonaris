@@ -822,3 +822,13 @@ export const streamResetSchema = z.object({ reason: z.enum(streamResetReasons) }
   description: "The `reset` event: bootstrap again, then stream from the new `seq` (TS-23).",
 });
 export type StreamReset = z.infer<typeof streamResetSchema>;
+
+/**
+ * The `live` event's data: the stream has sent every change up to `seq` that was saved when it connected, and sends
+ * each new one as it is saved (TS-23). A client that started from its own copy of the collection is current from here
+ * on (TON-288).
+ */
+export const streamLiveSchema = z.object({ seq: z.int().nonnegative() }).meta({
+  description: "The `live` event: the replay is done, and the client is current at `seq` (TS-23).",
+});
+export type StreamLive = z.infer<typeof streamLiveSchema>;

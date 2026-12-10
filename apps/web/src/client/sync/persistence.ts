@@ -1,8 +1,8 @@
 // What the client keeps in the browser across reloads (TS-22, TS-24): the outbox's unanswered writes, so a reload
 // or a closed tab doesn't lose them, and the conflicts, failures and batch reports waiting for the person (FR-09.4,
 // FR-13.2, FR-13.4). One
-// IndexedDB database per account, so another account signing in on the same browser never sees them. Collection data isn't kept: a reload
-// bootstraps again, and offline use isn't promised (PRD section 2.3).
+// IndexedDB database per account, so another account signing in on the same browser never sees them. The same database
+// keeps the browser's copy of the collection (stored-copy.ts, TON-288); offline use isn't promised (PRD section 2.3).
 
 import { z } from "zod";
 
@@ -151,9 +151,9 @@ export function memoryPersistence(): SyncPersistence {
 }
 
 /** The account's database name. */
-const syncDatabaseName = (accountId: string) => `tonaris-sync:${accountId}`;
+export const syncDatabaseName = (accountId: string) => `tonaris-sync:${accountId}`;
 
-function settled<T>(request: IDBRequest<T>): Promise<T> {
+export function settled<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.addEventListener("success", () => resolve(request.result));
     request.addEventListener("error", () => reject(request.error));
@@ -161,12 +161,15 @@ function settled<T>(request: IDBRequest<T>): Promise<T> {
 }
 
 /**
- * Opens the database; `onClosed` runs when another tab deletes it (signing out) or upgrades it, which needs it
- * closed. Version 1 kept the outbox and conflicts; version 2 (TON-31) adds failures, and version 3 (TON-32) batch
- * reports.
+ * Opens the database; `onClosed` runs when another tab deletes it (signing out), with `deleted`, or upgrades it, which
+ * needs it closed. Version 1 kept the outbox and conflicts; version 2 (TON-31) adds failures, version 3 (TON-32) batch
+ * reports, and version 4 (TON-288) the copy of the collection and its `seq`.
  */
-function openDatabase(name: string, onClosed: () => void): Promise<IDBDatabase> {
-  const request = indexedDB.open(name, 3);
+export function openAccountDatabase(
+  name: string,
+  onClosed: (deleted: boolean) => void,
+): Promise<IDBDatabase> {
+  const request = indexedDB.open(name, 4);
   request.addEventListener("upgradeneeded", (event) => {
     const database = request.result;
     if (event.oldVersion < 1) {
@@ -176,11 +179,15 @@ function openDatabase(name: string, onClosed: () => void): Promise<IDBDatabase> 
     if (event.oldVersion < 2)
       database.createObjectStore("failures", { keyPath: "mutation.mutationId" });
     if (event.oldVersion < 3) database.createObjectStore("batches", { keyPath: "id" });
+    if (event.oldVersion < 4) {
+      database.createObjectStore("copy");
+      database.createObjectStore("copyMeta");
+    }
   });
   return settled(request).then((database) => {
-    database.addEventListener("versionchange", () => {
+    database.addEventListener("versionchange", (event) => {
       database.close();
-      onClosed();
+      onClosed(event.newVersion === null);
     });
     return database;
   });
@@ -192,7 +199,7 @@ export function indexedDbPersistence(accountId: string): SyncPersistence {
   let opened: Promise<IDBDatabase> | undefined;
   // Opened again on next use once another tab deleted it.
   const database = () =>
-    (opened ??= openDatabase(name, () => {
+    (opened ??= openAccountDatabase(name, () => {
       opened = undefined;
     }));
 
@@ -277,7 +284,7 @@ export async function unsentInShares(accountId: string): Promise<number> {
   const shares = (await accountDatabases(accountId)).filter((name) => name.includes("~"));
   const counts = await Promise.all(
     shares.map(async (name) => {
-      const database = await openDatabase(name, () => {});
+      const database = await openAccountDatabase(name, () => {});
       try {
         const records = await settled(
           database.transaction("outbox", "readonly").objectStore("outbox").getAll(),

@@ -31,8 +31,8 @@ function SharedPage() {
 
 /** The share's folder or list on view, as the person's own would show, once the share is read. */
 function EditableShare({ id }: { id: string }) {
-  const { tree, ready } = useCollectionData();
+  const { tree, current } = useCollectionData();
   const container = tree.byId.get(id);
-  if (!container && !ready) return <PageHeader title="Shared with me" />;
+  if (!container && !current) return <PageHeader title="Shared with me" />;
   return <ContainerView id={id} kind={container?.kind ?? "list"} />;
 }

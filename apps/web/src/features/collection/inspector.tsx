@@ -50,7 +50,7 @@ export function AlbumInspector({
   onResize: (width: number) => void;
 }) {
   const { close } = useInspector();
-  const { albumsById, ready } = useCollectionData();
+  const { albumsById, current } = useCollectionData();
   const album = albumsById.get(albumId);
   const closeButton = useRef<HTMLButtonElement>(null);
   const sheet = placement === "sheet";
@@ -99,7 +99,7 @@ export function AlbumInspector({
         {album ? (
           <AlbumDetails key={album.id} album={album} />
         ) : (
-          ready && <p className="p-4 text-fg-secondary">This album isn't available.</p>
+          current && <p className="p-4 text-fg-secondary">This album isn't available.</p>
         )}
       </div>
     </SidePanel>

@@ -4,6 +4,8 @@
 // - on connect, to replay everything after the client's cursor (`Last-Event-ID`);
 // - after a gap, as when two commits publish out of order;
 // - after falling behind: a client that stops reading never holds more than `bufferLimit` changes in memory.
+// Once the replay on connect is done, the stream sends `live` with its `seq`, once: a client that started from its
+// own copy of the collection knows from then on that it is current (TON-288).
 // So delivery is correct even when a publish is lost, which is what lets a second instance swap the bus for
 // Postgres LISTEN/NOTIFY later. A cursor the log no longer reaches, or one it never had, ends with `reset`.
 // A stream also ends once the session that opened it is signed out, revoked or expired: while streams are open,
@@ -14,14 +16,15 @@
 import type { SSEPayload } from "elysia";
 
 import { activeSessionIds, headSeq, readChanges, type Database } from "@tonaris/db";
-import type { Change, StreamReset } from "@tonaris/domain";
+import type { Change, StreamLive, StreamReset } from "@tonaris/domain";
 
 import type { LogError } from "../observability";
 import type { StreamSource } from "../sse";
 
 export type ChangeEvent = SSEPayload<Change, "change"> & { id: string; data: Change };
 export type ResetEvent = SSEPayload<StreamReset, "reset"> & { data: StreamReset };
-export type SyncEvent = ChangeEvent | ResetEvent;
+export type LiveEvent = SSEPayload<StreamLive, "live"> & { data: StreamLive };
+export type SyncEvent = ChangeEvent | ResetEvent | LiveEvent;
 
 /** Where streams read what they weren't handed: the change log (packages/db). */
 export type ChangeLog = {
@@ -93,6 +96,8 @@ class Subscription implements StreamSource<SyncEvent> {
   /** Whether something was published during a read, which the read may not have seen. */
   #publishedDuringRead = false;
   #ended = false;
+  /** Whether the stream has said it is live: once, when the replay from the log is done (TON-288). */
+  #live = false;
   #wake: (() => void) | undefined;
 
   constructor(
@@ -141,6 +146,10 @@ class Subscription implements StreamSource<SyncEvent> {
           return { done: false, value: { event: "reset", data: reset } };
         }
         continue;
+      }
+      if (!this.#live) {
+        this.#live = true;
+        return { done: false, value: { event: "live", data: { seq: this.#cursor } } };
       }
       // oxlint-disable-next-line no-await-in-loop
       await new Promise<void>((resolve) => {

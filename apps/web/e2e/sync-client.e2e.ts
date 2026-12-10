@@ -14,6 +14,7 @@ import {
 import { accounts, apiUrl } from "./support/accounts";
 import { signIn } from "./support/sign-in";
 import { expect, type BrowserContext, type Page, test } from "./support/test";
+import { list as newList } from "./support/workspace";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -286,6 +287,88 @@ test("a shown tab takes the stream from a leader gone silent, and never reads as
   // Awake again, the old leader follows.
   await stalled;
   await expect.poll(() => page.evaluate(() => window.tonarisSync?.engine.leading)).toBe(false);
+});
+
+/** The `seq` of the browser's copy of the collection (TON-288), read from IndexedDB as the page has it. */
+function copySeq(page: Page, accountId: string): Promise<number | undefined> {
+  return page.evaluate(async (name) => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const opening = indexedDB.open(name);
+      opening.addEventListener("success", () => resolve(opening.result));
+      opening.addEventListener("error", () => reject(opening.error));
+    });
+    try {
+      if (!database.objectStoreNames.contains("copyMeta")) return undefined;
+      const reading = database.transaction("copyMeta").objectStore("copyMeta").get("copy");
+      const meta = await new Promise<unknown>((resolve, reject) => {
+        reading.addEventListener("success", () => resolve(reading.result));
+        reading.addEventListener("error", () => reject(reading.error));
+      });
+      return typeof meta === "object" &&
+        meta !== null &&
+        "seq" in meta &&
+        typeof meta.seq === "number"
+        ? meta.seq
+        : undefined;
+    } finally {
+      database.close();
+    }
+  }, `tonaris-sync:${accountId}`);
+}
+
+test("opened again, the workspace shows the browser's copy without a bootstrap, then what changed meanwhile (TON-288)", async ({
+  page,
+  context,
+}) => {
+  await signIn(page, accounts.syncStored);
+  await live(page);
+  const me = await page.request.get(`${apiUrl}/v1/me`);
+  const { id: accountId } = accountSchema.parse(await me.json());
+  const kept = album("Kind of Blue");
+  await page.evaluate(async (value) => {
+    await window.tonarisSync?.albums.insert(value).when("settled");
+  }, kept);
+  await expect.poll(() => copySeq(page, accountId)).toBe(1);
+  await page.close();
+
+  const meanwhile = album("Milestones");
+  const elsewhere = newList("Made elsewhere");
+  for (const [name, args] of [
+    ["album.create", meanwhile],
+    ["container.create", elsewhere],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop
+    const response = await context.request.post(`${apiUrl}/v1/mutations`, {
+      headers: { origin: webOrigin },
+      data: { mutationId: uuidv7(), name, args },
+    });
+    expect(response.status()).toBe(200);
+  }
+  let bootstraps = 0;
+  context.on("request", (request) => {
+    if (request.url().endsWith("/v1/sync/bootstrap")) bootstraps += 1;
+  });
+
+  // A link to the list made meanwhile, with the stream held back: the copy shows, and the list isn't called missing.
+  const again = await context.newPage();
+  const { promise: held, resolve: release } = Promise.withResolvers<void>();
+  await again.route(`${apiUrl}/v1/sync/stream*`, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await again.goto(`/l/${elsewhere.id}`);
+  await expect
+    .poll(() => again.evaluate((id) => window.tonarisSync?.albums.has(id), kept.id))
+    .toBe(true);
+  await expect(again.getByRole("heading", { name: "List", level: 1 })).toBeVisible();
+  await expect(again.getByText("Not available")).toHaveCount(0);
+
+  release();
+  await live(again);
+  await expect(again.getByRole("heading", { name: "Made elsewhere", level: 1 })).toBeVisible();
+  expect(await again.evaluate((id) => window.tonarisSync?.albums.has(id), meanwhile.id)).toBe(true);
+  expect(bootstraps).toBe(0);
+  await expect.poll(() => copySeq(again, accountId)).toBe(3);
 });
 
 test("signing out with unsent changes asks first, and then clears the browser's data", async ({

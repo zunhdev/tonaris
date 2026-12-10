@@ -37,6 +37,7 @@ export const accounts = {
   syncHandover: at("sync-handover"),
   syncSuspended: at("sync-suspended"),
   syncSignOut: at("sync-leave"),
+  syncStored: at("sync-stored"),
   // The save-state interface (save-states.e2e.ts), one per test.
   saveSlow: at("save-slow"),
   saveUnanswered: at("save-unanswered"),

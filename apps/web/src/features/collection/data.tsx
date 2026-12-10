@@ -10,7 +10,16 @@ import { sent } from "@/client/sync/writer";
 import { takeDeviceGridViews } from "@/common/device";
 import { useSyncClient } from "@/features/sync/sync-provider";
 import { useLiveQuery } from "@tanstack/react-db";
-import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 import {
   appAccountDefaults,
@@ -56,8 +65,13 @@ export type CollectionData = {
   defaults: AccountDefaults;
   /** Their manual order: each view's keys, by view key (TS-16). */
   keys: ReadonlyMap<string, Keys>;
-  /** Whether the first snapshot has loaded, so a missing folder is really missing. */
+  /** Whether the first snapshot has loaded: from the server, or from the browser's copy (TON-288). */
   ready: boolean;
+  /**
+   * Whether it also holds every change saved before the client connected, so a missing folder or album is really
+   * missing: once its stream has been live. The browser's copy shows before then (TON-288).
+   */
+  current: boolean;
 };
 
 const empty: CollectionData = {
@@ -77,6 +91,7 @@ const empty: CollectionData = {
   defaults: appAccountDefaults,
   keys: new Map(),
   ready: false,
+  current: false,
 };
 
 /** The collection on screen: the person's own, or a share's they edit (TON-191). */
@@ -123,6 +138,23 @@ export function useOwnCollectionData(): CollectionData {
   return useContext(OwnCollectionDataContext);
 }
 
+/** Engines that have been live: their stores have held every change saved before they connected since. */
+const caughtUp = new WeakSet<SyncClient["engine"]>();
+
+/** Whether `client`'s engine has been live (TON-288). */
+function useCaughtUp(client: SyncClient | undefined): boolean {
+  const engine = client?.engine;
+  const subscribe = useCallback(
+    (changed: () => void) => engine?.onStatus(changed) ?? (() => undefined),
+    [engine],
+  );
+  return useSyncExternalStore(subscribe, () => {
+    if (!engine) return false;
+    if (engine.status === "live") caughtUp.add(engine);
+    return caughtUp.has(engine);
+  });
+}
+
 /** What the views read of `client`'s collections, live. */
 function useCollectionDataOf(client: SyncClient | undefined): CollectionData {
   const containers = useLiveQuery(() => client?.containers);
@@ -154,6 +186,7 @@ function useCollectionDataOf(client: SyncClient | undefined): CollectionData {
     viewRows.isReady &&
     defaultRows.isReady &&
     positionRows.isReady;
+  const current = useCaughtUp(client) && ready;
 
   const value = useMemo<CollectionData>(() => {
     const entries = membershipData ?? [];
@@ -210,6 +243,7 @@ function useCollectionDataOf(client: SyncClient | undefined): CollectionData {
       defaults,
       keys,
       ready,
+      current,
     };
   }, [
     containerData,
@@ -222,6 +256,7 @@ function useCollectionDataOf(client: SyncClient | undefined): CollectionData {
     defaultData,
     positionData,
     ready,
+    current,
   ]);
   return value;
 }
@@ -252,12 +287,12 @@ export function sortForView<T extends Pick<Container, "id" | "kind" | "name">>(
  * before layouts were synced (TON-34; FR-11.8). A view that is gone, or that has a layout of its own by now, keeps
  * what it has. The device then forgets them.
  */
-function useDeviceLayoutsSaved({ ready, tree, views }: CollectionData): void {
+function useDeviceLayoutsSaved({ current, tree, views }: CollectionData): void {
   const client = useSyncClient();
   const { accountId } = useCollectionUi();
   const done = useRef(false);
   useEffect(() => {
-    if (!client || !ready || done.current) return;
+    if (!client || !current || done.current) return;
     done.current = true;
     for (const viewKey of takeDeviceGridViews(accountId)) {
       const isList = viewKey === "unsorted" || tree.byId.get(viewKey)?.kind === "list";
@@ -265,5 +300,5 @@ function useDeviceLayoutsSaved({ ready, tree, views }: CollectionData): void {
       if (!isList || (own?.layout ?? null) !== null) continue;
       sent(setViewChoice(client.views, viewKey, { layout: "grid" }));
     }
-  }, [client, ready, accountId, tree, views]);
+  }, [client, current, accountId, tree, views]);
 }

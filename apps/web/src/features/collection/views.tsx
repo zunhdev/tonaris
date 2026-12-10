@@ -518,14 +518,14 @@ export function RootView() {
 const kindNames: Record<ContainerKind, string> = { folder: "Folder", list: "List" };
 
 export function ContainerView({ id, kind }: { id: string; kind: ContainerKind }) {
-  const { tree, ready, albumsById, entriesByList } = useCollectionData();
+  const { tree, current, albumsById, entriesByList } = useCollectionData();
   const { editing } = useMode();
   const open = useOpenContainer();
   const place = useCollectionPlace();
   const container = tree.byId.get(id);
   const entries = entriesByList.get(id);
   const albums = useMemo(() => addedOrder(entries ?? [], albumsById), [entries, albumsById]);
-  useDocumentTitle(container?.name ?? (ready ? "Not available" : kindNames[kind]));
+  useDocumentTitle(container?.name ?? (current ? "Not available" : kindNames[kind]));
 
   // A folder's path given a list, or a list's given a folder, leads to the right one (DS-32).
   useEffect(() => {
@@ -534,7 +534,7 @@ export function ContainerView({ id, kind }: { id: string; kind: ContainerKind })
   }, [container, kind, open]);
 
   if (!container) {
-    if (!ready) return <PageHeader title={kindNames[kind]} />;
+    if (!current) return <PageHeader title={kindNames[kind]} />;
     return (
       <>
         <PageHeader title="Not available" />
@@ -667,12 +667,12 @@ export function UnsortedView() {
 
 /** An album on its own page (DS-32): `/a/{albumId}`, its details as the inspector shows them. */
 export function AlbumView({ id }: { id: string }) {
-  const { ready, albumsById } = useCollectionData();
+  const { current, albumsById } = useCollectionData();
   const { editing } = useMode();
   const album = albumsById.get(id);
-  useDocumentTitle(album?.title ?? (ready ? "Not available" : "Album"));
+  useDocumentTitle(album?.title ?? (current ? "Not available" : "Album"));
   if (!album) {
-    if (!ready) return <PageHeader title="Album" />;
+    if (!current) return <PageHeader title="Album" />;
     return (
       <>
         <PageHeader title="Not available" />

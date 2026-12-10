@@ -14,6 +14,7 @@ import {
   problemSchema,
   sharedInvalidateSchema,
   streamResetSchema,
+  streamLiveSchema,
 } from "@tonaris/domain";
 
 const openapiVersion = "3.1.2";
@@ -137,6 +138,7 @@ export function openApiDocument(app: AnyElysia) {
         Problem: jsonSchema(problemSchema),
         Change: jsonSchema(changeSchema),
         StreamReset: jsonSchema(streamResetSchema),
+        StreamLive: jsonSchema(streamLiveSchema),
         SharedInvalidate: jsonSchema(sharedInvalidateSchema),
         BatchItem: jsonSchema(batchItemSchema),
       },

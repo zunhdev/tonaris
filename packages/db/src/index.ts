@@ -180,7 +180,10 @@ export {
   mutationRunning,
   releaseClaim,
   pruneSyncHistory,
+  readBootstrap,
   readChanges,
+  type BootstrapListPart,
+  type BootstrapPage,
   type Claim,
   type ExecutedMutation,
 } from "./sync";

@@ -154,7 +154,7 @@ export function DescriptionPanel({
   width: number;
   onResize: (width: number) => void;
 }) {
-  const { tree, ready } = useCollectionData();
+  const { tree, current } = useCollectionData();
   const { close } = useDescriptionPanel();
   const container = tree.byId.get(containerId);
   // What Close does: the editor's finish, which saves first, once it has one.
@@ -190,7 +190,7 @@ export function DescriptionPanel({
           onFinish={onFinish}
         />
       ) : (
-        ready && <p className="p-4 text-fg-secondary">This folder or list isn't available.</p>
+        current && <p className="p-4 text-fg-secondary">This folder or list isn't available.</p>
       )}
     </SidePanel>
   );

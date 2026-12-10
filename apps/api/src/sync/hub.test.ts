@@ -62,7 +62,7 @@ function memoryLog() {
   };
 }
 
-/** Takes `count` events from a stream, failing if they don't come within a second. */
+/** Takes `count` events from a stream, failing if they don't come within a second. `live` is left out. */
 async function take(
   stream: { next(): Promise<IteratorResult<SyncEvent, undefined>> },
   count: number,
@@ -78,9 +78,16 @@ async function take(
       }),
     ]);
     if (next.done) break;
-    events.push(next.value);
+    if (next.value.event !== "live") events.push(next.value);
   }
   return events;
+}
+
+/** Takes the `live` event a stream sends once its replay is done, and answers its `seq`. */
+async function replayed(stream: { next(): Promise<IteratorResult<SyncEvent, undefined>> }) {
+  const { value } = await stream.next();
+  if (value?.event !== "live") throw new Error(`expected live, got ${JSON.stringify(value)}`);
+  return value.data.seq;
 }
 
 const seqs = (events: SyncEvent[]) =>
@@ -97,6 +104,31 @@ describe("owner streams (TS-23)", () => {
     hub.publish(accountId, memory.commit(2));
     expect(seqs(await take(stream, 2))).toEqual([4, 5]);
     expect(memory.reads).toBe(1);
+  });
+
+  test("say once that they are live, after the replay, with its seq (TON-288)", async () => {
+    const memory = memoryLog();
+    const hub = createSyncHub({ log: memory.log, pageSize: 2 });
+    memory.commit(5);
+    const stream = hub.subscribe(accountId, 1, "web");
+    const events = [];
+    for (let index = 0; index < 5; index += 1) {
+      // oxlint-disable-next-line no-await-in-loop
+      events.push((await stream.next()).value);
+    }
+    expect(events.map((event) => event?.event)).toEqual([
+      "change",
+      "change",
+      "change",
+      "change",
+      "live",
+    ]);
+    expect(events.at(-1)?.data).toEqual({ seq: 5 });
+
+    hub.publish(accountId, memory.commit());
+    const after = await stream.next();
+    expect(after.value?.event).toBe("change");
+    stream.end();
   });
 
   test("frame each change with its seq as the event id", async () => {
@@ -149,6 +181,7 @@ describe("owner streams (TS-23)", () => {
     const memory = memoryLog();
     const hub = createSyncHub({ log: memory.log, bufferLimit: 5, pageSize: 4 });
     const stream = hub.subscribe(accountId, 0, "web");
+    expect(await replayed(stream)).toBe(0);
     const first = stream.next();
     await Bun.sleep(5);
     // Published faster than the client reads: more than the buffer holds.
@@ -208,6 +241,7 @@ describe("owner streams (TS-23)", () => {
     const memory = memoryLog();
     const hub = createSyncHub({ log: memory.log });
     const stream = hub.subscribe(accountId, 0, "web");
+    await replayed(stream);
     const waiting = stream.next();
     await Bun.sleep(5);
     expect(hub.size).toBe(1);
@@ -248,6 +282,7 @@ describe("streams and their sessions (TS-23)", () => {
     const hub = createSyncHub({ log: memory.log, sessions: live.sessions, sessionCheckMs: 10 });
     const web = hub.subscribe(accountId, 0, "web");
     const phone = hub.subscribe(accountId, 0, "phone");
+    await replayed(web);
     const waiting = web.next();
 
     live.end("web");
@@ -265,6 +300,7 @@ describe("streams and their sessions (TS-23)", () => {
     hub.subscribe(accountId, 0, "phone");
     const kept = hub.subscribe(accountId, 0, "laptop");
     const otherAccount = hub.subscribe("ben", 0, "ben-web");
+    await replayed(first);
     const waiting = first.next();
     hub.endSessionsOf(accountId, "laptop");
     expect(await waiting).toEqual({ done: true, value: undefined });

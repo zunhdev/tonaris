@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
 import { changeLog, pruneSyncHistory } from "@tonaris/db";
 import {
+  streamLiveSchema,
   appAccountDefaults,
   batchResultSchema,
   bootstrapSchema,
@@ -46,7 +47,11 @@ afterEach(async () => {
 
 type StreamEvent = { id?: string; event?: string; data?: unknown };
 
-/** Opens the owner stream and collects its events as they arrive. Bun has no EventSource, so this reads it. */
+/**
+ * Opens the owner stream and collects its events as they arrive. Bun has no EventSource, so this reads it. `events`
+ * holds the changes and the reset; `live` holds the `seq` of each `live` event, and `liveAfter` how many events came
+ * before the first.
+ */
 async function connect(cookie: string, cursor?: { lastEventId?: number; after?: number }) {
   const controller = new AbortController();
   const query = cursor?.after === undefined ? "" : `?after=${cursor.after}`;
@@ -58,6 +63,8 @@ async function connect(cookie: string, cursor?: { lastEventId?: number; after?: 
     signal: controller.signal,
   });
   const events: StreamEvent[] = [];
+  const live: number[] = [];
+  let liveAfter: number | undefined;
   let ended = false;
   const reading = (async () => {
     if (!response.ok || !response.body) return;
@@ -77,7 +84,10 @@ async function connect(cookie: string, cursor?: { lastEventId?: number; after?: 
             if (field === "event") event.event = value;
             if (field === "data") event.data = JSON.parse(value);
           }
-          if (event.event) events.push(event);
+          if (event.event === "live") {
+            liveAfter ??= events.length;
+            live.push(streamLiveSchema.parse(event.data).seq);
+          } else if (event.event) events.push(event);
         }
       }
     } catch {
@@ -88,6 +98,10 @@ async function connect(cookie: string, cursor?: { lastEventId?: number; after?: 
   return {
     response,
     events,
+    live,
+    get liveAfter() {
+      return liveAfter;
+    },
     get ended() {
       return ended;
     },
@@ -384,6 +398,29 @@ describe("reconnecting (TS-23)", () => {
     await resumed.until(() => resumed.events.length === 4);
     expect(resumed.seqs()).toEqual([3, 4, 5, 6]);
     await resumed.close();
+  });
+
+  test("a stream says once that it is live, after the changes it replays (TON-288)", async () => {
+    const anna = await t.signIn("anna@example.com");
+    await post(anna.cookie, create());
+    await post(anna.cookie, create());
+    const stream = await connect(anna.cookie, { after: 0 });
+    await stream.until(() => stream.live.length === 1);
+    expect(stream.seqs()).toEqual([1, 2]);
+    expect(stream.live).toEqual([2]);
+    expect(stream.liveAfter).toBe(2);
+
+    await post(anna.cookie, create());
+    await stream.until(() => stream.events.length === 3);
+    expect(stream.live).toEqual([2]);
+    await stream.close();
+
+    // A cursor at the head is live at once.
+    const current = await connect(anna.cookie, { after: 3 });
+    await current.until(() => current.live.length === 1);
+    expect(current.live).toEqual([3]);
+    expect(current.events).toEqual([]);
+    await current.close();
   });
 
   test("a cursor the log no longer reaches, or never had, gets reset and the stream ends", async () => {

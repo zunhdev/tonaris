@@ -364,6 +364,7 @@ export {
   mutationSchema,
   streamResetReasons,
   streamResetSchema,
+  streamLiveSchema,
   syncRetentionMs,
   type Bootstrap,
   type Change,
@@ -373,6 +374,7 @@ export {
   type MutationName,
   type MutationResult,
   type StreamReset,
+  type StreamLive,
 } from "./sync";
 export {
   accountDefaultsSchema,

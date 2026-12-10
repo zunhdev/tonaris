@@ -11,7 +11,7 @@ const minBytes = 1_024;
 const json = /^application\/(?:problem\+)?json\s*(?:;|$)/i;
 
 /** Whether the client takes gzip: listed in `Accept-Encoding`, and not refused with `q=0`. */
-function acceptsGzip(request: Request): boolean {
+export function acceptsGzip(request: Request): boolean {
   return (request.headers.get("accept-encoding") ?? "")
     .split(",")
     .map((part) => part.trim().split(";"))

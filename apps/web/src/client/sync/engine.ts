@@ -5,10 +5,16 @@
 // With a tab coordinator, the account's tabs share one stream (TS-23). Every tab bootstraps itself; the leader
 // streams and relays each change, its status and `reset` to the others, which apply relayed changes in `seq` order
 // and bootstrap again after a gap. When the leader goes, another tab leads and streams from its own cursor.
+// With the browser's copy of the collection (stored-copy.ts, TON-288), a tab's first load is the copy, if there is one,
+// and the stream continues from its `seq`; every bootstrap and change after that is written to the copy.
+// The status is `live` once the stream has replayed what was saved before it connected, which it says with a `live`
+// event: a client that started from its copy is current from then on. A follower is live once the leader is and it
+// has reached the leader's `seq`; one behind it missed changes relayed before it listened, and bootstraps again.
 
 import { bootstrapSchema, changeSchema, type Bootstrap, type Change } from "@tonaris/domain";
 
 import { readEventStream } from "./event-stream";
+import type { StoredCopy } from "./stored-copy";
 import type { TabCoordinator, TabMessage } from "./tabs";
 
 /** A store fed by the engine: the TanStack DB collections (snapshot.ts). */
@@ -28,8 +34,13 @@ export type SyncEngineOptions = {
   apiUrl: string;
   /** The browser's fetch with credentials; tests pass one that adds a session and injects faults. */
   fetch: Fetch;
-  /** A cursor to resume from without bootstrapping, as tests do; the web app always bootstraps. */
+  /** A cursor to resume from without bootstrapping, as tests do. */
   cursor?: number;
+  /**
+   * The browser's copy of the collection: loaded instead of the first bootstrap when it has one, then kept current
+   * with every bootstrap and change. Being signed out deletes it.
+   */
+  stored?: StoredCopy;
   /** Reconnect delays: full jitter between 0 and an exponential cap, so a deploy's reconnects spread out. */
   backoff?: { minMs: number; maxMs: number };
   /** Reconnect when nothing, not even a keepalive, arrives for this long. The server sends one every 20 s. */
@@ -54,6 +65,7 @@ export function createSyncEngine({
   apiUrl,
   fetch,
   cursor: initialCursor,
+  stored,
   backoff = { minMs: 500, maxMs: 30_000 },
   silenceMs = 45_000,
   tabs,
@@ -90,11 +102,13 @@ export function createSyncEngine({
   let running: AbortController | undefined;
   /** Failed connections since the last good one, for the backoff. */
   let attempt = 0;
+  /** Whether the copy is still to be tried: once, for the first load; later loads must reach the server. */
+  let fromCopy = stored !== undefined;
 
   const setStatus = (next: ConnectionStatus) => {
     if (next === status) return;
     status = next;
-    if (leading) tabs?.post({ type: "status", status: next });
+    if (leading) tabs?.post({ type: "status", status: next, seq: cursor });
     for (const listener of statusListeners) listener(next);
   };
 
@@ -109,6 +123,13 @@ export function createSyncEngine({
   const apply = (change: Change) => {
     for (const consumer of consumers) consumer.apply(change);
     advance(change.seq);
+    stored?.apply(change);
+  };
+
+  /** The session has ended: nothing of it stays in the browser's copy. */
+  const signedOut = () => {
+    setStatus("signed_out");
+    void stored?.forget();
   };
 
   /** A follower bootstraps again: its cursor no longer continues what the leader relays. */
@@ -131,23 +152,57 @@ export function createSyncEngine({
   function onMessage(message: TabMessage): void {
     if (leading) {
       // A tab that just opened asks for the status it missed.
-      if (message.type === "hello") tabs?.post({ type: "status", status });
+      if (message.type === "hello") tabs?.post({ type: "status", status, seq: cursor });
       return;
     }
     if (message.type !== "hello") heardAt = performance.now();
     if (message.type === "change") applyRelayed(message.change);
     else if (message.type === "reset") rebootstrap();
     // A leader that stops says so; this tab will lead next, so it keeps its own status.
-    else if (message.type === "status" && message.status !== "stopped") setStatus(message.status);
+    else if (message.type === "status" && message.status !== "stopped") followStatus(message);
+  }
+
+  /** Takes the leader's status; `live` only once this tab has what the leader has (TON-288). */
+  function followStatus({ status: leaders, seq }: Extract<TabMessage, { type: "status" }>): void {
+    if (leaders === "live") {
+      // Still loading: the hello after the load asks again.
+      if (cursor === undefined) return;
+      if (seq !== undefined && cursor < seq) {
+        rebootstrap();
+        return;
+      }
+    }
+    setStatus(leaders);
   }
 
   async function bootstrap(signal: AbortSignal): Promise<void> {
     const response = await fetch(`${apiUrl}/v1/sync/bootstrap`, { signal });
     if (response.status === 401) throw new SignedOut();
     if (!response.ok) throw new Error(`bootstrap answered ${response.status}`);
-    const snapshot = bootstrapSchema.parse(await response.json());
+    // Read as text, so the browser's copy keeps the bootstrap as sent, without writing it out again.
+    const text = await response.text();
+    const snapshot = bootstrapSchema.parse(JSON.parse(text));
     for (const consumer of consumers) consumer.reset(snapshot);
     advance(snapshot.seq);
+    stored?.replace(snapshot.seq, text);
+  }
+
+  /**
+   * Fills the stores: from the browser's copy on the first load, when there is one, so the stream sends only what
+   * changed since; otherwise with a bootstrap. A copy the stream can't continue ends in `reset`, and a bootstrap.
+   */
+  async function load(signal: AbortSignal): Promise<void> {
+    if (fromCopy) {
+      fromCopy = false;
+      const copy = await stored?.load();
+      if (signal.aborted) return;
+      if (copy) {
+        for (const consumer of consumers) consumer.reset(copy);
+        advance(copy.seq);
+        return;
+      }
+    }
+    await bootstrap(signal);
   }
 
   /** Streams from the cursor until the connection ends; `reset` clears the cursor so the loop bootstraps. */
@@ -169,14 +224,16 @@ export function createSyncEngine({
       });
       if (response.status === 401) throw new SignedOut();
       if (!response.ok || !response.body) throw new Error(`stream answered ${response.status}`);
-      setStatus("live");
       attempt = 0;
       for await (const event of readEventStream(response.body, heard)) {
         if (event.event === "reset") {
           cursor = undefined;
+          stored?.clear();
           tabs?.post({ type: "reset" });
           return;
         }
+        // The replay is done: the stores hold every change saved before this connection (TON-288).
+        if (event.event === "live") setStatus("live");
         if (event.event !== "change") continue;
         const change = changeSchema.parse(JSON.parse(event.data));
         const at = cursor ?? 0;
@@ -240,7 +297,7 @@ export function createSyncEngine({
         relayed = [];
         try {
           // oxlint-disable-next-line no-await-in-loop
-          await bootstrap(signal);
+          await load(signal);
           attempt = 0;
           const buffered = relayed;
           relayed = undefined;
@@ -252,7 +309,7 @@ export function createSyncEngine({
           relayed = undefined;
           if (signal.aborted) break;
           if (error instanceof SignedOut) {
-            setStatus("signed_out");
+            signedOut();
             return undefined;
           }
           // oxlint-disable-next-line no-await-in-loop
@@ -284,9 +341,12 @@ export function createSyncEngine({
         const lost = await follow(signal, coordinator);
         if (!lost || signal.aborted) return;
         leading = true;
-        coordinator.post({ type: "status", status });
+        coordinator.post({ type: "status", status, seq: cursor });
         for (const listener of leadListeners) listener();
-        const beat = setInterval(() => coordinator.post({ type: "status", status }), heartbeatMs);
+        const beat = setInterval(
+          () => coordinator.post({ type: "status", status, seq: cursor }),
+          heartbeatMs,
+        );
         try {
           // oxlint-disable-next-line no-await-in-loop
           await run(AbortSignal.any([signal, lost]));
@@ -304,7 +364,7 @@ export function createSyncEngine({
     while (!signal.aborted) {
       try {
         // oxlint-disable-next-line no-await-in-loop
-        if (cursor === undefined) await bootstrap(signal);
+        if (cursor === undefined) await load(signal);
         // oxlint-disable-next-line no-await-in-loop
         await stream(signal);
         // A reset bootstraps again at once. Any other end, such as a deploy's, waits a short random pause below, so
@@ -313,7 +373,7 @@ export function createSyncEngine({
       } catch (error) {
         if (signal.aborted) break;
         if (error instanceof SignedOut) {
-          setStatus("signed_out");
+          signedOut();
           return;
         }
       }

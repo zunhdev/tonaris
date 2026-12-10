@@ -69,6 +69,7 @@ describe("generateWorkload", () => {
     expect(entries.length).toBeLessThanOrEqual(maxMemberships);
   });
 
+  // Generating 55,000 albums takes about 3 s alone, longer while the other test files run.
   test("at both limits, has mostly small lists, within the other limits (TON-329)", () => {
     const full = generateWorkload(scaledWorkload(maxAlbums, maxContainers));
     const entries = full.rows.memberships.filter((m) => m.ownerId === full.owner.id);
@@ -80,7 +81,7 @@ describe("generateWorkload", () => {
     expect(entries.length).toBeLessThanOrEqual(maxMemberships);
     const names = new Set(containers.map((c) => `${c.parentId}/${c.nameKey}`));
     expect(names.size).toBe(containers.length);
-  });
+  }, 30_000);
 
   test("puts albums in about 1.8 lists each, leaving some in Unsorted", () => {
     expect(owned.memberships.length / owned.albums.length).toBeCloseTo(1.8, 1);
