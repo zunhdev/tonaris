@@ -659,6 +659,24 @@ describe("whose collection each mutation changes (DRIFT-055)", () => {
         name: "album.capture",
         args: { albumId: uuidv7(), link: "https://open.spotify.com/album/1", listId: doom.id },
       },
+      "album.import": {
+        name: "album.import",
+        args: {
+          albumId: uuidv7(),
+          link: "https://open.spotify.com/album/1",
+          listId: doom.id,
+          details: {
+            title: "Epicus",
+            artistCredit: "Candlemass",
+            releaseType: "album",
+            isLive: false,
+            originalYear: 1986,
+            recordingYearStart: null,
+            recordingYearEnd: null,
+          },
+          artworkUrl: null,
+        },
+      },
       "membership.add": {
         name: "membership.add",
         args: { listId: doom.id, albumId: nightfall.id },
