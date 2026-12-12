@@ -1,7 +1,7 @@
 ## 1. Saving an album from a list
 
 - [x] 1.1 `album.import` in the mutations, with `importAlbum()`, `planGaps()`, capture's `reuse()` with values to fill, and `findLinkedAlbum` in both stores (design decisions 3 and 4).
-- [x] 1.2 Domain tests: a new album with its values as `user` and no release group, Unsorted, no match by title, reuse with gaps filled, a repeat, Trash, the values check, link refusals, the album limit, an editor in a share.
+- [x] 1.2 Domain tests: a new album with its values as `user` and no release group, Unsorted, no match by title, reuse with gaps filled, a repeat, Trash, the values check, link refusals, the album limit, an editor in a share; `album.import` in the DRIFT-055 list of mutations taking the owner's lock.
 - [x] 1.3 The API's `prepareImportLink` and the runner's case, with tests: a batch saved with links and covers, a repeat, no capture limit, refused links and a missing year (design decision 5).
 - [x] 1.4 The OpenAPI document regenerated.
 
