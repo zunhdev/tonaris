@@ -85,6 +85,25 @@ const isMissing = (value: unknown) =>
 const recordingFields = new Set<EnrichableField>(["recordingYearStart", "recordingYearEnd"]);
 
 /**
+ * What `album` takes from the person's own `values`, for `album.import` (FR-02.13, TS-42): the values it is missing,
+ * each the person's (`user`), and the recording range only when both its years are missing. Its identity stays.
+ */
+export function planGaps(album: EnrichableAlbum, values: EnrichableFields): EnrichmentPlan {
+  const filled: Partial<EnrichableFields> = {};
+  const provenance: ProvenanceEntry[] = [];
+  const recordingMissing = isMissing(album.recordingYearStart) && isMissing(album.recordingYearEnd);
+  for (const field of enrichableFields) {
+    const value = values[field];
+    if (value === null || !isMissing(album[field])) continue;
+    if (recordingFields.has(field) && !recordingMissing) continue;
+    // Each field takes its own value from `values`, of its own type.
+    Object.assign(filled, { [field]: value });
+    provenance.push({ field, source: "user", sourceRef: null, retrievedAt: null });
+  }
+  return { identity: "unchanged", values: filled, provenance };
+}
+
+/**
  * What `album` takes from `facts` (TS-42, TS-44). Only missing values are filled. The recording range is one value:
  * filled only when both its years are missing, and only for an album that is live once filled, so a person's "not
  * live" keeps it free of recording years (TS-46). An album identified as another release group takes nothing.

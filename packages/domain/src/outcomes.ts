@@ -169,7 +169,7 @@ export const outcomeSchema = z.discriminatedUnion("status", [
     seq: z.int().nonnegative(),
     result: z.unknown().meta({
       description:
-        "What the mutation reports. `membership.add` gives `{alreadyInList: boolean}`, true when the album was already in the list (FR-01.7); `album.capture` gives a `CaptureResult`; the others give null.",
+        "What the mutation reports. `membership.add` gives `{alreadyInList: boolean}`, true when the album was already in the list (FR-01.7); `album.capture` and `album.import` give a `CaptureResult`; the others give null.",
     }),
   }),
   failedOutcomeSchema,

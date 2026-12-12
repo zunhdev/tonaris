@@ -80,6 +80,10 @@ export function describeWrite(mutation: Mutation, names: Names): Described {
       );
       return { summary: `Add ${title}`, what: title, subject: capitalized(title) };
     }
+    case "album.import": {
+      const title = quoted(mutation.args.details.title, "an album");
+      return { summary: `Add ${title}`, what: title, subject: capitalized(title) };
+    }
     case "album.update": {
       const title = quoted(mutation.base.title ?? names.album(mutation.args.id), "an album");
       return { summary: `Edit ${title}`, what: `changes to ${title}`, subject: capitalized(title) };

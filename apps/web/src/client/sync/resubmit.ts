@@ -21,6 +21,7 @@ import {
   viewPrefsFields,
   type AccountDefaults,
   type Album,
+  type AlbumImportArgs,
   type CaptureArgs,
   type Container,
   type CustomField,
@@ -58,6 +59,7 @@ type Collections = Pick<
   | "positions"
   | "arrange"
   | "captures"
+  | "imports"
   | "trash"
   | "trashUnits"
 >;
@@ -84,6 +86,7 @@ type Call =
   | "defaults.update"
   | "order"
   | "capture"
+  | "import"
   | "trash.delete"
   | "album.delete"
   | "trash.purge"
@@ -126,6 +129,8 @@ function plan() {
     trashRecoveries: [] as { unitId: string; parentId?: string | null; name?: string }[],
     /** Captures sent again: one request each, as they were (TON-45). */
     captures: [] as CaptureArgs[],
+    /** Imports sent again, as they were: together in one request (FR-02.13). */
+    imports: [] as AlbumImportArgs[],
     /** Notes that `call` is needed; answers `sent`. */
     needs(call: Call): "sent" {
       if (!order.includes(call)) order.push(call);
@@ -212,6 +217,12 @@ function remake(
       if (albums.has(mutation.args.albumId)) return "unchanged";
       planned.captures.push(mutation.args);
       return planned.needs("capture");
+    }
+    case "album.import": {
+      // Sent again as it was; an album saved under its ID means it was saved after all.
+      if (albums.has(mutation.args.albumId)) return "unchanged";
+      planned.imports.push(mutation.args);
+      return planned.needs("import");
     }
     case "link.set":
     case "link.remove": {
@@ -493,6 +504,7 @@ function make(
     defaults,
     arrange,
     captures,
+    imports,
     trash,
     trashUnits,
   }: Collections,
@@ -573,6 +585,9 @@ function make(
       return;
     case "capture":
       captures.send(planned.captures);
+      return;
+    case "import":
+      imports.send(planned.imports);
       return;
     case "trash.delete":
       return sent(trash.deleteContainers(planned.trashDeletes).transaction);

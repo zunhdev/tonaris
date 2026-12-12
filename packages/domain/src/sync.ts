@@ -3,6 +3,7 @@
 // (TON-20) synced albums; folders and lists joined in TON-26 and list entries in TON-27, and each entity type M2
 // adds joins these unions.
 
+import { albumImportArgsSchema } from "./album-import";
 import {
   albumCreateMutationArgsSchema,
   albumFieldsSchema,
@@ -154,6 +155,17 @@ export const albumCaptureSchema = z.object({
   mutationId,
   name: z.literal("album.capture"),
   args: captureArgsSchema,
+});
+
+/**
+ * `album.import`: saves one album from the person's own values and its link, asking no metadata source (FR-02.13). The
+ * owner's album with the same link, in Trash or not, is reused, and gets only the values it is missing. Its result is
+ * a `CaptureResult`.
+ */
+export const albumImportSchema = z.object({
+  mutationId,
+  name: z.literal("album.import"),
+  args: albumImportArgsSchema,
 });
 
 /** `field.create`: defines a custom field, with a choice field's options (FR-03.6), with the client's IDs (TS-10). */
@@ -606,6 +618,7 @@ export const mutationSchema = z
     albumUpdateSchema,
     albumSetArtworkSchema,
     albumCaptureSchema,
+    albumImportSchema,
     fieldCreateSchema,
     fieldRenameSchema,
     fieldValueApplySchema,

@@ -33,7 +33,7 @@ import {
   type Principal,
 } from "@tonaris/domain";
 
-import { prepareCapture, prepareLink, type CaptureDeps } from "../capture";
+import { prepareCapture, prepareImportLink, prepareLink, type CaptureDeps } from "../capture";
 import { deliverInvitation } from "../invitations";
 import type { LogError } from "../observability";
 import type { SyncHub } from "./hub";
@@ -111,6 +111,12 @@ async function run(
   if (mutation.name === "link.set") {
     const link = await prepareLink(mutation.args.url, capture?.readLink);
     return executeMutation(db, principal, mutation, undefined, { link });
+  }
+  // An import asks no provider, so it is neither claimed nor counted as a capture (FR-02.13).
+  if (mutation.name === "album.import") {
+    return executeMutation(db, principal, mutation, undefined, {
+      link: prepareImportLink(mutation.args.link),
+    });
   }
   if (mutation.name !== "album.capture") return executeMutation(db, principal, mutation);
   const claim = await claimMutation(db, principal, mutation);

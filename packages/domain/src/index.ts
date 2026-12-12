@@ -134,6 +134,7 @@ export {
   type ApprovalStatus,
   type PendingApprovals,
 } from "./approvals";
+export { albumImportArgsSchema, importLinkRefusals, type AlbumImportArgs } from "./album-import";
 export {
   captureArgsSchema,
   captureDetailsCandidateSchema,
@@ -356,6 +357,7 @@ export {
 } from "./principals";
 export {
   albumCaptureSchema,
+  albumImportSchema,
   bootstrapSchema,
   changeOps,
   changeSchema,

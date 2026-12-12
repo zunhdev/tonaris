@@ -11,6 +11,7 @@ import { createChangesElsewhere } from "./elsewhere";
 import { createSyncEngine, type Fetch, type SyncEngine, type SyncEngineOptions } from "./engine";
 import { createFieldValueCollection } from "./field-values";
 import { createFieldCollection } from "./fields";
+import { createImports } from "./imports";
 import { createLinkCollection } from "./links";
 import { createContainerCollection, createMembershipCollection } from "./lists";
 import { createOutbox, outboxClock } from "./outbox";
@@ -81,6 +82,12 @@ export function createSyncClient({
     onAdopted: (entry, outcomes) => writer?.restored(entry, outcomes),
   });
   writer = createWriter({ outbox, engine, states, confirmWithinMs: options.confirmWithinMs });
+  const imports = createImports({
+    outbox,
+    engine,
+    states,
+    confirmWithinMs: options.confirmWithinMs,
+  });
   // Captures have a lane of their own: each waits for the edits made before it, and none holds up the edits after.
   const sendCapture = entrySender(options.apiUrl, options.fetch, {
     timeoutMs: options.captureTimeoutMs ?? 120_000,
@@ -186,6 +193,8 @@ export function createSyncClient({
     elsewhere,
     /** Sends captures (TON-45). */
     captures,
+    /** Sends an album list's imports (FR-02.13). */
+    imports,
     /** Loads the kept conflicts, takes over gone tabs' unsent writes, and connects. */
     start(): void {
       void states.restore();

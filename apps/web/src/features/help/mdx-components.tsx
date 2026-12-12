@@ -173,6 +173,12 @@ export const helpComponents: MDXComponents = {
       {children}
     </code>
   ),
+  // A code block, such as a format's example: scrolls sideways rather than wrapping, its code unboxed.
+  pre: ({ children }) => (
+    <pre className="overflow-x-auto rounded-md border border-subtle bg-raised p-3 font-mono text-small leading-relaxed text-fg-primary [&>code]:bg-transparent [&>code]:p-0">
+      {children}
+    </pre>
+  ),
   table: ({ children }) => (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left">{children}</table>

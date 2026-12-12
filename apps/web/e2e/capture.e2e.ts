@@ -4,7 +4,8 @@
 // kept, prefilled or after a failure; a failure kept across a reload; the decision card; a batch's panel and report;
 // already in the list; a kept link replaced from the inspector; with an album open in the inspector, a paste going to
 // its links instead (TON-160); a very long list name staying inside the dialogs (TON-180); and the List field finding
-// lists by typing (TON-181); and a paste while offline saying so (TON-318). Each test signs in with its own account.
+// lists by typing (TON-181); a paste while offline saying so (TON-318); and an album list, refused or offered as a
+// checklist and saved without asking any source (TON-336). Each test signs in with its own account.
 
 import { maxNameLength, type Container } from "@tonaris/domain";
 
@@ -539,4 +540,79 @@ test("with an album open, a paste puts the link on it, with Undo; with none open
   await live(page);
   await rowOf(page, "Grunge", "Bleach").getByRole("gridcell").first().click();
   await expect(linksSection(page).getByRole("link", { name: /Open in Tidal/ })).toBeVisible();
+});
+
+/** An album list (TS-137): Bleach by its fixture link, the others by links no fixture answers. */
+const nirvana = (releaseDate = "1991-09-24") => ({
+  artist: { name: "Nirvana" },
+  albums: [
+    {
+      title: "Bleach",
+      release_date: "1989-06-15",
+      category: "studio_album",
+      url: links.bleachSpotify,
+      cover: { url: "https://covers.e2e.tonaris.test/bleach.jpg" },
+    },
+    {
+      title: "Nevermind",
+      release_date: releaseDate,
+      category: "studio_album",
+      url: "https://tidal.com/album/90000001",
+    },
+    {
+      title: "MTV Unplugged in New York",
+      release_date: "1994-11-01",
+      category: "live_album",
+      url: "https://tidal.com/browse/album/90000002",
+    },
+    {
+      title: "Incesticide",
+      release_date: "1992",
+      category: "compilation",
+      url: "https://tidal.com/album/90000003",
+    },
+  ],
+});
+
+test("an album list pasted onto a list is checked, offered as a checklist, and the chosen albums saved into it (TON-336)", async ({
+  page,
+}) => {
+  await signIn(page, accounts.captureImport);
+  await live(page);
+  await inList(page, "Nirvana");
+  await paste(page, links.bleachSpotify);
+  await expect(rowOf(page, "Nirvana", "Bleach")).toContainText("1989");
+  await saved(page);
+
+  // A list that doesn't fit offers nothing, and says which album.
+  await paste(page, JSON.stringify(nirvana("1991/09/24")));
+  const dialog = page.getByRole("dialog", { name: "Add albums" });
+  await expect(dialog.getByLabel("Links")).toHaveAccessibleDescription(
+    `Album 2 ('Nevermind')'s release_date "1991/09/24" isn't a date like 2001, 2001-08 or 2001-08-28.`,
+  );
+  await expect(dialog.getByRole("list", { name: "Albums to add" })).toHaveCount(0);
+  await expect(listField(dialog)).toHaveText(/Nirvana/);
+
+  // Fixed, it is a checklist with every album ticked, and the one in the list marked.
+  await dialog.getByLabel("Links").fill(JSON.stringify(nirvana(), null, 2));
+  const checklist = dialog.getByRole("list", { name: "Albums to add" });
+  await expect(dialog.getByRole("group", { name: "4 albums by Nirvana" })).toBeVisible();
+  await expect(checklist.getByRole("checkbox", { checked: true })).toHaveCount(4);
+  await expect(checklist.getByRole("listitem").filter({ hasText: "Bleach" })).toContainText(
+    "In this list",
+  );
+  await expect(checklist.getByRole("listitem").filter({ hasText: "Unplugged" })).toContainText(
+    "1994 · Live",
+  );
+  await checklist.getByRole("checkbox", { name: /Incesticide/ }).uncheck();
+  await expect(dialog).toContainText("3 of 4 chosen");
+  expect(await violations(page, '[role="dialog"]')).toEqual([]);
+  await dialog.getByRole("button", { name: "Add 3 albums" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await expect(rowOf(page, "Nirvana", "Nevermind")).toContainText("1991");
+  await expect(rowOf(page, "Nirvana", "MTV Unplugged in New York")).toContainText("1994");
+  await expect(rowOf(page, "Nirvana", "Bleach")).toHaveCount(1);
+  await expect(rowOf(page, "Nirvana", "Incesticide")).toHaveCount(0);
+  await saved(page);
 });

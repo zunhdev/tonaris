@@ -8,59 +8,61 @@ import picture0 from "./pictures/account-data.webp";
 import picture1 from "./pictures/account-delete-account.webp";
 import picture2 from "./pictures/account-profile.webp";
 import picture3 from "./pictures/add-album.webp";
-import picture4 from "./pictures/add-albums-card-labels.webp";
-import picture5 from "./pictures/add-albums-dialog.webp";
-import picture6 from "./pictures/add-albums-new-album.webp";
-import picture7 from "./pictures/add-albums-panel-editing.webp";
-import picture8 from "./pictures/add-albums-which-album.webp";
-import picture9 from "./pictures/agents-connected-clients.webp";
-import picture10 from "./pictures/agents-consent.webp";
-import picture11 from "./pictures/browse-album-panel.webp";
-import picture12 from "./pictures/browse-card-links.webp";
-import picture13 from "./pictures/browse-search.webp";
-import picture14 from "./pictures/browse-shortcuts.webp";
-import picture15 from "./pictures/browse-view-options.webp";
-import picture16 from "./pictures/fields-album-panel.webp";
-import picture17 from "./pictures/fields-settings.webp";
-import picture18 from "./pictures/fields-type-locked.webp";
-import picture19 from "./pictures/help-account-menu.webp";
-import picture20 from "./pictures/open-in.webp";
-import picture21 from "./pictures/organize-add-to-list.webp";
-import picture22 from "./pictures/organize-album-lists.webp";
-import picture23 from "./pictures/organize-description.webp";
-import picture24 from "./pictures/organize-edit-mode.webp";
-import picture25 from "./pictures/organize-folder-cards.webp";
-import picture26 from "./pictures/organize-icon-picker.webp";
-import picture27 from "./pictures/organize-move-to.webp";
-import picture28 from "./pictures/organize-selection-bar.webp";
-import picture29 from "./pictures/phone-agents-approval.webp";
-import picture30 from "./pictures/phone-album-sheet.webp";
-import picture31 from "./pictures/phone-collection.webp";
-import picture32 from "./pictures/phone-list.webp";
-import picture33 from "./pictures/reference-usage.webp";
-import picture34 from "./pictures/saving-offline.webp";
-import picture35 from "./pictures/share-dialog.webp";
-import picture36 from "./pictures/share-editing.webp";
-import picture37 from "./pictures/share-move-confirm.webp";
-import picture38 from "./pictures/share-person-page.webp";
-import picture39 from "./pictures/share-shared-view.webp";
-import picture40 from "./pictures/share-turn-off-link.webp";
-import picture41 from "./pictures/sign-in.webp";
-import picture42 from "./pictures/start-here-install-preferences.webp";
-import picture43 from "./pictures/trash-delete-album.webp";
-import picture44 from "./pictures/trash-view.webp";
-import picture45 from "./pictures/workspace.webp";
+import picture4 from "./pictures/add-albums-album-list.webp";
+import picture5 from "./pictures/add-albums-card-labels.webp";
+import picture6 from "./pictures/add-albums-dialog.webp";
+import picture7 from "./pictures/add-albums-new-album.webp";
+import picture8 from "./pictures/add-albums-panel-editing.webp";
+import picture9 from "./pictures/add-albums-which-album.webp";
+import picture10 from "./pictures/agents-connected-clients.webp";
+import picture11 from "./pictures/agents-consent.webp";
+import picture12 from "./pictures/browse-album-panel.webp";
+import picture13 from "./pictures/browse-card-links.webp";
+import picture14 from "./pictures/browse-search.webp";
+import picture15 from "./pictures/browse-shortcuts.webp";
+import picture16 from "./pictures/browse-view-options.webp";
+import picture17 from "./pictures/fields-album-panel.webp";
+import picture18 from "./pictures/fields-settings.webp";
+import picture19 from "./pictures/fields-type-locked.webp";
+import picture20 from "./pictures/help-account-menu.webp";
+import picture21 from "./pictures/open-in.webp";
+import picture22 from "./pictures/organize-add-to-list.webp";
+import picture23 from "./pictures/organize-album-lists.webp";
+import picture24 from "./pictures/organize-description.webp";
+import picture25 from "./pictures/organize-edit-mode.webp";
+import picture26 from "./pictures/organize-folder-cards.webp";
+import picture27 from "./pictures/organize-icon-picker.webp";
+import picture28 from "./pictures/organize-move-to.webp";
+import picture29 from "./pictures/organize-selection-bar.webp";
+import picture30 from "./pictures/phone-agents-approval.webp";
+import picture31 from "./pictures/phone-album-sheet.webp";
+import picture32 from "./pictures/phone-collection.webp";
+import picture33 from "./pictures/phone-list.webp";
+import picture34 from "./pictures/reference-usage.webp";
+import picture35 from "./pictures/saving-offline.webp";
+import picture36 from "./pictures/share-dialog.webp";
+import picture37 from "./pictures/share-editing.webp";
+import picture38 from "./pictures/share-move-confirm.webp";
+import picture39 from "./pictures/share-person-page.webp";
+import picture40 from "./pictures/share-shared-view.webp";
+import picture41 from "./pictures/share-turn-off-link.webp";
+import picture42 from "./pictures/sign-in.webp";
+import picture43 from "./pictures/start-here-install-preferences.webp";
+import picture44 from "./pictures/trash-delete-album.webp";
+import picture45 from "./pictures/trash-view.webp";
+import picture46 from "./pictures/workspace.webp";
 
 export const helpPages = [
   {"slug":"start-here/what-tonaris-is","section":"start-here","title":"What Tonaris is","summary":"A home for the albums you care about, sorted your way, that opens each one in the service you listen with.","order":1,"device":"any","keywords":["what is tonaris","about","overview","introduction","how it works","what is it","explained"],"related":["start-here/your-first-ten-minutes","start-here/joining-and-signing-in"],"headings":[{"id":"five-ideas","text":"Five ideas","depth":2},{"id":"albums","text":"Albums","depth":3},{"id":"lists","text":"Lists","depth":3},{"id":"folders","text":"Folders","depth":3},{"id":"unsorted","text":"Unsorted","depth":3},{"id":"your-streaming-services","text":"Your streaming services","depth":3},{"id":"what-else-it-does","text":"What else it does","depth":2}]},
   {"slug":"start-here/your-first-ten-minutes","section":"start-here","title":"Your first ten minutes","summary":"Make a list, add an album to it from a link, and play it in your streaming service.","order":2,"device":"computer","keywords":["getting started","tutorial","first steps","begin","new user","quick start","setup"],"related":["start-here/what-tonaris-is","start-here/joining-and-signing-in"],"headings":[{"id":"1-make-a-list","text":"1. Make a list","depth":2},{"id":"2-copy-an-albums-link","text":"2. Copy an album's link","depth":2},{"id":"3-add-the-album","text":"3. Add the album","depth":2},{"id":"4-play-it","text":"4. Play it","depth":2},{"id":"5-make-it-yours","text":"5. Make it yours","depth":2},{"id":"where-to-go-next","text":"Where to go next","depth":2}]},
   {"slug":"start-here/joining-and-signing-in","section":"start-here","title":"Joining and signing in","summary":"Tonaris has no passwords. You sign in with a code sent to your email, or with a passkey.","order":3,"device":"any","keywords":["login","log in","sign up","register","password","account","invitation","invite","join","code","passkey","sign out","logout"],"related":["start-here/your-first-ten-minutes"],"headings":[{"id":"joining-tonaris","text":"Joining Tonaris","depth":2},{"id":"signing-in","text":"Signing in","depth":2},{"id":"signing-in-with-a-passkey","text":"Signing in with a passkey","depth":2},{"id":"signing-out","text":"Signing out","depth":2},{"id":"lost-access-to-your-email","text":"Lost access to your email?","depth":2}]},
   {"slug":"start-here/install-the-app","section":"start-here","title":"Install Tonaris as an app","summary":"Install Tonaris from your browser, and it opens in a window of its own, from your Dock, Start menu or Home Screen, like any other app.","order":4,"device":"any","keywords":["desktop app","download","app store","mac app","windows app","iphone app","android app","PWA","home screen","dock","taskbar","shortcut","uninstall"],"related":["start-here/joining-and-signing-in","phone/on-your-phone"],"headings":[{"id":"what-changes-once-its-installed","text":"What changes once it's installed","depth":2},{"id":"on-a-computer","text":"On a computer","depth":2},{"id":"chrome","text":"Chrome","depth":3},{"id":"microsoft-edge","text":"Microsoft Edge","depth":3},{"id":"safari-on-a-mac","text":"Safari on a Mac","depth":3},{"id":"firefox","text":"Firefox","depth":3},{"id":"on-a-phone-or-tablet","text":"On a phone or tablet","depth":2},{"id":"iphone-and-ipad","text":"iPhone and iPad","depth":3},{"id":"android","text":"Android","depth":3},{"id":"remove-the-app","text":"Remove the app","depth":2}]},
-  {"slug":"add-albums/paste-links","section":"add-albums","title":"Add albums by pasting links","summary":"Paste a link to an album or a song from Spotify, Apple Music, Qobuz, Tidal or YouTube Music, and Tonaris adds the album with its title, artist, year and cover.","order":1,"device":"computer","keywords":["import","add music","add record","URL","copy link","share link","bulk add","many albums at once","duplicate","already added","not working"],"related":["add-albums/choose-a-match","add-albums/add-by-hand","reference/services-and-links"],"headings":[{"id":"which-links-work","text":"Which links work","depth":2},{"id":"copy-a-link","text":"Copy a link","depth":2},{"id":"add-albums-from-links","text":"Add albums from links","depth":2},{"id":"paste-straight-into-a-list","text":"Paste straight into a list","depth":2},{"id":"while-tonaris-works","text":"While Tonaris works","depth":2},{"id":"albums-you-already-have","text":"Albums you already have","depth":2},{"id":"when-a-link-doesnt-work","text":"When a link doesn't work","depth":2},{"id":"limits","text":"Limits","depth":2}]},
+  {"slug":"add-albums/paste-links","section":"add-albums","title":"Add albums by pasting links","summary":"Paste a link to an album or a song from Spotify, Apple Music, Qobuz, Tidal or YouTube Music, and Tonaris adds the album with its title, artist, year and cover.","order":1,"device":"computer","keywords":["import","add music","add record","URL","copy link","share link","bulk add","many albums at once","duplicate","already added","not working"],"related":["add-albums/choose-a-match","add-albums/import-an-album-list","add-albums/add-by-hand","reference/services-and-links"],"headings":[{"id":"which-links-work","text":"Which links work","depth":2},{"id":"copy-a-link","text":"Copy a link","depth":2},{"id":"add-albums-from-links","text":"Add albums from links","depth":2},{"id":"paste-straight-into-a-list","text":"Paste straight into a list","depth":2},{"id":"while-tonaris-works","text":"While Tonaris works","depth":2},{"id":"albums-you-already-have","text":"Albums you already have","depth":2},{"id":"when-a-link-doesnt-work","text":"When a link doesn't work","depth":2},{"id":"limits","text":"Limits","depth":2}]},
   {"slug":"add-albums/choose-a-match","section":"add-albums","title":"When Tonaris asks you to choose","summary":"When a link could mean more than one album, or Tonaris can't find the album, it saves nothing until you choose the album or enter its details.","order":2,"device":"computer","keywords":["wrong album","which album","not found","can't find album","missing album","match","decide later","needs you","needs your choice","album details"],"related":["add-albums/paste-links","add-albums/add-by-hand"],"headings":[{"id":"where-the-question-shows","text":"Where the question shows","depth":2},{"id":"choose-among-several-albums","text":"Choose among several albums","depth":2},{"id":"when-tonaris-cant-find-the-album","text":"When Tonaris can't find the album","depth":2},{"id":"after-you-choose","text":"After you choose","depth":2},{"id":"stop-a-question","text":"Stop a question","depth":2}]},
-  {"slug":"add-albums/add-by-hand","section":"add-albums","title":"Add an album by hand","summary":"Choose Add album, then Enter manually, and type the album's title, artist and year. Everything else is optional.","order":3,"device":"computer","keywords":["manual","type in","create album","new album","not on Spotify","not on streaming","vinyl only","bootleg","without a link","form"],"related":["add-albums/paste-links","add-albums/fix-details","fields/custom-fields"],"headings":[{"id":"open-the-form","text":"Open the form","depth":2},{"id":"what-you-must-fill-in","text":"What you must fill in","depth":2},{"id":"what-you-can-add","text":"What you can add","depth":2},{"id":"choose-its-list","text":"Choose its list","depth":2},{"id":"save-it","text":"Save it","depth":2}]},
-  {"slug":"add-albums/where-details-come-from","section":"add-albums","title":"Where album details come from","summary":"Tonaris takes an album's title, artist, year and type from MusicBrainz, and its cover from the Cover Art Archive, and fills in only what's missing.","order":4,"device":"any","keywords":["metadata","wrong year","wrong cover","remaster","deluxe edition","reissue","vinyl","release date","rec.","recording year","recorded","classical","source","database","info"],"related":["add-albums/fix-details","browse/album-panel","browse/covers-or-rows"],"headings":[{"id":"musicbrainz-and-the-cover-art-archive","text":"MusicBrainz and the Cover Art Archive","depth":2},{"id":"albums-not-editions","text":"Albums, not editions","depth":2},{"id":"which-year-an-album-shows","text":"Which year an album shows","depth":2},{"id":"release-types","text":"Release types","depth":2},{"id":"your-edits-stay","text":"Your edits stay","depth":2},{"id":"what-properties-shows","text":"What Properties shows","depth":2}]},
-  {"slug":"add-albums/fix-details","section":"add-albums","title":"Fix an album's details, cover and links","summary":"In Editing mode, change an album's title, artist or year in its row, or anything about it in the album panel. Every list it's in shows the change.","order":5,"device":"computer","keywords":["edit album","change year","rename album","wrong title","typo","wrong cover","change artwork","album art","wrong link","broken link","correct"],"related":["add-albums/where-details-come-from","organize/viewing-and-editing","browse/album-panel"],"headings":[{"id":"edit-in-a-row","text":"Edit in a row","depth":2},{"id":"edit-in-the-album-panel","text":"Edit in the album panel","depth":2},{"id":"change-the-cover","text":"Change the cover","depth":2},{"id":"add-replace-or-remove-a-link","text":"Add, replace or remove a link","depth":2},{"id":"paste-a-link-onto-an-open-album","text":"Paste a link onto an open album","depth":2},{"id":"if-the-album-changed-on-another-device","text":"If the album changed on another device","depth":2}]},
+  {"slug":"add-albums/import-an-album-list","section":"add-albums","title":"Import an album list","summary":"Add many albums in one go from an album list, a short JSON text with each album's title, year, link and cover. album-covers makes one for any artist, and you can write one yourself or with an AI agent.","order":3,"device":"computer","keywords":["import","JSON","album-covers","covers","discography","all albums by an artist","artist's albums","bulk import","file","schema","format","ChatGPT","Claude"],"related":["add-albums/paste-links","add-albums/fix-details","reference/limits"],"headings":[{"id":"make-an-album-list","text":"Make an album list","depth":2},{"id":"import-it","text":"Import it","depth":2},{"id":"what-tonaris-saves","text":"What Tonaris saves","depth":2},{"id":"albums-you-already-have","text":"Albums you already have","depth":2},{"id":"when-a-list-doesnt-fit","text":"When a list doesn't fit","depth":2},{"id":"the-format","text":"The format","depth":2},{"id":"the-list","text":"The list","depth":3},{"id":"each-album","text":"Each album","depth":3}]},
+  {"slug":"add-albums/add-by-hand","section":"add-albums","title":"Add an album by hand","summary":"Choose Add album, then Enter manually, and type the album's title, artist and year. Everything else is optional.","order":4,"device":"computer","keywords":["manual","type in","create album","new album","not on Spotify","not on streaming","vinyl only","bootleg","without a link","form"],"related":["add-albums/paste-links","add-albums/fix-details","fields/custom-fields"],"headings":[{"id":"open-the-form","text":"Open the form","depth":2},{"id":"what-you-must-fill-in","text":"What you must fill in","depth":2},{"id":"what-you-can-add","text":"What you can add","depth":2},{"id":"choose-its-list","text":"Choose its list","depth":2},{"id":"save-it","text":"Save it","depth":2}]},
+  {"slug":"add-albums/where-details-come-from","section":"add-albums","title":"Where album details come from","summary":"Tonaris takes an album's title, artist, year and type from MusicBrainz, and its cover from the Cover Art Archive, and fills in only what's missing.","order":5,"device":"any","keywords":["metadata","wrong year","wrong cover","remaster","deluxe edition","reissue","vinyl","release date","rec.","recording year","recorded","classical","source","database","info"],"related":["add-albums/fix-details","browse/album-panel","browse/covers-or-rows"],"headings":[{"id":"musicbrainz-and-the-cover-art-archive","text":"MusicBrainz and the Cover Art Archive","depth":2},{"id":"albums-not-editions","text":"Albums, not editions","depth":2},{"id":"which-year-an-album-shows","text":"Which year an album shows","depth":2},{"id":"release-types","text":"Release types","depth":2},{"id":"your-edits-stay","text":"Your edits stay","depth":2},{"id":"what-properties-shows","text":"What Properties shows","depth":2}]},
+  {"slug":"add-albums/fix-details","section":"add-albums","title":"Fix an album's details, cover and links","summary":"In Editing mode, change an album's title, artist or year in its row, or anything about it in the album panel. Every list it's in shows the change.","order":6,"device":"computer","keywords":["edit album","change year","rename album","wrong title","typo","wrong cover","change artwork","album art","wrong link","broken link","correct"],"related":["add-albums/where-details-come-from","organize/viewing-and-editing","browse/album-panel"],"headings":[{"id":"edit-in-a-row","text":"Edit in a row","depth":2},{"id":"edit-in-the-album-panel","text":"Edit in the album panel","depth":2},{"id":"change-the-cover","text":"Change the cover","depth":2},{"id":"add-replace-or-remove-a-link","text":"Add, replace or remove a link","depth":2},{"id":"paste-a-link-onto-an-open-album","text":"Paste a link onto an open album","depth":2},{"id":"if-the-album-changed-on-another-device","text":"If the album changed on another device","depth":2}]},
   {"slug":"organize/folders-and-lists","section":"organize","title":"Folders and lists","summary":"Lists hold albums. Folders hold lists and other folders, so you can sort your lists the way you think about music.","order":1,"device":"computer","keywords":["playlist","new playlist","rename playlist","category","group","subfolder","directory","tree","nested","duplicate name"],"related":["organize/lists-in-and-out","organize/move-and-rearrange","organize/colors-icons-descriptions"],"headings":[{"id":"what-each-one-holds","text":"What each one holds","depth":2},{"id":"make-a-folder-or-list","text":"Make a folder or list","depth":2},{"id":"rename-a-folder-or-list","text":"Rename a folder or list","depth":2},{"id":"names","text":"Names","depth":2},{"id":"how-many-you-can-have","text":"How many you can have","depth":2},{"id":"a-folders-page","text":"A folder's page","depth":2}]},
   {"slug":"organize/one-album-many-lists","section":"organize","title":"One album, many lists, and Unsorted","summary":"Each album is in your collection once, and can be in as many lists as you like. Albums in no list wait in Unsorted.","order":2,"device":"any","keywords":["duplicate","same album twice","linked","uncategorized","unfiled","missing album","where did my album go","deleted playlist","playlist","orphan"],"related":["organize/lists-in-and-out","trash/remove-delete-undo"],"headings":[{"id":"one-album-in-many-lists","text":"One album in many lists","depth":2},{"id":"unsorted","text":"Unsorted","depth":2},{"id":"deleting-a-list-keeps-its-albums","text":"Deleting a list keeps its albums","depth":2}]},
   {"slug":"organize/lists-in-and-out","section":"organize","title":"Put albums in lists and take them out","summary":"An album can be in as many lists as you like. Taking it out of a list never deletes it.","order":3,"device":"computer","keywords":["playlist","add to playlist","remove from playlist","tick","select all","multi-select","bulk","batch","drag and drop","tag"],"related":["organize/one-album-many-lists","trash/remove-delete-undo"],"headings":[{"id":"add-an-album-to-a-list","text":"Add an album to a list","depth":2},{"id":"drag-an-album-onto-a-list","text":"Drag an album onto a list","depth":2},{"id":"work-with-several-albums","text":"Work with several albums","depth":2},{"id":"take-an-album-out-of-a-list","text":"Take an album out of a list","depth":2},{"id":"remove-or-delete","text":"Remove or delete?","depth":2}]},
@@ -111,6 +113,7 @@ export const helpContent: Record<HelpSlug, () => Promise<{ default: MDXContent }
   "start-here/install-the-app": () => import("./content/start-here/install-the-app.mdx"),
   "add-albums/paste-links": () => import("./content/add-albums/paste-links.mdx"),
   "add-albums/choose-a-match": () => import("./content/add-albums/choose-a-match.mdx"),
+  "add-albums/import-an-album-list": () => import("./content/add-albums/import-an-album-list.mdx"),
   "add-albums/add-by-hand": () => import("./content/add-albums/add-by-hand.mdx"),
   "add-albums/where-details-come-from": () => import("./content/add-albums/where-details-come-from.mdx"),
   "add-albums/fix-details": () => import("./content/add-albums/fix-details.mdx"),
@@ -160,48 +163,49 @@ export const helpPictures = {
   "account-delete-account": { src: picture1, ...{"width":608,"height":608} },
   "account-profile": { src: picture2, ...{"width":1200,"height":860} },
   "add-album": { src: picture3, ...{"width":608,"height":426} },
-  "add-albums-card-labels": { src: picture4, ...{"width":1180,"height":278} },
-  "add-albums-dialog": { src: picture5, ...{"width":608,"height":426} },
-  "add-albums-new-album": { src: picture6, ...{"width":608,"height":900} },
-  "add-albums-panel-editing": { src: picture7, ...{"width":380,"height":1300} },
-  "add-albums-which-album": { src: picture8, ...{"width":744,"height":172} },
-  "agents-connected-clients": { src: picture9, ...{"width":656,"height":205} },
-  "agents-consent": { src: picture10, ...{"width":398,"height":504} },
-  "browse-album-panel": { src: picture11, ...{"width":1176,"height":1500} },
-  "browse-card-links": { src: picture12, ...{"width":1180,"height":540} },
-  "browse-search": { src: picture13, ...{"width":672,"height":297} },
-  "browse-shortcuts": { src: picture14, ...{"width":544,"height":1200} },
-  "browse-view-options": { src: picture15, ...{"width":602,"height":402} },
-  "fields-album-panel": { src: picture16, ...{"width":379,"height":293} },
-  "fields-settings": { src: picture17, ...{"width":1200,"height":900} },
-  "fields-type-locked": { src: picture18, ...{"width":1200,"height":900} },
-  "help-account-menu": { src: picture19, ...{"width":247,"height":268} },
-  "open-in": { src: picture20, ...{"width":382,"height":478} },
-  "organize-add-to-list": { src: picture21, ...{"width":560,"height":412} },
-  "organize-album-lists": { src: picture22, ...{"width":379,"height":101} },
-  "organize-description": { src: picture23, ...{"width":712,"height":162} },
-  "organize-edit-mode": { src: picture24, ...{"width":1208,"height":172} },
-  "organize-folder-cards": { src: picture25, ...{"width":854,"height":520} },
-  "organize-icon-picker": { src: picture26, ...{"width":528,"height":526} },
-  "organize-move-to": { src: picture27, ...{"width":560,"height":352} },
-  "organize-selection-bar": { src: picture28, ...{"width":1216,"height":311} },
-  "phone-agents-approval": { src: picture29, ...{"width":390,"height":844} },
-  "phone-album-sheet": { src: picture30, ...{"width":390,"height":844} },
-  "phone-collection": { src: picture31, ...{"width":390,"height":844} },
-  "phone-list": { src: picture32, ...{"width":390,"height":844} },
-  "reference-usage": { src: picture33, ...{"width":656,"height":126} },
-  "saving-offline": { src: picture34, ...{"width":1440,"height":900} },
-  "share-dialog": { src: picture35, ...{"width":608,"height":361} },
-  "share-editing": { src: picture36, ...{"width":1200,"height":420} },
-  "share-move-confirm": { src: picture37, ...{"width":496,"height":216} },
-  "share-person-page": { src: picture38, ...{"width":1200,"height":560} },
-  "share-shared-view": { src: picture39, ...{"width":1200,"height":360} },
-  "share-turn-off-link": { src: picture40, ...{"width":608,"height":405} },
-  "sign-in": { src: picture41, ...{"width":1440,"height":900} },
-  "start-here-install-preferences": { src: picture42, ...{"width":416,"height":130} },
-  "trash-delete-album": { src: picture43, ...{"width":496,"height":248} },
-  "trash-view": { src: picture44, ...{"width":1184,"height":176} },
-  "workspace": { src: picture45, ...{"width":1440,"height":900} },
+  "add-albums-album-list": { src: picture4, ...{"width":608,"height":582} },
+  "add-albums-card-labels": { src: picture5, ...{"width":1180,"height":278} },
+  "add-albums-dialog": { src: picture6, ...{"width":608,"height":426} },
+  "add-albums-new-album": { src: picture7, ...{"width":608,"height":900} },
+  "add-albums-panel-editing": { src: picture8, ...{"width":380,"height":1300} },
+  "add-albums-which-album": { src: picture9, ...{"width":744,"height":172} },
+  "agents-connected-clients": { src: picture10, ...{"width":656,"height":205} },
+  "agents-consent": { src: picture11, ...{"width":398,"height":504} },
+  "browse-album-panel": { src: picture12, ...{"width":1176,"height":1500} },
+  "browse-card-links": { src: picture13, ...{"width":1180,"height":540} },
+  "browse-search": { src: picture14, ...{"width":672,"height":297} },
+  "browse-shortcuts": { src: picture15, ...{"width":544,"height":1200} },
+  "browse-view-options": { src: picture16, ...{"width":602,"height":402} },
+  "fields-album-panel": { src: picture17, ...{"width":379,"height":293} },
+  "fields-settings": { src: picture18, ...{"width":1200,"height":900} },
+  "fields-type-locked": { src: picture19, ...{"width":1200,"height":900} },
+  "help-account-menu": { src: picture20, ...{"width":247,"height":268} },
+  "open-in": { src: picture21, ...{"width":382,"height":478} },
+  "organize-add-to-list": { src: picture22, ...{"width":560,"height":412} },
+  "organize-album-lists": { src: picture23, ...{"width":379,"height":101} },
+  "organize-description": { src: picture24, ...{"width":712,"height":162} },
+  "organize-edit-mode": { src: picture25, ...{"width":1208,"height":172} },
+  "organize-folder-cards": { src: picture26, ...{"width":854,"height":520} },
+  "organize-icon-picker": { src: picture27, ...{"width":528,"height":526} },
+  "organize-move-to": { src: picture28, ...{"width":560,"height":352} },
+  "organize-selection-bar": { src: picture29, ...{"width":1216,"height":311} },
+  "phone-agents-approval": { src: picture30, ...{"width":390,"height":844} },
+  "phone-album-sheet": { src: picture31, ...{"width":390,"height":844} },
+  "phone-collection": { src: picture32, ...{"width":390,"height":844} },
+  "phone-list": { src: picture33, ...{"width":390,"height":844} },
+  "reference-usage": { src: picture34, ...{"width":656,"height":126} },
+  "saving-offline": { src: picture35, ...{"width":1440,"height":900} },
+  "share-dialog": { src: picture36, ...{"width":608,"height":361} },
+  "share-editing": { src: picture37, ...{"width":1200,"height":420} },
+  "share-move-confirm": { src: picture38, ...{"width":496,"height":216} },
+  "share-person-page": { src: picture39, ...{"width":1200,"height":560} },
+  "share-shared-view": { src: picture40, ...{"width":1200,"height":360} },
+  "share-turn-off-link": { src: picture41, ...{"width":608,"height":405} },
+  "sign-in": { src: picture42, ...{"width":1440,"height":900} },
+  "start-here-install-preferences": { src: picture43, ...{"width":416,"height":130} },
+  "trash-delete-album": { src: picture44, ...{"width":496,"height":248} },
+  "trash-view": { src: picture45, ...{"width":1184,"height":176} },
+  "workspace": { src: picture46, ...{"width":1440,"height":900} },
 } as const;
 
 export type HelpPictureName = keyof typeof helpPictures;

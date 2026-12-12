@@ -16,6 +16,7 @@ import {
 import {
   actingUserId,
   failure,
+  importLinkRefusals,
   linkEntityId,
   type AlbumFacts,
   type CaptureArgs,
@@ -30,6 +31,7 @@ import {
 } from "@tonaris/domain";
 import {
   identificationOutcome,
+  parseLink,
   ProviderUnavailableError,
   readLink,
   safeFetch,
@@ -223,6 +225,26 @@ export async function prepareLink(
   const parsed = await read(input);
   if (parsed.status === "failed") return parsed;
   const { link } = parsed;
+  return {
+    status: "parsed",
+    link: { service: link.service, url: link.url, entityId: linkEntityId(link) },
+  };
+}
+
+/**
+ * An `album.import`'s link as the command needs it (FR-02.13, TS-137): read locally, never fetched, so a short link is
+ * refused, and so is any link but an album's (TS-40).
+ */
+export function prepareImportLink(input: string): PreparedLink {
+  const parsed = parseLink(input);
+  if (parsed.status === "failed") return parsed;
+  if (parsed.status === "short") {
+    return { status: "failed", failure: failure("unsupported_link", importLinkRefusals.short) };
+  }
+  const { link } = parsed;
+  if (link.kind !== "album") {
+    return { status: "failed", failure: failure("unsupported_link", importLinkRefusals.notAlbum) };
+  }
   return {
     status: "parsed",
     link: { service: link.service, url: link.url, entityId: linkEntityId(link) },

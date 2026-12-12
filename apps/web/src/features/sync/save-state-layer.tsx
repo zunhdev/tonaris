@@ -224,9 +224,11 @@ function useSettledToasts(
 
 const albums = (n: number) => (n === 1 ? "1 album" : `${n} albums`);
 
-/** How a report's toast and announcement count its writes: albums for a batch of captures (DS-48). */
+/** How a report's toast and announcement count its writes: albums for a batch of captures or imports (DS-48). */
 function wordsFor(report: BatchReport): { count: (n: number) => string; verb: string } {
-  return report.items.every((item) => item.mutation.name === "album.capture")
+  return report.items.every(
+    (item) => item.mutation.name === "album.capture" || item.mutation.name === "album.import",
+  )
     ? { count: albums, verb: "add" }
     : { count: changes, verb: "save" };
 }
