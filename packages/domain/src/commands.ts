@@ -3,6 +3,7 @@
 // A command decides; it never commits. Rejections change nothing (X-05). Each aggregate's commands live in its own
 // module; `runCommand` sends every mutation to its command.
 
+import { importAlbum } from "./album-import";
 import { createAlbum, setArtwork, updateAlbum, type Album } from "./albums";
 import { captureAlbum, type CaptureSource } from "./capture";
 import type { CollectionStore } from "./collection-store";
@@ -79,7 +80,8 @@ export type CommandResult =
 
 /**
  * `now` is the time a command records, such as when an album joined a list; the current time if absent. `capture`
- * is what the API found for an `album.capture` before the lock, and `link` how it read a `link.set`'s URL.
+ * is what the API found for an `album.capture` before the lock, and `link` how it read a `link.set`'s or an
+ * `album.import`'s URL.
  */
 export type CommandContext = {
   principal: Principal;
@@ -132,6 +134,7 @@ export function mutationTarget(mutation: Mutation): MutationTarget | undefined {
       return container(mutation.args.id);
     case "album.create":
     case "album.capture":
+    case "album.import":
       return container(mutation.args.listId);
     case "membership.add":
     case "membership.remove":
@@ -191,6 +194,7 @@ const handlers = {
   "album.update": ({ args, base }, context) => updateAlbum(args, base, context),
   "album.setArtwork": ({ args, base }, context) => setArtwork(args, base, context),
   "album.capture": ({ args }, context) => captureAlbum(args, context.capture, context),
+  "album.import": ({ args }, context) => importAlbum(args, context),
   "field.create": ({ args }, context) => createField(args, context),
   "field.rename": ({ args, base }, context) => renameField(args, base, context),
   "fieldValue.apply": ({ args }, context) => applyField(args, context),

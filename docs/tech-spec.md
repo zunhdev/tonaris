@@ -452,7 +452,7 @@ At a limit, only the new item is rejected, with `capacity_exceeded` (albums) or 
   - `album.create` and a capture making a new record check every album row of the owner, Trash included;
   - reuse, re-addition and restore never create a record, so they work at the limit;
   - the refusal is "You've reached 50,000 albums (including Trash). Permanently delete albums from Trash or remove albums to add more."
-- **Captures** (`maxCapturesPerHour`): the mutation runner counts the account's `album.capture` mutations received in the last hour, this one excepted. *Since TON-216:* only those that saved an album or are still running count, so a refused, failed or unfinished capture doesn't extend the wait (DRIFT-065). *Built in P-TON-47 (FR-07.19):* an editor's captures into a share count against the editor, whose `mutations` rows they are; the album, container and entry limits are the owner's. At 100 it answers `rate_limited` before asking any provider: "You've added 100 albums from links in the last hour. Try again later, or enter an album manually."
+- **Captures** (`maxCapturesPerHour`): the mutation runner counts the account's `album.capture` mutations received in the last hour, this one excepted. *Since TON-216:* only those that saved an album or are still running count, so a refused, failed or unfinished capture doesn't extend the wait (DRIFT-065). *Built in P-TON-47 (FR-07.19):* an editor's captures into a share count against the editor, whose `mutations` rows they are; the album, container and entry limits are the owner's. At 100 it answers `rate_limited` before asking any provider: "You've added 100 albums from links in the last hour. Try again later, or enter an album manually." *Since TON-336:* `album.import` asks no provider and isn't counted (TS-137).
 - **MCP's per-grant rates** came with TON-85 (TS-66).
 - **Saved shared references** (`maxSavedReferences`, TON-216): saving one from a link past 100 is refused with `limit_exceeded`, "You keep 100 folders and lists in Shared with me. Remove one to keep this." One kept already is updated, and accepting an invitation always works, since someone chose the person (the creator's decision, 14 November 2026).
 - **Exports** (`maxExportsPerHour`) came with TON-89 (TS-80): 5 per account per hour, counted in memory like the sign-in limits. The sixth answers `rate_limited` with `Retry-After`: "You've exported your data 5 times in the last hour. Try again in {n} minutes."
@@ -1183,6 +1183,21 @@ The legal review is done: the [G1 terms review](spikes/2026-10-19-g1-terms-revie
   - **A new album** takes the capture's `albumId`, MusicBrainz's values or the person's details, the release group, the front's address and the link.
   - **Refusals are checked before anything is written:** the destination, the entry limit, and an ID already taken.
   - **The result** is `{albumId, match: created | reused | restored, alreadyInList, keptLink}` (DS-48).
+
+**TS-137 Album lists (Decided 12 December 2026; FR-02.13; built in TON-336).** An album list is imported without asking any metadata source.
+
+- **The format** is defined once, by the Zod schema in `apps/web/src/features/capture/album-list.ts`, and documented in Help's `add-albums/import-an-album-list`; the two change together. It is album-covers' `--json` output, generalized:
+  - the list: `albums` (1 to `maxBatchItems`), `artist {name}` unless every album has its own, and an optional `provider`, one of `streamingServices`;
+  - each album: `title`, `release_date` (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`) and `url`, and optionally `artist {name}`, `category` (`studio_album`, `live_album`, `ep`, `single`, `compilation`) and `cover {url}`;
+  - other fields are ignored, so album-covers' `country`, `badges`, `artist.id` and cover sizes pass. Its one-album output (`album`, no artist) is refused with its own reason.
+- **Checked in the client, whole,** before the checklist shows: the shape, then each album: a title, an artist of its own or the list's, `maxAlbumTextLength`, the date's pattern with a year from 1, the url read by `parseLink()` (TS-40) as a full album link (of `provider`'s service, when given), no canonical url twice, and an `https` cover (`isArtworkUrl`). The first problem refuses the list, naming "Album 3 ('Iowa')".
+- **Mapping:** `studio_album` is Album and not live, `live_album` Album and live, `ep`, `single` and `compilation` their types with Live unknown; no category leaves both unknown. The date's year is the original year; recording years stay unknown (FR-02.8). The link is kept canonical.
+- **`album.import {albumId, link, listId, details, artworkUrl}`,** one per chosen album, all sent as one request in the main lane and reported as one batch (`client.imports`). It has no `base`: a retry sends it again as it was. Its result is a `CaptureResult`; `keptLink` is always null, since only an album with the same link is reused.
+- **The API** reads the link locally with `prepareImportLink()`, refusing a short link and any link but an album's (`importLinkRefusals`), and passes it as `context.link`. The runner neither claims the mutation nor counts it as a capture (TS-18), and asks no provider.
+- **The command,** `importAlbum()` in `packages/domain/src/album-import.ts`, checks the values with `albumProblem()` first, even for a reused album; takes the owner as a capture does (FR-07.19); finds the linked album under the lock with `store.findLinkedAlbum()`, active first, and outside Trash only for an editor (FR-07.20); then:
+  - reuses it through capture's `reuse()`, restored from Trash if need be, with `planGaps()` filling its null values, the recording range only when both years are null, each as `user` (TS-15, TS-42);
+  - or creates the album with no release group, every value and the artwork as `user`, and the link.
+- **Not through MCP:** agents add albums with `add_albums`' details, which are matched (FR-10.5).
 
 **TS-45 Classification mapping (Decided; FR-02.8, FR-05.9).**
 

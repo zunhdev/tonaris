@@ -344,6 +344,16 @@ export function memoryStore({
       unitRows.delete(unitId);
       return Promise.resolve();
     },
+    findLinkedAlbum: (ownerId, service, entityId, activeOnly) => {
+      const linked = [...linkRows.entries()]
+        .filter(([, link]) => link.service === service && link.entityId === entityId)
+        .flatMap(([key]) => captureTarget(key.slice(0, key.lastIndexOf(":"))) ?? [])
+        .filter((album) => album.ownerId === ownerId && !(activeOnly && album.trashed))
+        .toSorted((a, b) =>
+          a.trashed === b.trashed ? (a.id < b.id ? -1 : 1) : a.trashed ? 1 : -1,
+        );
+      return Promise.resolve(linked[0]?.id);
+    },
     findServiceLink: (albumId, service) => {
       const link = linkRows.get(`${albumId}:${service}`);
       return Promise.resolve(link && { ...link });

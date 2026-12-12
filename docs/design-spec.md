@@ -1041,6 +1041,17 @@ There's no description excerpt or Created column on cards; Rows keeps them.
 
 *As built in TON-122* (from the creator's manual testing, 31 October 2026): **each Add album button shows C in its tooltip**: the sidebar's, an empty list's and the one under a list in Editing mode. The tooltip reads "Add album" with the key after it, dimmer, as menus show keys, and the buttons carry `aria-keyshortcuts="C"`. Offline it still reads "You're offline". The sidebar's Hide sidebar and the header's Show sidebar show `[` the same way.
 
+*As built in TON-336* (FR-02.13, from the creator's album-covers tool): **an album list becomes a checklist in Add albums.**
+- **Getting there:** text in Links that starts as a JSON object is read as an album list (TS-137), as it is typed or pasted. ⌘V of one in the workspace, where links would be captured, opens Add albums with it, for the list on view; offline it says "You're offline", as a paste of links does. The dialog's description adds "or an album list." with **Learn more** (Help's `add-albums/import-an-album-list`).
+- **A list that fits** replaces Links with its checklist, labelled with what it holds: "13 albums by Slipknot, from Tidal", leaving out an artist or a service its albums don't share.
+  - **All albums** comes first, with "3 of 13 chosen"; it ticks or unticks them all, and shows a dash while some are ticked.
+  - Then a row per album, all ticked: its title, then "2001 · Album" (DS-43's group names), with the artist first for a list of several artists'. One already in the destination list ends with "In this list". The rows scroll past 18rem.
+  - No covers: artwork shows only through the image proxy (TS-103), so covers come once the albums are saved.
+  - **Paste something else** clears it and brings Links back.
+  - **Add** reads "Add 11 albums" and imports the ticked ones into the chosen list. With none: "Choose at least one album."
+- **A list that doesn't fit** keeps the text in Links with the reason under it, naming the album: "Album 3 ('Iowa')'s release_date "2001/08/28" isn't a date like 2001, 2001-08 or 2001-08-28." Add does nothing until it's fixed.
+- **While it saves,** each album has a placeholder row in the destination, as a capture does: a skeleton tile, "{title} · {artist}", and "Adding…". A failed one keeps its reason with Retry and Dismiss; there's nothing to enter manually. Several show the capture panel and report, counting albums; one on its own gets a capture's outcome toasts.
+
 **DS-49 View options and rearranging.**
 - **View button** in the header, or `V`, opens a popover:
   - Sort: lists offer Year / Name / Manual; folders offer Name / Created / Manual.

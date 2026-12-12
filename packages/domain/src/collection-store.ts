@@ -65,6 +65,16 @@ export type CollectionStore = {
     unitId: string,
     albumId: string,
   ): Promise<{ services: StreamingService[]; fieldIds: string[] }>;
+  /**
+   * The owner's album with the link `service`'s `entityId` names (TS-11), active first, then by ID; with `activeOnly`,
+   * only one outside Trash (FR-07.20).
+   */
+  findLinkedAlbum(
+    ownerId: string,
+    service: StreamingService,
+    entityId: string,
+    activeOnly: boolean,
+  ): Promise<string | undefined>;
   /** The album's link for `service`, if it has one (FR-06.2). */
   findServiceLink(albumId: string, service: StreamingService): Promise<CapturedLink | undefined>;
   insertServiceLink(albumId: string, ownerId: string, link: CapturedLink): Promise<void>;

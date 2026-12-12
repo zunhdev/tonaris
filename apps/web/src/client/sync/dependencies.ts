@@ -15,8 +15,9 @@ function created(mutation: Mutation): string[] {
     case "container.create":
     case "field.addOption":
       return [mutation.args.id];
-    // A capture may reuse an album instead; then nothing later in the request refers to the ID it proposed.
+    // A capture or an import may reuse an album instead; then nothing later in the request refers to the ID it proposed.
     case "album.capture":
+    case "album.import":
       return [mutation.args.albumId];
     // A copy of a share is made under the ID it proposed (FR-07.22).
     case "share.copy":
@@ -112,6 +113,7 @@ function referenced(mutation: Mutation): (string | null)[] {
     case "fieldValue.remove":
       return [mutation.args.albumId, mutation.args.fieldId];
     case "album.capture":
+    case "album.import":
       return [mutation.args.listId];
     case "container.create":
     case "share.copy":

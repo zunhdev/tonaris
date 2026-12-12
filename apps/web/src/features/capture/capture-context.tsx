@@ -1,7 +1,8 @@
 // The capture interface's shared state (DS-48, TON-45): the capture dialog; starting captures, from it or from a paste
-// anywhere in the workspace; what a single capture's outcome says; and the links capture kept instead of the pasted
-// ones, which the inspector offers to replace (FR-06.4). Capturing is an edit: it switches to Editing first and waits
-// while offline (DS-45, DS-81).
+// anywhere in the workspace; importing an album list's albums (FR-02.13), whose paste opens the dialog with it; what a
+// single capture's or import's outcome says; and the links capture kept instead of the pasted ones, which the
+// inspector offers to replace (FR-06.4). Capturing is an edit: it switches to Editing first and waits while offline
+// (DS-45, DS-81).
 
 import { isUnderway, type SaveState } from "@/client/sync/save-states";
 import { useNarrowScreen } from "@/common/media";
@@ -32,6 +33,7 @@ import {
 
 import { maxBatchItems, type StreamingService } from "@tonaris/domain";
 
+import { isAlbumListText, type ImportAlbum } from "./album-list";
 import { linksIn } from "./links-in";
 import {
   captureNeed,
@@ -46,14 +48,21 @@ import {
 /** A link capture kept on an album instead of the pasted one, for the inspector to offer (FR-06.4). */
 export type KeptLink = { albumId: string; service: StreamingService; kept: string; pasted: string };
 
+/** The capture dialog, while it is open: its destination list, or null for none, and the text it starts with. */
+type CaptureDialogState = { listId: string | null; text: string };
+
 type CaptureUi = {
-  /** The capture dialog, while it is open: its destination list, or null for none. */
-  dialog: { listId: string | null } | undefined;
-  /** Opens the capture dialog for the list on view, switching to Editing first; waits while offline. */
-  openDialog: () => void;
+  dialog: CaptureDialogState | undefined;
+  /**
+   * Opens the capture dialog for the list on view, with `text` if given, such as a pasted album list, switching to
+   * Editing first; waits while offline.
+   */
+  openDialog: (text?: string) => void;
   closeDialog: () => void;
   /** Captures `links` into `listId`, switching to Editing first; answers whether they went. */
   capture: (links: readonly string[], listId: string | null) => boolean;
+  /** Imports an album list's `albums` into `listId`, switching to Editing first; answers whether they went. */
+  importAlbums: (albums: readonly ImportAlbum[], listId: string | null) => boolean;
   /** The links kept instead of pasted ones, in this tab, until replaced or dismissed. */
   keptLinks: readonly KeptLink[];
   forgetKeptLink: (albumId: string, service: StreamingService) => void;
@@ -83,13 +92,14 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
   const listId = useViewListId();
   const inShare = useCollectionPlace().kind === "share";
   const narrow = useNarrowScreen();
-  const [dialog, setDialog] = useState<{ listId: string | null } | undefined>(undefined);
+  const [dialog, setDialog] = useState<CaptureDialogState | undefined>(undefined);
   const [keptLinks, setKeptLinks] = useState<readonly KeptLink[]>([]);
 
-  const capture = useCallback(
-    (links: readonly string[], into: string | null) => {
+  /** Whether albums can be added into `into` now, saying why not when they can't. */
+  const mayAdd = useCallback(
+    (count: number, into: string | null) => {
       // Phones view only (X-04).
-      if (!client || narrow || links.length === 0) return false;
+      if (!client || narrow || count === 0) return false;
       // An edit waits while offline (DS-81). A paste says so rather than vanish (TON-318).
       if (offline) {
         notify?.info("You're offline. Changes can wait until the connection is back.");
@@ -101,37 +111,80 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
         return false;
       }
       // At most one batch at once (TS-25).
-      if (links.length > maxBatchItems) {
+      if (count > maxBatchItems) {
         notify?.info(`Add up to ${maxBatchItems} links at once.`);
         return false;
       }
+      return true;
+    },
+    [client, offline, narrow, notify, inShare],
+  );
+
+  const capture = useCallback(
+    (links: readonly string[], into: string | null) => {
+      if (!client || !mayAdd(links.length, into)) return false;
       enterEditing();
       client.captures.send(links.map((link) => ({ link, listId: into })));
       return true;
     },
-    [client, offline, narrow, notify, enterEditing, inShare],
+    [client, mayAdd, enterEditing],
+  );
+
+  const importAlbums = useCallback(
+    (albums: readonly ImportAlbum[], into: string | null) => {
+      if (!client || !mayAdd(albums.length, into)) return false;
+      enterEditing();
+      client.imports.send(
+        albums.map(({ link, details, artworkUrl }) => ({
+          link,
+          listId: into,
+          details,
+          artworkUrl,
+        })),
+      );
+      return true;
+    },
+    [client, mayAdd, enterEditing],
+  );
+
+  const openDialog = useCallback(
+    (text = "") => {
+      if (offline) return;
+      enterEditing();
+      setDialog({ listId, text });
+    },
+    [offline, enterEditing, listId],
   );
 
   const value = useMemo<CaptureUi>(
     () => ({
       dialog,
-      openDialog: () => {
-        if (offline) return;
-        enterEditing();
-        setDialog({ listId });
-      },
+      openDialog,
       closeDialog: () => setDialog(undefined),
       capture,
+      importAlbums,
       keptLinks,
       forgetKeptLink: (albumId, service) =>
         setKeptLinks((current) =>
           current.filter((link) => link.albumId !== albumId || link.service !== service),
         ),
     }),
-    [dialog, offline, enterEditing, listId, capture, keptLinks],
+    [dialog, openDialog, capture, importAlbums, keptLinks],
   );
 
-  usePasteCapture(capture, listId, usePasteOntoAlbum());
+  const pasteList = useCallback(
+    (text: string) => {
+      if (narrow) return;
+      if (offline) {
+        notify?.info("You're offline. Changes can wait until the connection is back.");
+        return;
+      }
+      openDialog(text);
+    },
+    [narrow, offline, notify, openDialog],
+  );
+
+  usePasteCapture(capture, listId, usePasteOntoAlbum(), pasteList);
   useCaptureFeedback((link) =>
     setKeptLinks((current) => [
       ...current.filter((each) => each.albumId !== link.albumId || each.service !== link.service),
@@ -145,17 +198,18 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
 /**
  * ⌘V anywhere in the workspace, on desktop, with no text field focused and no dialog, popover or menu open: the
  * pasted lines that look like links are captured into the list on view, else into none (DS-48, DS-78). With an album
- * open in the inspector, they go to its links instead (TON-160).
+ * open in the inspector, they go to its links instead (TON-160). An album list opens Add albums with it (FR-02.13).
  */
 function usePasteCapture(
   capture: (links: readonly string[], listId: string | null) => boolean,
   listId: string | null,
   ontoAlbum: (links: readonly string[]) => boolean,
+  pasteList: (text: string) => void,
 ): void {
   const narrow = useNarrowScreen();
-  const latest = useRef({ capture, listId, narrow, ontoAlbum });
+  const latest = useRef({ capture, listId, narrow, ontoAlbum, pasteList });
   useEffect(() => {
-    latest.current = { capture, listId, narrow, ontoAlbum };
+    latest.current = { capture, listId, narrow, ontoAlbum, pasteList };
   });
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
@@ -163,7 +217,13 @@ function usePasteCapture(
       const target = event.target ?? document.activeElement;
       if (now.narrow || isTextField(target) || inLayer(target)) return;
       if (isTextField(document.activeElement) || inLayer(document.activeElement)) return;
-      const links = linksIn(event.clipboardData?.getData("text/plain") ?? "");
+      const text = event.clipboardData?.getData("text/plain") ?? "";
+      if (isAlbumListText(text)) {
+        event.preventDefault();
+        now.pasteList(text);
+        return;
+      }
+      const links = linksIn(text);
       if (links.length === 0) return;
       event.preventDefault();
       if (!now.ontoAlbum(links)) now.capture(links, now.listId);
@@ -242,7 +302,7 @@ function useCaptureFeedback(keep: (link: KeptLink) => void): void {
     }
 
     function confirmed(state: SaveState): void {
-      if (state.mutation.name !== "album.capture") return;
+      if (state.mutation.name !== "album.capture" && state.mutation.name !== "album.import") return;
       const result = captureResult(state.outcome);
       if (!result || !client) return;
       const now = latest.current;

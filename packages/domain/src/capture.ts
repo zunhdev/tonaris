@@ -24,8 +24,10 @@ import {
   blankAlbum,
   enrichableFields,
   planEnrichment,
+  planGaps,
   type AlbumFacts,
   type EnrichableAlbum,
+  type EnrichableFields,
   type EnrichmentPlan,
   type ProvenanceEntry,
   type ProvenanceSource,
@@ -131,8 +133,8 @@ export const missingYearReason =
 
 const { artworkUrl: _artwork, releaseGroupId: _releaseGroup, ...blankFields } = blankAlbum;
 
-/** The capture's changes, and what its toasts report. */
-const captured = (changes: ChangeInput[], result: CaptureResult): CommandResult => ({
+/** The capture's changes, and what its toasts report; `album.import`'s too. */
+export const captured = (changes: ChangeInput[], result: CaptureResult): CommandResult => ({
   status: "applied",
   changes,
   result,
@@ -142,7 +144,7 @@ const captured = (changes: ChangeInput[], result: CaptureResult): CommandResult 
  * Each of the person's values with its source (TS-15, TS-41): the offering source's when they left it as offered,
  * else theirs.
  */
-function detailsProvenance(
+export function detailsProvenance(
   details: AlbumFields,
   offered: SourcedValues | CapturePrefill | undefined,
   now: Date,
@@ -206,9 +208,9 @@ function askForDetails(
  * The owner's album the source names, with the facts to enrich it from: the linked album; else one saved as the
  * release group, active first; else a merge match, active first, still saved as it was when MusicBrainz was asked.
  * For an editor, `activeOnly`: the owner's Trash is the owner's to restore from, so an album there isn't matched, and
- * the capture saves a new one (FR-07.20).
+ * the capture saves a new one (FR-07.20). `album.import` matches its linked album the same way.
  */
-async function matchOf(
+export async function matchOf(
   ownerId: string,
   source: CaptureSource,
   { store }: CommandContext,
@@ -246,7 +248,7 @@ async function matchOf(
 }
 
 /** The change that tells clients an album has `link` (TON-46). */
-const linkInsert = (albumId: string, link: CapturedLink): ChangeInput => ({
+export const linkInsert = (albumId: string, link: CapturedLink): ChangeInput => ({
   entity: "link",
   id: serviceLinkKey(albumId, link.service),
   op: "insert",
@@ -275,7 +277,7 @@ async function keepLink(
 }
 
 /** Puts the album in the list asked for, or, with none, at the top of Unsorted when it enters it (DS-51). */
-async function place(
+export async function place(
   albumId: string,
   ownerId: string,
   listId: string | null,
@@ -303,7 +305,7 @@ async function place(
 }
 
 /** The refusal when a new entry would pass the account's limit (TS-18), checked before anything is written. */
-async function entryLimit(
+export async function entryLimit(
   listId: string | null,
   ownerId: string,
   albumId: string | undefined,
@@ -322,15 +324,17 @@ const fillsClientValues = (plan: EnrichmentPlan) =>
 /**
  * Saves the capture as the owner's album `target`, brought back from Trash if it was there (FR-14.4). `unseen` is an
  * editor's capture of an album they didn't see: it reads as a new one, so nothing of the owner's other lists or Trash
- * shows (FR-07.21).
+ * shows (FR-07.21). Its gaps are filled from MusicBrainz's `facts`, or, for `album.import`, from the person's own
+ * values in `fill` (FR-02.13).
  */
-async function reuse(
-  args: CaptureArgs,
+export async function reuse(
+  listId: string | null,
   ownerId: string,
   link: CapturedLink,
   { target, facts }: { target: CaptureTarget; facts?: FoundFacts },
   context: CommandContext,
   unseen = false,
+  fill?: EnrichableFields,
 ): Promise<CommandResult> {
   const { store } = context;
   const changes: ChangeInput[] = [];
@@ -340,12 +344,12 @@ async function reuse(
     // It leaves Trash: its unit goes (TS-13), and clients get the album back below.
     if (unitId) changes.push({ entity: "trashUnit", id: unitId, op: "delete", data: null });
     const places = await Promise.all(
-      left.map((listId) => forgetPlace(store, ownerId, listId, target.id)),
+      left.map((leftList) => forgetPlace(store, ownerId, leftList, target.id)),
     );
     changes.push(
-      ...left.map((listId): ChangeInput => ({
+      ...left.map((leftList): ChangeInput => ({
         entity: "membership",
-        id: membershipKey(listId, target.id),
+        id: membershipKey(leftList, target.id),
         op: "delete",
         data: null,
       })),
@@ -353,8 +357,12 @@ async function reuse(
     );
   }
   let filled: Partial<AlbumFields & { artworkUrl: string | null }> = {};
-  if (facts) {
-    const plan = planEnrichment(target, facts, context.now);
+  const plan = facts
+    ? planEnrichment(target, facts, context.now)
+    : fill
+      ? planGaps(target, fill)
+      : undefined;
+  if (plan) {
     if (Object.keys(plan.values).length > 0 || plan.releaseGroupId !== undefined) {
       await store.fillAlbum(target.id, plan);
     }
@@ -386,7 +394,7 @@ async function reuse(
     });
   }
   const { keptLink, changes: linked } = await keepLink(target.id, ownerId, link, context);
-  const placed = await place(target.id, ownerId, args.listId, restored, context);
+  const placed = await place(target.id, ownerId, listId, restored, context);
   return captured([...changes, ...linked, ...placed.changes], {
     albumId: target.id,
     match: unseen ? "created" : restored ? "restored" : "reused",
@@ -512,7 +520,7 @@ export async function captureAlbum(
     if (refusal) return refusal;
     // An editor learns nothing of the owner's albums they don't see: reusing one of those reads as adding it (FR-07.21).
     const unseen = editor && !(await albumSeenBy(context.store, userId, match.target.id));
-    return reuse(args, ownerId, source.link, match, context, unseen);
+    return reuse(args.listId, ownerId, source.link, match, context, unseen);
   }
   if (source.kind === "linked") {
     return failure("not_found", "The album with this link is gone. Try adding it again.");

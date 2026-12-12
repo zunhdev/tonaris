@@ -5,12 +5,12 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 import type { StreamingService } from "@tonaris/domain";
 
-import type { Database } from "./client";
+import type { Executor } from "./client";
 import { albums, albumServiceLinks } from "./schema";
 
 /** The owner's album with this link, Trash included (FR-14.4), if any: an active one first (FR-14.3). */
 export async function findLinkedAlbum(
-  db: Database,
+  db: Executor,
   ownerId: string,
   service: StreamingService,
   entityId: string,

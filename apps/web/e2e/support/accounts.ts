@@ -129,6 +129,8 @@ export const accounts = {
   captureListField: at("capture-list-field"),
   // A paste while offline (capture.e2e.ts, TON-318).
   captureOffline: at("capture-offline"),
+  // An album list (capture.e2e.ts, TON-336).
+  captureImport: at("capture-import"),
   // Opening a service (open-in.e2e.ts), one per test.
   openDesktop: at("open-desktop"),
   openKeys: at("open-keys"),

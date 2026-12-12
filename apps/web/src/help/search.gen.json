@@ -272,7 +272,7 @@
   "anchor": "add-albums-from-links",
   "keywords": "",
   "keys": "C cmd command ctrl control Enter",
-  "text": "Choose Add album in the sidebar, or press C. Paste the links into Links, one per line. Check List. It starts with the list you're viewing. Choose it to pick another list, or No list (goes to Unsorted). Choose Add, or press ⌘ Enter. One link per line. Every album goes into the list you choose. You can add up to 200 links at once. In Editing mode, a list also has Add album below its albums."
+  "text": "Choose Add album in the sidebar, or press C. Paste the links into Links, one per line. Check List. It starts with the list you're viewing. Choose it to pick another list, or No list (goes to Unsorted). Choose Add, or press ⌘ Enter. One link per line. Every album goes into the list you choose. You can add up to 200 links at once. In Editing mode, a list also has Add album below its albums. To add an artist's albums with their details in one go, import an album list instead."
  },
  {
   "id": "add-albums/paste-links#paste-straight-into-a-list",
@@ -394,6 +394,83 @@
   "keywords": "",
   "keys": "",
   "text": "Choose Dismiss in the row to drop the link. Nothing is saved, and you can add the album again later. An album you enter yourself isn't linked to MusicBrainz, so Tonaris doesn't recognize it from another service's link later. Add more links to it in the album panel, not with Add album, or you may get a second copy."
+ },
+ {
+  "id": "add-albums/import-an-album-list",
+  "slug": "add-albums/import-an-album-list",
+  "page": "Import an album list",
+  "section": "Add albums",
+  "heading": "",
+  "anchor": "",
+  "keywords": "Add many albums in one go from an album list, a short JSON text with each album's title, year, link and cover. album-covers makes one for any artist, and you can write one yourself or with an AI agent. import JSON album-covers covers discography all albums by an artist artist's albums bulk import file schema format ChatGPT Claude",
+  "keys": "",
+  "text": "Add many albums in one go from an album list, a short JSON text with each album's title, year, link and cover. album-covers makes one for any artist, and you can write one yourself or with an AI agent. An album list is a short text in JSON that lists albums with their title, artist, year, link and cover. Paste one into Tonaris, untick the albums you don't want, and the rest go into a list in one go. Tonaris saves the details as the list gives them, without looking the albums up."
+ },
+ {
+  "id": "add-albums/import-an-album-list#make-an-album-list",
+  "slug": "add-albums/import-an-album-list",
+  "page": "Import an album list",
+  "section": "Add albums",
+  "heading": "Make an album list",
+  "anchor": "make-an-album-list",
+  "keywords": "",
+  "keys": "",
+  "text": "With album-covers. album-covers is a free command-line tool that lists an artist's albums on Tidal or Spotify, with their covers. Run covers --json with the artist's link, and copy what it prints. It runs on your own Tidal or Spotify developer app, so their terms apply to what you do with its output. With an AI agent. Ask it for an album list in the format below, and give it the format. Check the links it gives you: each must open the album on its service. By hand, in any text editor, following the format."
+ },
+ {
+  "id": "add-albums/import-an-album-list#import-it",
+  "slug": "add-albums/import-an-album-list",
+  "page": "Import an album list",
+  "section": "Add albums",
+  "heading": "Import it",
+  "anchor": "import-it",
+  "keywords": "",
+  "keys": "cmd command ctrl control V C Enter",
+  "text": "Open the list the albums should go into. Press ⌘ V. Add albums opens with the album list, each album ticked. You can also choose Add album, or press C, and paste the list into Links. Untick the albums you don't want. All albums ticks or unticks them all. An album already in the list says \"In this list\". Check List. It starts with the list you're viewing. Choose Add, or press ⌘ Enter. Every album starts ticked. Untick the ones you don't want. Each album shows as a row at the top of the list, reading \"Adding…\", until it's saved. With several, a panel at the bottom right counts them, as it does for links. An import holds up to 200 albums, and it doesn't count toward the 100 links you can add in an hour."
+ },
+ {
+  "id": "add-albums/import-an-album-list#what-tonaris-saves",
+  "slug": "add-albums/import-an-album-list",
+  "page": "Import an album list",
+  "section": "Add albums",
+  "heading": "What Tonaris saves",
+  "anchor": "what-tonaris-saves",
+  "keywords": "",
+  "keys": "",
+  "text": "Each album gets the title, artist, year, release type, cover and link the list gives, as if you had typed them. Tonaris doesn't ask MusicBrainz about them, so: two editions of the same album in the list are two albums; the release type is the list's, or none when the list doesn't say; the year is the list's release_date, kept as the year the album came out. You can fix any of it afterwards."
+ },
+ {
+  "id": "add-albums/import-an-album-list#albums-you-already-have",
+  "slug": "add-albums/import-an-album-list",
+  "page": "Import an album list",
+  "section": "Add albums",
+  "heading": "Albums you already have",
+  "anchor": "albums-you-already-have",
+  "keywords": "",
+  "keys": "",
+  "text": "An album you already have with the same link isn't added again. It goes into the list, keeps its own details, and gets only what it's missing, such as a cover. An album in Trash comes back, into this list only. An album you added from another service's link has a different link, so Tonaris can't tell it's the same album: you'd have it twice."
+ },
+ {
+  "id": "add-albums/import-an-album-list#when-a-list-doesnt-fit",
+  "slug": "add-albums/import-an-album-list",
+  "page": "Import an album list",
+  "section": "Add albums",
+  "heading": "When a list doesn't fit",
+  "anchor": "when-a-list-doesnt-fit",
+  "keywords": "",
+  "keys": "",
+  "text": "Tonaris checks the whole list before showing it. If anything doesn't fit the format, nothing is offered: the list stays in Links, which says what's wrong and which album, such as: \"Album 3 ('Iowa')'s release_date \"2001/08/28\" isn't a date like 2001, 2001-08 or 2001-08-28.\" Fix it there, or fix the list where you made it and paste it again."
+ },
+ {
+  "id": "add-albums/import-an-album-list#the-format",
+  "slug": "add-albums/import-an-album-list",
+  "page": "Import an album list",
+  "section": "Add albums",
+  "heading": "The format",
+  "anchor": "the-format",
+  "keywords": "",
+  "keys": "",
+  "text": "An album list is one JSON object. Fields the format doesn't name are ignored, so album-covers' country and badges are fine. json { \"provider\": \"tidal\", \"artist\": { \"name\": \"Slipknot\" }, \"albums\": [ { \"title\": \"Iowa\", \"release_date\": \"2001-08-28\", \"category\": \"studio_album\", \"url\": \"https://tidal.com/album/1705457\", \"cover\": { \"url\": \"https://resources.tidal.com/images/c6529c39/7418/4c9b/a7cc/683eea69a3be/1280x1280.jpg\" } } ] } ### The list Field Required What it holds albums Yes The albums: at least one, and up to 200. artist Unless every album has its own The artist of the albums: an object with a name, such as { \"name\": \"Slipknot\" }. provider No The service every album's link is on: spotify, apple-music, qobuz, tidal or youtube-music. When it's given, every link must be that service's. ### Each album Field Required What it holds title Yes The album's title, up to 1,000 characters. release_date Yes When it came out: 2001, 2001-08 or 2001-08-28. Tonaris keeps the year. url Yes The album's link on Spotify, Apple Music, Qobuz, Tidal or YouTube Music. It must be an album's full link, not a song's, a playlist's or a short link, and no two albums can share one. artist No The album's own artist, such as { \"name\": \"Björk\" }, for a list of several artists' albums. It's used instead of the list's. category No studio_album (an Album), live_album (an Album recorded live), ep, single or compilation. Without it, the album has no release type. cover No The album's cover: an object with a url, an https link to the image. Without it, the album has no cover. A list of several artists' albums, from more than one service, can leave out provider and the list's artist: json { \"albums\": [ { \"title\": \"OK Computer\", \"artist\": { \"name\": \"Radiohead\" }, \"release_date\": \"1997\", \"url\": \"https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE\" }, { \"title\": \"Homogenic\", \"artist\": { \"name\": \"Björk\" }, \"release_date\": \"1997-09-22\", \"url\": \"https://music.apple.com/us/album/homogenic/1564531421\" } ] }"
  },
  {
   "id": "add-albums/add-by-hand",
@@ -3066,7 +3143,7 @@
   "anchor": "can-i-import-my-spotify-library",
   "keywords": "",
   "keys": "",
-  "text": "No. Tonaris doesn't connect to your streaming libraries, in either direction, and importing isn't planned. Instead, copy album links from your service and paste them into Add albums, up to 200 at once and 100 in an hour. An AI agent can also add albums from links. Add albums by pasting links"
+  "text": "Not directly. Tonaris doesn't connect to your streaming libraries, in either direction. Instead, copy album links from your service and paste them into Add albums, up to 200 at once and 100 in an hour. An AI agent can also add albums from links. For many albums at once, such as all of an artist's, paste an album list: album-covers makes one, and you or an agent can write one. Add albums by pasting links"
  },
  {
   "id": "help/questions#can-i-add-songs-or-playlists",

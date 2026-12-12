@@ -28,6 +28,7 @@ import {
   spentUnitIds,
   trashUnits,
 } from "../schema";
+import { findLinkedAlbum } from "../service-links";
 import { purgeRows } from "../teardowns";
 
 /** The album, whoever owns it, in Trash or not. */
@@ -240,6 +241,8 @@ export function albumStore(tx: Transaction) {
         .where(and(eq(albums.id, albumId), eq(albums.trashUnitId, unitId)));
       await tx.delete(trashUnits).where(eq(trashUnits.id, unitId));
     },
+    findLinkedAlbum: (ownerId, service, entityId, activeOnly) =>
+      findLinkedAlbum(tx, ownerId, service, entityId, { activeOnly }),
     findServiceLink: (albumId, service) => findServiceLinkIn(tx, albumId, service),
     async insertServiceLink(albumId, ownerId, link) {
       await tx.insert(albumServiceLinks).values({ albumId, ownerId, ...link });
